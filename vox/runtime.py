@@ -46,7 +46,7 @@ def load_model():
     configure()
     check_model()
     m=VoxtralRealtimeForConditionalGeneration.from_pretrained(
-        str(MODEL_DIR),local_files_only=True,use_safetensors=True,trust_remote_code=False,
+        str(MODEL_DIR),local_files_only=True,use_safetensors=True,trust_remote_code=False,use_kernels=False,
         dtype=B,attn_implementation='eager',device_map={'':'cuda:0'}).eval()
     text=m.model.language_model
     if (text.config._attn_implementation!='eager' or len(text.layers)!=L or
