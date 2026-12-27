@@ -77,9 +77,47 @@ __device__ __forceinline__ void mma16(float (&v)[4],unsigned x0,unsigned x1,unsi
 }
 // One warp owns a row. Row strides are integral warp-wide packets, including
 // the 4096-wide attention output and 9216-wide down projection.
-template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
+template<int N,int Splits=(N==F?8:6)> __device__ __forceinline__ float dot(const B *row,const B *x){
     static_assert(N%256==0);
-#if VOX_DOT_TREE==4
+#if VOX_DOT_TREE==5 || VOX_DOT_TREE==6
+    // Contiguous split-K like the measured cuBLASLt teacher: 64-wide
+    // K tiles assigned to six, eight or sixteen partials. One warp
+    // computes a row and extracts the diagonal dot products.
+    constexpr int span=((N+64*Splits-1)/(64*Splits))*64;
+    constexpr int parts=(Splits+7)/8;
+    float r[parts];
+    #pragma unroll
+    for(int b=0;b<parts;++b){
+        int g=lane()/4, seg=b*8+g;
+        float t[4]={};
+        #pragma unroll 4
+        for(int i=0;i<span;i+=16){
+            int off=seg*span+i+(lane()%4)*2;
+            unsigned m0=0,m1=0,x0=0,x1=0;
+            if(off<N){
+                m0=*reinterpret_cast<const unsigned*>(row+off);
+                m1=*reinterpret_cast<const unsigned*>(row+off+8);
+                x0=*reinterpret_cast<const unsigned*>(x+off);
+                x1=*reinterpret_cast<const unsigned*>(x+off+8);
+            }
+            mma16(t,m0,m0,m1,m1,x0,x1);
+        }
+        float v=g%2?t[1]:t[0];
+        int owner=lane()%8;
+        r[b]=__shfl_sync(all,v,owner*4+owner/2);
+    }
+#if VOX_DOT_TREE==5
+    float final=r[0];
+    if constexpr(parts==2)final+=r[1];
+    #pragma unroll
+    for(int k=4;k;k/=2)final+=__shfl_down_sync(all,final,k);
+#else
+    float final=0;
+    #pragma unroll
+    for(int k=0;k<Splits;++k)final+=__shfl_sync(all,r[k/8],k%8);
+#endif
+    return final;
+#elif VOX_DOT_TREE==4
     // Eight simultaneous partials. Diagonal entries correspond to matching
     // contiguous 16-wide segments; all other entries are discarded.
     float t[4]={};
@@ -168,8 +206,8 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
     for(int r=warp();r<jobs;r+=stride()){
         if(r<pairs){
             int j=r%(R/2), first=(r/(R/2))*R+j;
-            float x=dot<D>(w.qkv+first*D,s.tmp);
-            float y=dot<D>(w.qkv+(first+R/2)*D,s.tmp);
+            float x=first<Q?dot<D>(w.qkv+first*D,s.tmp):dot<D,16>(w.qkv+first*D,s.tmp);
+            float y=first<Q?dot<D>(w.qkv+(first+R/2)*D,s.tmp):dot<D,16>(w.qkv+(first+R/2)*D,s.tmp);
             if(!lane()){
                 x=round_b(x); y=round_b(y);
                 float c=fp(angles[j]),t=fp(angles[R/2+j]);
@@ -179,7 +217,7 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
             }
         }else{
             int idx=r-pairs;
-            float v=dot<D>(w.qkv+(Q+K+idx)*D,s.tmp);
+            float v=dot<D,16>(w.qkv+(Q+K+idx)*D,s.tmp);
             if(!lane()) w.values[value_offset(p&(W-1),idx)]=bf(v);
         }
     }
