@@ -275,8 +275,8 @@ class Native:
                 self._record("graph", 2)
             self.graph_limit = self.plan.info()["short_limit"]
             self._record("short-graph", 3)
-        elif mode in ("graph", "graph-layer"):
-            self._record(mode, 2 if mode == "graph" else 1)
+        elif mode in ("graph", "graph-layer", "graph-pair"):
+            self._record(mode, {"graph": 2, "graph-layer": 1, "graph-pair": 4}[mode])
         else:
             raise ValueError(mode)
 
@@ -361,8 +361,10 @@ class Native:
     def step(self, mode, p):
         if type(p) is not int or p != self.position or not 0 <= p < REAL.max_position:
             raise ValueError("out-of-order or exhausted position")
-        if mode in ("graph", "graph-layer"):
+        if mode in ("graph", "graph-layer", "graph-pair"):
             self.graphs[mode].replay()
+        elif mode == "layer-pair":
+            self.plan.launch(self.args, 4, p)
         elif mode == "graph-compact" and self.graph_limit:
             self.graphs["short-graph" if p < self.graph_limit else "graph"].replay()
         elif mode in ("full", "layerwise"):

@@ -437,7 +437,9 @@ void invoke(Args a, int mode, int blocks, cudaStream_t stream) {
         check(cudaGetLastError(), "graph phase launch");
         return;
     }
-    int count = mode == 1 ? 1 : L;
+    // The paired control reuses the exact same range body and cursor as full.
+    static_assert(L % 2 == 0);
+    int count = mode == 1 ? 1 : (mode == 4 ? 2 : L);
     for (int first = 0; first < L; first += count) {
         void *args[] = {&a, &first, &count};
         check(cudaLaunchCooperativeKernel(reinterpret_cast<const void *>(vox_step), dim3(blocks), dim3(T),

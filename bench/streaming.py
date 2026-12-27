@@ -13,30 +13,7 @@ from vox.stream import Frame, report
 from .compare import gate
 
 
-def chunk(proc, audio, index):
-    if index < 0:
-        raw = audio[: proc.num_samples_first_audio_chunk]
-    else:
-        frame = proc.num_mel_frames_first_audio_chunk + index * proc.audio_length_per_tok
-        start = frame * proc.feature_extractor.hop_length - proc.feature_extractor.win_length // 2
-        raw = audio[start : start + proc.num_samples_per_audio_chunk]
-        if len(raw) != proc.num_samples_per_audio_chunk:
-            raise ValueError("incomplete frame")
-    return proc(
-        raw, sampling_rate=16000, is_streaming=True, is_first_audio_chunk=index < 0, return_tensors="pt"
-    )
-
-
-def encoded(model, batch, previous=None):
-    x = batch.input_features.to(device=model.device, dtype=B)
-    out = model.model.get_audio_features(
-        input_features=x,
-        cache=previous.cache if previous else None,
-        padding_cache=previous.padding_cache if previous else None,
-        use_cache=True,
-        return_dict=True,
-    )
-    return out
+from vox.incremental import chunk, encoded
 
 
 def run(study, mode, source, ticks, pace, *, activity=None):

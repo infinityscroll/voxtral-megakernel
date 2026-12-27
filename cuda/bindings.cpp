@@ -44,7 +44,7 @@ class Plan {
             "shared_bytes"_a = k.sharedSizeBytes, "local_bytes"_a = k.localSizeBytes, "dynamic_shared"_a = 0);
     }
     void launch(py::tuple tensors, int mode, int p) const {
-        if (mode < 0 || mode > 3 || (mode == 3 && (VOX_FILE_POLICY < 0 || p >= LocalLimit)) || p < 0 ||
+        if (mode < 0 || mode > 4 || (mode == 3 && (VOX_FILE_POLICY < 0 || p >= LocalLimit)) || p < 0 ||
             p >= 131072 || tensors.size() != 11)
             throw py::value_error("invalid mode, position or tensor list");
         int device;
