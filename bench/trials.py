@@ -19,6 +19,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--name',required=True)
     ap.add_argument('--also-graphs',action='store_true')
+    ap.add_argument('--layers',action='store_true')
     ap.add_argument('variants',nargs='+',help='trial name followed by colon and factor')
     args=ap.parse_args()
     out=RUN/(args.name+'.json')
@@ -47,8 +48,13 @@ def main():
         if args.also_graphs and name!='base':
             obj.capture('graph')
             engines['graph-'+spec]=(obj,'graph')
-    engines['graph']=(study.native,'graph')
-    engines['graph-layer']=(study.native,'graph-layer')
+        if args.layers:
+            obj.capture('graph-layer')
+            engines['captured-layers-'+spec]=(obj,'graph-layer')
+            engines['direct-layers-'+spec]=(obj,'layerwise')
+    if not args.layers:
+        engines['graph']=(study.native,'graph')
+        engines['graph-layer']=(study.native,'graph-layer')
     rng=random.Random(2602)
     samples=[]
     report=dict(**identity(),variants=specs,measurements=samples,clip_id=row['id'],scope='tuning, not final evaluation',status='INCOMPLETE')
