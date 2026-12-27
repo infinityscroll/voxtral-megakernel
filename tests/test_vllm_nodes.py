@@ -39,6 +39,21 @@ class Audit(unittest.TestCase):
         self.assertEqual(x["graphs"][0]["physical_nodes"], {"KERNEL": 2})
         self.assertEqual(x["outside_graph"], {"KERNEL": 1})
 
+    def test_compact_copy_ids_require_context_complete_ordinals_and_correlation(self):
+        copy = """CREATE TABLE CUPTI_ACTIVITY_KIND_MEMCPY(start,end,globalPid,correlationId,deviceId,contextId,graphNodeId,copyKind,bytes);
+        INSERT INTO CUPTI_ACTIVITY_KIND_MEMCPY VALUES(28,29,16777216,1,0,1,2,8,6144),(58,59,16777216,2,0,1,2,8,6144);"""
+        self.assertEqual(recorded(copy)["compact_copy_ids"], 2)
+        for edit in (
+            "bytes=0",
+            "contextId=2",
+            "copyKind=1",
+            "correlationId=99",
+            "graphNodeId=1",
+            "graphNodeId=3",
+        ):
+            with self.assertRaises(ValueError):
+                recorded(copy + "UPDATE CUPTI_ACTIVITY_KIND_MEMCPY SET " + edit)
+
     def test_unlinked_partial_and_wrong_graph(self):
         for change in (
             "UPDATE META_DATA_CAPTURE SET value='Graph'",

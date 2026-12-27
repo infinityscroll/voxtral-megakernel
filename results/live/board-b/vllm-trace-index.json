@@ -1,0 +1,14 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "audit_sha256": "ddf633811d5f47d8343c7a9feaacd2e635373f4543b1941c1952c4fd9ca541a5",
+    "launcher": "d6dbb708a17232048d2476b2d3917b0732c4cb13"
+  },
+  "scope": "Profiled diagnostic only. Native vLLM 0.36.0 on loopback during separate CPU build. Confirmed repeated graph kernels, not a per-token clock. Initial compact-copy ordinal rejection; re-audited same unmodified trace. 11 diagnostic warnings including driver fallback and possible partial collection.",
+  "sha256": {
+    "vllm/worker-trace/nodes.json": "a68a550a4819308abb1078fdfd3a00d4fb60aeab932f8b7b2cf74fd750e6c506",
+    "vllm/worker-trace/trace.json": "f177ce7fcf5a83c1424d91c50894399d3cefc2c82ad2a26a53b0fbf6be646526",
+    "vllm/worker-trace/used_mib.txt": "f377e2f420af409e8affbf4c342a6a3744f95452a63ee000fea9358e1a2382c3",
+    "vllm/worker-trace/vllm-server.json": "447637df643d1d9c84a6c6569a664d36714317d680aa8fd63e9417049f49aac8"
+  }
+}

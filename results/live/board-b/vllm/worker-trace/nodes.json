@@ -1,0 +1,39 @@
+{
+  "schema": "3.24.8",
+  "nsys": "2025.6.3.541",
+  "graph_calls_with_children": 209,
+  "graph_copy_payloads": {
+    "kind=8,bytes=6144": 418
+  },
+  "compact_copy_ids": 418,
+  "diagnostic_warning_rows": 11,
+  "other_graph_correlations": 0,
+  "active_union_ms": 1745.099543,
+  "graphs": [
+    {
+      "graph_id": 356,
+      "context": 1,
+      "replays": 209,
+      "physical_nodes": {
+        "KERNEL": 783,
+        "MEMCPY": 2
+      }
+    }
+  ],
+  "outside_graph": {
+    "KERNEL": 13030,
+    "MEMCPY": 1877,
+    "MEMSET": 32
+  },
+  "scope": "Dedicated profiler interval. Repeated node-level worker activity; not unprofiled timing, per-token coverage, cache identity or a graph for the whole model.",
+  "raw_sha256": "7b4446965ea82916b8acb203f140e2f27643470814225104979cc3e8dedf28db",
+  "sqlite_sha256": "5cd1bed573ff83a649e9fbfdfea69bb68635c48a6be7008760b7d58e05ea092b",
+  "wire_sha256": "f177ce7fcf5a83c1424d91c50894399d3cefc2c82ad2a26a53b0fbf6be646526",
+  "requested": "FULL_AND_PIECEWISE",
+  "tokens": {
+    "prompt_tokens": 39,
+    "completion_tokens": 210,
+    "total_tokens": 249
+  },
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+}

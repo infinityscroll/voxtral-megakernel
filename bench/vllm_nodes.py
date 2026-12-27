@@ -51,6 +51,8 @@ def inspect(db):
             owners.setdefault(owner, []).append((r["start"], r["end"], api))
     nodes, intervals = defaultdict(list), []
     devices = set()
+    compact_copy_ids = 0
+    copy_counts = Counter()
     for kind in ("KERNEL", "MEMCPY", "MEMSET"):
         if PREFIX + kind not in tables:
             continue
@@ -66,6 +68,23 @@ def inspect(db):
                 continue
             require(owner in owners, "unowned graph child")
             gid = node >> 32
+            if kind == "MEMCPY":
+                copy_counts[f"kind={r['copyKind']},bytes={r['bytes']}"] += 1
+                # The 3.24.8 MEMCPY schema has no graphId. Some exports use
+                # low node ordinals only. Borrow the high word exclusively
+                # from this correlation's unambiguous physical kernel graph.
+                if not gid and "graphId" not in r.keys():
+                    source = {(d, c, g) for d, c, g, _, t in nodes.get(owner, ()) if t == "KERNEL"}
+                    require(len(source) == 1 and 0 < node < 2**32, "ambiguous compact copy node")
+                    ((d, c, gid),) = source
+                    require(
+                        (d, c) == (r["deviceId"], r["contextId"])
+                        and r["copyKind"] == 8
+                        and r["bytes"] == 6144,
+                        "unverified compact copy context or payload",
+                    )
+                    node = (gid << 32) | node
+                    compact_copy_ids += 1
             require(
                 gid > 0 and ("graphId" not in r.keys() or r["graphId"] == gid), "mismatched graph ID"
             )
@@ -78,6 +97,10 @@ def inspect(db):
         (graph,) = key
         signature = sorted(item[3:] for item in items)
         require(len({node for node, _ in signature}) == len(signature), "duplicate graph child")
+        require(
+            [n for n, _ in signature] == [(graph[3] << 32) + i for i in range(len(signature))],
+            "non-contiguous physical node ordinals",
+        )
         require(signatures.setdefault(graph, signature) == signature, "inconsistent replay signature")
         visits[graph] += 1
     groups = []
@@ -94,6 +117,13 @@ def inspect(db):
         schema=meta["EXPORT_SCHEMA_VERSION"],
         nsys=meta["EXPORT_PRODUCT_VERSION"],
         graph_calls_with_children=len(nodes),
+        graph_copy_payloads=dict(copy_counts),
+        compact_copy_ids=compact_copy_ids,
+        diagnostic_warning_rows=(
+            db.execute("SELECT count(*) FROM DIAGNOSTIC_EVENT WHERE severity>=2").fetchone()[0]
+            if "DIAGNOSTIC_EVENT" in tables
+            else None
+        ),
         other_graph_correlations=len(owners.keys() - nodes.keys()),
         active_union_ms=total(merged(intervals)) / 1e6,
         graphs=groups,

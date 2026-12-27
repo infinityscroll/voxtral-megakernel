@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "driver": "50d1c2dd75f42d282239fb336f76677a22514a5e",
+    "isolation": "2094ed6f84cd4c0684527b2575b03c04357b4f19",
+    "resident": "55e6da59e3574533a2860ede054a357b64390757"
+  },
+  "scope": "V3 complete single-session warm bank screen after pilot. Separate V5 driver and state-isolation check with synthetic and debug PCM only. The latter ran under host compiler load, NOT used for performance.",
+  "sha256": {
+    "pool-isolation/audio-graph.json": "f4ccd254879c12830889a35595cd92e84ad0d571b17f98d81d275440ad7cd9a0",
+    "pool-isolation/interleave.json": "98df641fbf9cc29d87843dfc082481c08b4d467011ede88f8bfbdb39799fcf9b",
+    "resident-v3/bursts.jsonl": "aaef1d52e918c8278a7433bc9a2486bfa8ef6a46357ce2dabb18b0338459fee8",
+    "resident-v3/features.json": "309b062337f2d683cf05a8e99312872c56c8b3c5c320883b8c6bc51a55cb0d4b",
+    "resident-v3/plan.json": "7a8efd3803a82d1e78cf42013fe589fbf8a7e6334455a89c47bf9444fc18c4a1",
+    "resident-v3/summary.json": "4117e9be17741d78374d203a65c2cfdbd1fe35a88b9c928a7cad67e348749b05"
+  }
+}

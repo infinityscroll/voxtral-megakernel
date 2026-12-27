@@ -42,8 +42,17 @@ stop_own(){
     local api
     if [[ -s $D/api.pid ]];then
         read -r api <"$D/api.pid"
-        if [[ $api =~ ^[1-9][0-9]*$ && $(ps -p "$api" -o pgid= |tr -d ' ') == "$leader" ]]; then
-            kill -TERM "$api" 2>/dev/null || :
+        # Nsight can create a separate process group for the target. Accept
+        # only our own direct child or the child of our nsys-launcher.
+        if [[ $api =~ ^[1-9][0-9]*$ ]]; then
+            local parent
+            parent=$(ps -p "$api" -o ppid= |tr -d ' ') || parent=''
+            if [[ $api == "$leader" && $parent == "$$" ]] ||
+               [[ $kind == trace && $parent =~ ^[1-9][0-9]*$ &&
+                  $(ps -p "$parent" -o comm=) == nsys-launcher &&
+                  $(ps -p "$parent" -o ppid= |tr -d ' ') == "$leader" ]]; then
+                kill -TERM "$api" 2>/dev/null || :
+            fi
         fi
     fi
     for ((i=0;i<60;i++));do
