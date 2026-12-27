@@ -7,9 +7,10 @@ b=$(mktemp -d "$PWD/.build/cubin.XXXXXXXX")
 cuda_home=$(dirname "$(dirname "$(readlink -f "$(command -v nvcc)")")")
 case ${VOX_VALUE_GROUPS:-32} in 8|32) ;; *) exit 2;; esac
 case ${VOX_MIN_CTA:-0} in 0|3|4|5) ;; *) exit 2;; esac
-case ${VOX_PREFETCH:-0} in 0|1|2|3|4) ;; *) exit 2;; esac
+case ${VOX_PREFETCH:-0} in 0|1|2|3|4|5|6) ;; *) exit 2;; esac
 case ${VOX_VALUE_UNROLL:-0} in 0|2|4) ;; *) exit 2;; esac
-defs=(-DVOX_VALUE_UNROLL="${VOX_VALUE_UNROLL:-0}" -DVOX_MIN_CTA="${VOX_MIN_CTA:-0}" -DVOX_PREFETCH="${VOX_PREFETCH:-0}")
+case ${VOX_DOT_UNROLL:-3} in 2|3|4|6) ;; *) exit 2;; esac
+defs=(-DVOX_DOT_UNROLL="${VOX_DOT_UNROLL:-3}" -DVOX_VALUE_UNROLL="${VOX_VALUE_UNROLL:-0}" -DVOX_MIN_CTA="${VOX_MIN_CTA:-0}" -DVOX_PREFETCH="${VOX_PREFETCH:-0}")
 flags=("${defs[@]}" -DVOX_VALUE_GROUPS="${VOX_VALUE_GROUPS:-32}" -std=c++17 -O3 -lineinfo -arch=sm_120 -Xptxas=-v)
 nvcc "${flags[@]}" cuda/check.cu -ldl -o "$b/check" 2>&1 |tee "$b/tiny.log"
 python -m vox.oracle --fixture "$b/tiny.bin"

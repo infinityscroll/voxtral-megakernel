@@ -73,7 +73,8 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
 template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
     static_assert(N%256==0);
     float a=0,b=0,c=0,d=0;
-    #pragma unroll 3
+    constexpr int unroll=VOX_DOT_UNROLL;
+    #pragma unroll unroll
     for(int i=lane();i<N/8;i+=32){
         const uint4 m=reinterpret_cast<const uint4*>(row)[i];
         const uint4 v=reinterpret_cast<const uint4*>(x)[i];
@@ -265,9 +266,10 @@ __device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int eleme
     line=(blockIdx.x*Warps+threadIdx.x/32)*(width/64)+(threadIdx.x%4);
     bool issue=(threadIdx.x%32)<4;
 #else
-#if VOX_PREFETCH == 4
-    line=blockIdx.x*64+threadIdx.x;
-    bool issue=threadIdx.x<64;
+#if VOX_PREFETCH >= 4
+    constexpr int lines=(VOX_PREFETCH==4?64:VOX_PREFETCH==5?128:256);
+    line=blockIdx.x*lines+threadIdx.x;
+    bool issue=threadIdx.x<lines;
 #else
     bool issue=threadIdx.x<32;
 #endif
@@ -292,7 +294,7 @@ void vox_step(Args a,int first,int count){
     for(int l=first;l<first+count;++l){
         Layer w(a,l);
 #if VOX_PREFETCH >= 3
-        constexpr int span=VOX_PREFETCH==4?4096:2048;
+        constexpr int span=2048<<(VOX_PREFETCH-3);
         // Bring in disjoint portions of the output projection over three
         // releases, hiding read latency behind the score/softmax phases.
         int n=min(int(gridDim.x)*span,D*Q/3);
