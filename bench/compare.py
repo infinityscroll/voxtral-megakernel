@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import random
+import subprocess
 import time
 from statistics import median
 
@@ -19,6 +20,14 @@ from .metrics import normalize,validate_gate,validate_files
 
 STUDY=load(ROOT/'manifests/study.json')
 GRAPHS=('graph','graph-layer')
+
+
+def telemetry():
+    try:
+        values=subprocess.check_output(['nvidia-smi','--query-gpu=clocks.sm,clocks.mem,power.draw,temperature.gpu,memory.used',
+                                       '--format=csv,nounits,noheader'],text=True,timeout=5).strip()
+        return dict(zip(('sm_mhz','memory_mhz','power_w','temperature_c','memory_mib'),map(float,values.split(','))))
+    except (ValueError,OSError,subprocess.SubprocessError):return None
 
 
 def append(file,obj):
@@ -110,6 +119,7 @@ def decoder(study,meta,small=False):
         per_mode={m:[] for m in MODES}
         for b in range(-1,blocks):
             order=list(MODES);rng.shuffle(order)
+            if b>=0:append(dest/'telemetry.jsonl',dict(bucket=bucket,block=b,sample=telemetry()))
             measured={};reference_ids=None
             for mode in order:
                 ms,pred=events(study,mode,state.cache,source,start,steps)
@@ -137,6 +147,7 @@ def files(study,meta):
     modes=list(MODES)
     records=[]
     for i,(clip,path) in enumerate(cases('validation')):
+        append(directory/'telemetry.jsonl',dict(clip_id=clip['id'],sample=telemetry()))
         for rep in range(-1,STUDY['file_passes']):
             shift=(i+rep)%len(modes)
             for order,mode in enumerate(modes[shift:]+modes[:shift]):
