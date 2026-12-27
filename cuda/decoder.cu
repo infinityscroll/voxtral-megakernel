@@ -118,6 +118,26 @@ template<int N> __device__ __forceinline__ float tensor_dot(const B* row,const B
     int g=lane()/4;
     return wr(g/2==lane()%4?(g%2?t[1]:t[0]):0.f);
 }
+// Six interleaved 64-wide K slices and serial FP32 aggregation. This
+// reproduced all 1,152,000 BF16 gate/up probe elements on the study GPU.
+__device__ __forceinline__ float gate_dot(const B *row,const B *x){
+    float v[4]={};
+    int g=lane()/4, offset=(g%6)*64+(lane()%4)*2;
+    #pragma unroll 2
+    for(int i=0;i<D;i+=6*64){
+        #pragma unroll
+        for(int j=0;j<64;j+=16){
+            int u=i+offset+j;
+            const unsigned* a=reinterpret_cast<const unsigned*>(row+u);
+            const unsigned* b=reinterpret_cast<const unsigned*>(x+u);
+            mma16(v,a[0],a[0],a[4],a[4],b[0],b[4]);
+        }
+    }
+    float r=0.f;
+    #pragma unroll
+    for(int k=0;k<6;++k)r+=__shfl_sync(all,(g&1)?v[1]:v[0],k*4+k/2);
+    return r;
+}
 // One warp owns a row. Row strides are integral warp-wide packets, including
 // the 4096-wide attention output and 9216-wide down projection.
 template<int N,int Splits=(N==F?8:6)> __device__ __forceinline__ float dot(const B *row,const B *x){
@@ -414,7 +434,10 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
     constexpr bool stripe=VOX_WARP_ROUND && (!Ordinary || VOX_WARP_ROUND==1);
     int worker=stripe?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
     for(int r=worker;r<F;r+=stride()){
-#if VOX_DOT_TREE==7
+#if VOX_DOT_TREE==8
+        float gate=gate_dot(w.gu+r*D,s.tmp);
+        float up=gate_dot(w.gu+(r+F)*D,s.tmp);
+#elif VOX_DOT_TREE==7
         float gate=tensor_dot<D>(w.gu+r*D,s.tmp);
         float up=tensor_dot<D>(w.gu+(r+F)*D,s.tmp);
 #else
