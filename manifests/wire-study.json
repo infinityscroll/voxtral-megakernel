@@ -1,0 +1,19 @@
+{
+  "schema": "vox.wire.1",
+  "registered": "2026-12-27 UTC before any inference on the protected recordings",
+  "scope": "Secondary paced loopback comparison on the PRO development board only, not local callback, host-ID, capacity or 5090 evidence.",
+  "delay_ms": 480,
+  "packet_samples": 320,
+  "commit": "Same WebSocket client in both arms. Whitespace or done; no marker-specific commits for the native server. Include first real sample through delivery. Explicit zero-rounding to 1280 samples at EOF in both. No token count reduction for nonprinting events.",
+  "cohort": "All 27 speakers in live-corpus.json group accented, replayed in the same order for both visits of each pass. No exclusions or tuning. Two public development clips and 368–384 s of AMI IN1001 A only for startup, warmup or mode selection.",
+  "modes": ["FULL_AND_PIECEWISE", "FULL_DECODE_ONLY", "PIECEWISE"],
+  "mode_selection": "Start with the combined mode. Use a different working mode only with >=10 ms lower p95 committed-word latency and no more word errors or deletions in the 16 s development sample. Capture proof of the selected mode separately, otherwise report the unconfirmed status.",
+  "seed": 20261227,
+  "passes": 4,
+  "order": "One process per visit; alternate AB then BA in each of two seeded pairs of passes. Both models cannot stay resident within the 30 GiB working ceiling. Retain telemetry on every request and report this visit-level blocking.",
+  "metric": "Identical word_score.paired estimator and 10000 speaker resamples as live-study.json. Report WER and all omissions and alignment coverage. Require non-inferior WER and omissions vs both HF stock and the peer, coverage >=0.80, and no drops. Require >=10 ms lower p95 and positive lower paired 95% limit. No universal win claim.",
+  "secondary": "When each nominal output, including blanks, has one received delta AND token usage and the exact nominal clock agree, report p95 scheduled availability to delta receipt, including packetization. 20% reduction goal. These are wire ordinal deadlines, not host ID or a server clock proof. Missing or early events invalidate the timing claim.",
+  "failures": "Stop on any missing packet, incomplete visit, invalid output clock, server failure or changed repeat. Retain all failures. No qualification as a matched server-side real-time engine without server-side ACK and ID evidence.",
+  "live_study_sha256": "1b94ec8f2ce7c6d5560f8b315ddf26af8142292dcd314f4121384e2438b210dc",
+  "corpus_sha256": "2255cc1ddbc8a3faf8b0f5f8fb8bfadec988fa526d0e41f400dc45f69428ec79"
+}
