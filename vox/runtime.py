@@ -42,14 +42,16 @@ def processor():
     return p
 
 
-def load_model():
+def load_model(audio_attention="eager"):
     configure()
     check_model()
+    if audio_attention not in ("eager", "sdpa"): raise ValueError("unsupported audio attention")
+    attention={"":"eager", "text_config":"eager", "audio_config":audio_attention}
     m=VoxtralRealtimeForConditionalGeneration.from_pretrained(
         str(MODEL_DIR),local_files_only=True,use_safetensors=True,trust_remote_code=False,use_kernels=False,
-        dtype=B,attn_implementation='eager',device_map={'':'cuda:0'}).eval()
+        dtype=B,attn_implementation=attention,device_map={'':'cuda:0'}).eval()
     text=m.model.language_model
-    if (text.config._attn_implementation!='eager' or len(text.layers)!=L or
+    if (m.model.audio_tower.config._attn_implementation!=audio_attention or text.config._attn_implementation!='eager' or len(text.layers)!=L or
             text.embed_tokens.weight.shape!=(V,D) or m.lm_head.weight.data_ptr()!=text.embed_tokens.weight.data_ptr()
             or any(param.dtype!=B or not param.is_cuda for param in m.parameters())):
         raise ValueError('wrong precision, attention, vocabulary or weight tying')
@@ -216,12 +218,18 @@ class Native:
 
 
 class Study:
-    def __init__(self,factor=1):
-        self.model=load_model()
+    def __init__(self,factor=1,*,audio_attention="eager"):
+        t=time.perf_counter_ns()
+        self.model=load_model(audio_attention)
         self.processor=processor()
+        self.audio_attention=audio_attention
+        torch.cuda.synchronize(); now=time.perf_counter_ns()
+        self.load_and_verify_ms=(now-t)*1e-6
         self.t_cond=time_vector(self.model)
         self.weights=pack(self.model)
         self.native=Native(self.weights,factor)
+        torch.cuda.synchronize()
+        self.pack_and_allocate_ms=(time.perf_counter_ns()-now)*1e-6
         self.capture_ms={}
 
     def capture(self):
@@ -282,4 +290,5 @@ def details(study):
         capacity=study.native.plan.info(),graph_capture_ms=study.capture_ms,
         transformers=md.version('transformers'),processor=md.version('mistral-common'),
         model_source=digest(hf.__file__),precision='BF16, FP32 reductions, TF32 off',
-        attention='eager',lock=digest(ROOT/'manifests/linux.lock')))
+        load_and_verify_ms=study.load_and_verify_ms,pack_and_allocate_ms=study.pack_and_allocate_ms,
+        attention='eager',audio_attention=study.audio_attention,lock=digest(ROOT/'manifests/linux.lock')))

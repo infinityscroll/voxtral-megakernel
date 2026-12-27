@@ -68,6 +68,8 @@ def run(study,mode,source,ticks,pace):
         ids.append(int(next_id.item()))
         emit=now()
         rows.append(Frame(i,due,begin,submitted,emit,a.elapsed_time(b),None))
+        if pace and (i+1)%750==0:
+            print('completed audio minute',(i+1)//750,'last position',CACHED+i,'elapsed ms',round(emit,2),flush=True)
     if not rows:raise RuntimeError('no cached tick')
     text=study.text(ids)
     elapsed=now()
@@ -90,11 +92,13 @@ def main():
     if out.exists():raise FileExistsError(out)
     source=np.concatenate([pcm(p) for _,p in cases('debug')])
     source=np.resize(source,(args.ticks+10)*1280)
-    study=Study(args.factor)
+    study=Study(args.factor,audio_attention='sdpa')
     if args.mode.startswith('graph'):study.native.capture(args.mode)
     run(study,args.mode,source,min(5,args.ticks),False)
     r=run(study,args.mode,source,args.ticks,args.pace)
-    save(out,dict(**meta,result=r,stimulus='cyclic public PCM, continuous caches; no endpoint padding'))
+    save(out,dict(**meta,result=r,audio_attention=study.audio_attention,text_attention='eager',
+                  peak_allocated_bytes=torch.cuda.max_memory_allocated(),peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+                  stimulus='cyclic public PCM, continuous caches; no endpoint padding'))
     print(r['complete'],r['summary']['decoder_gpu_ms'],r['summary'].get('missed_pct'))
     if not r['complete']: raise SystemExit('early EOS; incomplete session, do not promote')
 

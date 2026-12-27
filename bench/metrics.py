@@ -33,7 +33,7 @@ def validate_gate(folder,meta):
                 raise ValueError('not a direct launch trace')
         elif r['status']!='REJECTED_CONTROL' or r['direct']:
             raise ValueError('negative control accepted')
-    for tool in ('memcheck','synccheck'):
+    for tool in ('memcheck','synccheck','production-memcheck','production-synccheck'):
         if 'ERROR SUMMARY: 0 errors' not in (folder/(tool+'.log')).read_text():
             raise ValueError('missing sanitizer gate: '+tool)
 
