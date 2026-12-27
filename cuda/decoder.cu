@@ -53,6 +53,32 @@ template<bool Max=false> __device__ __forceinline__ float block_reduce(float val
 // BF16 input -> FP32 reduction -> BF16 normalized value, gain and optional
 // time modulation separately rounded, exactly as the eager expression orders them.
 __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Local &s){
+#if VOX_RMS
+    // Mirror the observed 512-thread, four-wide mean kernel using 256
+    // workers. Fold the two virtual halves before the shared-memory tree.
+    float z[12],ac=0.f,b=0.f;
+    #pragma unroll
+    for(int j=0;j<12;++j)z[j]=fp(x[(j/4)*1024+4*threadIdx.x+j%4]);
+    #pragma unroll
+    for(int j=0;j<4;++j){
+        ac+=z[j]*z[j]+z[j+8]*z[j+8];
+        b+=z[j+4]*z[j+4];
+    }
+    s.red[threadIdx.x]=ac+b;
+    __syncthreads();
+    float v[4];
+    #pragma unroll
+    for(int r=0;r<4;++r)v[r]=s.red[lane()+32*r]+s.red[lane()+32*r+128];
+    float sum=__shfl_sync(all,wr((v[0]+v[2])+(v[1]+v[3])),0);
+    float inv=rsqrtf(__fmul_rn(sum,1.f/D)+1.e-5f);
+    #pragma unroll
+    for(int j=0;j<12;++j){
+        int i=(j/4)*1024+4*threadIdx.x+j%4;
+        B a=bf(round_b(z[j]*inv)*fp(gain[i]));
+        s.tmp[i]=scale?bf(fp(a)*fp(scale[i])):a;
+    }
+    __syncthreads();
+#else
     float z[D/T],sum=0.f;
     #pragma unroll
     for(int j=0;j<D/T;++j){
@@ -66,6 +92,7 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
         s.tmp[i]=scale?bf(fp(a)*fp(scale[i])):a;
     }
     __syncthreads();
+#endif
 }
 
 // BF16 tensor dot products with FP32 accumulators, native SM120.
@@ -74,6 +101,22 @@ __device__ __forceinline__ void mma16(float (&v)[4],unsigned x0,unsigned x1,unsi
         "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
         : "+f"(v[0]),"+f"(v[1]),"+f"(v[2]),"+f"(v[3])
         : "r"(x0),"r"(x1),"r"(x2),"r"(x3),"r"(y0),"r"(y1));
+}
+template<int N> __device__ __forceinline__ float tensor_dot(const B* row,const B* x){
+    // Eight simultaneous partials. Diagonal entries correspond to matching
+    // contiguous 16-wide segments; all other entries are discarded.
+    float t[4]={};
+    #pragma unroll 4
+    for(int i=0;i<N;i+=128){
+        int base=i+(lane()/4)*16+(lane()%4)*2;
+        unsigned m0=*reinterpret_cast<const unsigned*>(row+base);
+        unsigned m1=*reinterpret_cast<const unsigned*>(row+base+8);
+        unsigned x0=*reinterpret_cast<const unsigned*>(x+base);
+        unsigned x1=*reinterpret_cast<const unsigned*>(x+base+8);
+        mma16(t,m0,m0,m1,m1,x0,x1);
+    }
+    int g=lane()/4;
+    return wr(g/2==lane()%4?(g%2?t[1]:t[0]):0.f);
 }
 // One warp owns a row. Row strides are integral warp-wide packets, including
 // the 4096-wide attention output and 9216-wide down projection.
@@ -118,20 +161,7 @@ template<int N,int Splits=(N==F?8:6)> __device__ __forceinline__ float dot(const
 #endif
     return final;
 #elif VOX_DOT_TREE==4
-    // Eight simultaneous partials. Diagonal entries correspond to matching
-    // contiguous 16-wide segments; all other entries are discarded.
-    float t[4]={};
-    #pragma unroll 4
-    for(int i=0;i<N;i+=128){
-        int base=i+(lane()/4)*16+(lane()%4)*2;
-        unsigned m0=*reinterpret_cast<const unsigned*>(row+base);
-        unsigned m1=*reinterpret_cast<const unsigned*>(row+base+8);
-        unsigned x0=*reinterpret_cast<const unsigned*>(x+base);
-        unsigned x1=*reinterpret_cast<const unsigned*>(x+base+8);
-        mma16(t,m0,m0,m1,m1,x0,x1);
-    }
-    int g=lane()/4;
-    return wr(g/2==lane()%4?(g%2?t[1]:t[0]):0.f);
+    return tensor_dot<N>(row,x);
 #else
     float a=0,b=0,c=0,d=0;
 #if VOX_DOT_TREE==1
@@ -384,8 +414,13 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
     constexpr bool stripe=VOX_WARP_ROUND && (!Ordinary || VOX_WARP_ROUND==1);
     int worker=stripe?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
     for(int r=worker;r<F;r+=stride()){
+#if VOX_DOT_TREE==7
+        float gate=tensor_dot<D>(w.gu+r*D,s.tmp);
+        float up=tensor_dot<D>(w.gu+(r+F)*D,s.tmp);
+#else
         float gate=dot<D>(w.gu+r*D,s.tmp);
         float up=dot<D>(w.gu+(r+F)*D,s.tmp);
+#endif
         if(!lane()){
             float g=round_b(gate);
             w.act[r]=bf(round_b(g/(1.f+expf(-g)))*round_b(up));
