@@ -138,9 +138,12 @@ __device__ __forceinline__ void scores(Args a,Layer w,int p){
 
 __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     const int length=min(p+1,W),first=p+1-length;
-    int i=threadIdx.x;
-    for(int tile=blockIdx.x;tile<Q/32;tile+=gridDim.x){
-        int h=tile/4,col=(h/4)*R+(tile%4)*32+lane();
+    constexpr int groups=VOX_VALUE_GROUPS, cols=T/groups;
+    static_assert(groups==8 || groups==32);
+    int i=threadIdx.x, group=i/cols;
+    for(int tile=blockIdx.x;tile<Q/cols;tile+=gridDim.x){
+        int d=tile*cols+i%cols;
+        int h=d/R,col=(h/4)*R+d%R;
         const B* row=a.scores+h*W;
         float peak=-CUDART_INF_F;
         for(int t=i;t<length;t+=T)peak=fmaxf(peak,fp(row[t]));
@@ -151,17 +154,38 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         for(int t=i;t<length;t+=T)s.tmp[t]=bf(expf(fp(row[t])-peak)*inv);
         __syncthreads();
         float acc=0;
-        #pragma unroll 8
-        for(int t=i/32;t<length;t+=Warps){
-            int r=(first+t)&(W-1);
-            acc=fmaf(fp(s.tmp[t]),fp(w.values[r*K+col]),acc);
-        }
-        s.red[i]=acc;
-        __syncthreads();
-        if(i<32){
-            #pragma unroll
-            for(int group=1;group<Warps;++group)acc+=s.red[32*group+i];
-            w.att[tile*32+i]=bf(acc);
+        if constexpr (groups==32){
+            // The stock BF16 batched GEMV uses 32 parallel reduction rows and
+            // four accumulators. Bound serial depth for an 8192-key window.
+            float sum[4]={};
+            for(int t=group;t<length;t+=groups*4){
+                #pragma unroll
+                for(int j=0;j<4;++j){
+                    int u=t+j*groups;
+                    if(u<length)sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[((first+u)&(W-1))*K+col]),sum[j]);
+                }
+            }
+            acc=(sum[0]+sum[1])+(sum[2]+sum[3]);
+            s.red[i]=acc;
+            __syncthreads();
+            for(int delta=T/2;delta>=cols;delta/=2){
+                if(i<delta)s.red[i]+=s.red[i+delta];
+                __syncthreads();
+            }
+            if(!group)w.att[d]=bf(s.red[i]);
+        }else{
+            #pragma unroll 8
+            for(int t=group;t<length;t+=groups){
+                int r=(first+t)&(W-1);
+                acc=fmaf(fp(s.tmp[t]),fp(w.values[r*K+col]),acc);
+            }
+            s.red[i]=acc;
+            __syncthreads();
+            if(!group){
+                #pragma unroll
+                for(int j=1;j<groups;++j)acc+=s.red[cols*j+i];
+                w.att[d]=bf(acc);
+            }
         }
         __syncthreads();
     }
@@ -267,7 +291,7 @@ void invoke(Args a,int mode,int blocks,cudaStream_t stream){
         for(int l=0;l<L;++l){
             node<1><<<((Q+K)/2+K)/Warps,T,0,stream>>>(a,l);
             node<2><<<blocks,T,0,stream>>>(a,l);
-            node<3><<<Q/32,T,0,stream>>>(a,l);
+            node<3><<<Q/(T/VOX_VALUE_GROUPS),T,0,stream>>>(a,l);
             node<4><<<D/Warps,T,0,stream>>>(a,l);
             node<5><<<F/Warps,T,0,stream>>>(a,l);
             node<6><<<D/Warps,T,0,stream>>>(a,l);

@@ -5,14 +5,15 @@ python -c 'from vox.assets import require_gpu; require_gpu()'
 mkdir -p .build
 b=$(mktemp -d "$PWD/.build/cubin.XXXXXXXX")
 cuda_home=$(dirname "$(dirname "$(readlink -f "$(command -v nvcc)")")")
-flags=(-std=c++17 -O3 -lineinfo -arch=sm_120 -Xptxas=-v)
+case ${VOX_VALUE_GROUPS:-32} in 8|32) ;; *) exit 2;; esac
+flags=(-DVOX_VALUE_GROUPS="${VOX_VALUE_GROUPS:-32}" -std=c++17 -O3 -lineinfo -arch=sm_120 -Xptxas=-v)
 nvcc "${flags[@]}" cuda/check.cu -ldl -o "$b/check" 2>&1 |tee "$b/tiny.log"
 python -m vox.oracle --fixture "$b/tiny.bin"
 for mode in full layer; do timeout 90 "$b/check" "$b/tiny.bin" "$mode" |tee "$b/$mode.txt"; done
 nvcc "${flags[@]}" -Xcompiler=-fPIC -c cuda/decoder.cu -o "$b/decoder.o" 2>&1 |tee "$b/ptxas.log"
 read -ra inc <<< "$(python -m pybind11 --includes)"
 so="$b/_vox$(python -c 'import sysconfig;print(sysconfig.get_config_var("EXT_SUFFIX"))')"
-c++ -O3 -std=c++17 -shared -fPIC -fvisibility=hidden -I"$cuda_home/include" -I"$cuda_home/include/cccl" "${inc[@]}" cuda/bindings.cpp "$b/decoder.o" -L"$cuda_home/lib64" -Wl,-rpath,"$cuda_home/lib64" -lcudart -ldl -o "$so"
+c++ -O3 -DVOX_VALUE_GROUPS="${VOX_VALUE_GROUPS:-32}" -std=c++17 -shared -fPIC -fvisibility=hidden -I"$cuda_home/include" -I"$cuda_home/include/cccl" "${inc[@]}" cuda/bindings.cpp "$b/decoder.o" -L"$cuda_home/lib64" -Wl,-rpath,"$cuda_home/lib64" -lcudart -ldl -o "$so"
 cuobjdump --list-elf "$so" | tee "$b/cubins.txt"
 cuobjdump --dump-sass "$so" >"$b/kernels.sass"
 grep -q 'sm_120' "$b/cubins.txt" && grep -q 'vox_step' "$b/kernels.sass" || exit 1

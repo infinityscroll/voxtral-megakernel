@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_VALUE_GROUPS
+#define VOX_VALUE_GROUPS 32
+#endif
 namespace vx {
 using B = __nv_bfloat16;
 constexpr int L=26, D=3072, H=32, R=128, G=8, F=9216, V=131072, W=8192;
