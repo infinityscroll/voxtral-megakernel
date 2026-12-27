@@ -61,7 +61,7 @@ class LiveTranscriber:
         experimental_sessions=1,
         frontend="processor",
     ):
-        if decoder not in DECODERS or audio not in ("eager", "graph"):
+        if decoder not in DECODERS or audio not in ("eager", "graph", "padded", "exact"):
             raise ValueError("unrecognized audio or decoder backend")
         if frontend not in ("processor", "cached", "cuda") or profile not in ("none", "events", "trace"):
             raise ValueError("unsupported frontend or instrumentation")
@@ -135,11 +135,14 @@ class _Stream:
         self.phases = {}
         if self.native is not None:
             self.native.position = None
-        self.audio_graph = None
-        if self.owner.audio == "graph":
-            from .audio_graph import AudioGraph
+        if getattr(self, "audio_graph", None) is not None:
+            self.audio_graph.reset()
+        elif self.owner.audio == "eager":
+            self.audio_graph = None
+        else:
+            from .fill_graph import create
 
-            self.audio_graph = AudioGraph(self.owner.model)
+            self.audio_graph = create(self.owner.audio, self.owner.model, self.owner.layout.prefix)
 
     def close(self):
         with self.owner.lock:

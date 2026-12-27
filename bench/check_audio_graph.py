@@ -33,7 +33,9 @@ def verify(actual, expected, seen):
         raise AssertionError(f"wrong host position at {seen}")
     if cache.positions.tolist() != [list(range(seen, seen + 4))]:
         raise AssertionError(f"wrong device position at {seen}")
-    offset = max(seen - cache.history, 0)
+    offset = (
+        seen - cache.history if getattr(cache, "right_aligned", False) else max(seen - cache.history, 0)
+    )
     if cache.slots.tolist() != [(offset + i) % cache.capacity for i in range(cache.capacity)]:
         raise AssertionError(f"wrong ring order at {seen}")
     exact("encoder hidden", actual.last_hidden_state, expected.last_hidden_state)
@@ -95,7 +97,10 @@ def run(doc, trace):
     source = np.resize(np.concatenate([pcm(p) for _, p in fixtures]), (TICKS + 12) * 1280)
     model = load_model(audio_attention="sdpa")
     proc = processor()
-    encoder = audio_graph.AudioGraph(model)
+    from vox.fill_graph import create
+
+    variant = doc.get("variant", "graph")
+    encoder = create(variant, model, len(prompt()))
     prefix = len(prompt()) * 4
     filled = (model.config.audio_config.sliding_window - 1 - prefix + 3) // 4
     ptrs = outputs = actual = expected = None
@@ -116,16 +121,18 @@ def run(doc, trace):
             outputs = pair
         doc["checked_through_encoder_rows"] = seen
     counters = encoder.stats()
+    eager = filled if variant == "graph" else 0
+    captures = 1 + (filled if variant == "exact" else 0)
     if (counters["captures"], counters["replays"], counters["eager_fill_ticks"]) != (
-        1,
-        TICKS - filled,
-        filled,
+        captures,
+        TICKS - eager,
+        eager,
     ) or seen - actual.cache.history < actual.cache.capacity:
         raise AssertionError("incomplete capture, replay or wrap coverage")
     doc.update(
         encoder=counters,
         checked_continuations=TICKS,
-        first_replay_position=prefix + 4 * filled,
+        first_replay_position=prefix + 4 * eager,
         checked="finite BF16 bit equality: final encoder, adapter, conv tails, every retained K and V; "
         "host + device positions, ring order, stable workspace and replay output pointers",
     )
@@ -275,6 +282,7 @@ def main():
     group.add_argument(
         "--audit", action="store_true", help="check the profiled run's SQLite export on CPU"
     )
+    parser.add_argument("--variant", choices=("graph", "padded", "exact"), default="graph")
     args = parser.parse_args()
     if args.audit:
         path = RUN / "audio-graph-trace.json"
@@ -288,7 +296,9 @@ def main():
     if path.exists():
         raise FileExistsError(path)
     doc = dict(
-        status="INCOMPLETE", scope="audio only, cyclic debug PCM, no pacing/EOF/decoder; not timing"
+        status="INCOMPLETE",
+        variant=args.variant,
+        scope="audio only, cyclic debug PCM, no pacing/EOF/decoder; not timing",
     )
     save(path, doc)
     try:

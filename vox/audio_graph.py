@@ -195,8 +195,10 @@ class AudioGraph:
 
     Use the pinned Study.model with SDPA audio. Each call requires the preceding
     output by identity; tensors are borrowed until the next call. Never hand this
-    cache to another encoder. Create a fresh instance on reset.
+    cache to another encoder. Reset only after the preceding work completes.
     """
+
+    state_type = _State
 
     def __init__(self, model):
         import torch
@@ -222,7 +224,7 @@ class AudioGraph:
         self._host_ticks = self._device_ticks = 0
         with torch.inference_mode():
             start = perf_counter_ns()
-            self._state = _State(model)
+            self._state = self.state_type(model)
             self._host = torch.empty_like(self._state.features, device="cpu", pin_memory=True)
             self._capture()
             self._setup_ms = (perf_counter_ns() - start) / 1e6
@@ -274,6 +276,13 @@ class AudioGraph:
                 result = self._captured
             state.seen += 4
         return _Output(result.pooler_output, result.last_hidden_state, state, state.padding)
+
+    def reset(self):
+        # Prefix copies the valid KV rows, both convolution tails and absolute
+        # positions before any continuation. No captured graph owns those values.
+        self._stream.synchronize()
+        self._chain = _Chain(self._state.core.audio_tower.config)
+        self._host_ticks = self._device_ticks = 0
 
     def __call__(self, batch, previous=None):
         import torch
