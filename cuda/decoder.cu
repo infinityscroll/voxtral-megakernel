@@ -245,7 +245,15 @@ __device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int eleme
 #if VOX_PREFETCH
     auto token=grid.barrier_arrive();
     unsigned line=blockIdx.x*32+(threadIdx.x%32);
-    if(threadIdx.x<32 && line<static_cast<unsigned>(elements/64))
+#if VOX_PREFETCH == 2
+    // Prioritize the first packet in each row; all hints are within the next matrix.
+    int width=(elements==D*Q?Q:elements==D*F?F:D);
+    line=(blockIdx.x*Warps+threadIdx.x/32)*(width/64)+(threadIdx.x%4);
+    bool issue=(threadIdx.x%32)<4;
+#else
+    bool issue=threadIdx.x<32;
+#endif
+    if(issue && line<static_cast<unsigned>(elements/64))
         asm volatile("prefetch.global.L2 [%0];" : : "l"(w+64*line));
     grid.barrier_wait(static_cast<decltype(token)&&>(token));
 #else
