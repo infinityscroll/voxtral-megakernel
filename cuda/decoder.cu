@@ -3,6 +3,8 @@
 #include <cooperative_groups.h>
 #include <math_constants.h>
 #include <cstring>
+#include <utility>
+#include <algorithm>
 
 namespace vx {
 namespace cg=cooperative_groups;
@@ -237,7 +239,25 @@ __device__ __forceinline__ void select(Args a,Local &s){
 
 // All workers reach the same grid barriers. Host enforces position order;
 // the device counter allows graph replay without captured-by-value positions.
-__global__ void vox_step(Args a,int first,int count){
+// A bounded prefetch between the release and acquire halves of the SAME
+// cooperative barrier. The hinted weight does not depend on producer data.
+__device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int elements){
+#if VOX_PREFETCH
+    auto token=grid.barrier_arrive();
+    unsigned line=blockIdx.x*32+(threadIdx.x%32);
+    if(threadIdx.x<32 && line<static_cast<unsigned>(elements/64))
+        asm volatile("prefetch.global.L2 [%0];" : : "l"(w+64*line));
+    grid.barrier_wait(static_cast<decltype(token)&&>(token));
+#else
+    grid.sync();
+#endif
+}
+#if VOX_MIN_CTA
+__global__ __launch_bounds__(T,VOX_MIN_CTA)
+#else
+__global__
+#endif
+void vox_step(Args a,int first,int count){
     auto grid=cg::this_grid();
     __shared__ Local s;
     int p=a.control[1];
@@ -246,9 +266,9 @@ __global__ void vox_step(Args a,int first,int count){
         Layer w(a,l);
         project(a,w,s,p); grid.sync();
         scores(a,w,p); grid.sync();
-        context(a,w,s,p); grid.sync();
-        residual<Q>(w.out,w.att,w.x,nullptr); grid.sync();
-        feedforward(w,s); grid.sync();
+        context(a,w,s,p); publish(grid,w.out,D*Q);
+        residual<Q>(w.out,w.att,w.x,nullptr); publish(grid,w.gu,2*F*D);
+        feedforward(w,s); publish(grid,w.down,D*F);
         residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
         if(l+1<first+count || l+1==L) grid.sync();
     }
@@ -280,9 +300,18 @@ Capacity inspect(int factor){
         throw std::runtime_error("unsupported device");
     check(cudaFuncGetAttributes(&v.fn,vox_step),"attributes");
     check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&v.active,vox_step,T,0),"occupancy");
-    if(v.fn.binaryVersion!=120 || factor<1 || factor>v.active || v.active<1 || T>v.fn.maxThreadsPerBlock)
+    if(v.fn.binaryVersion!=120 || factor<0 || factor>v.active || v.active<1 || T>v.fn.maxThreadsPerBlock)
         throw std::runtime_error("nonresident or non-native cooperative configuration");
     v.grid=v.gpu.multiProcessorCount*factor;
+    // Zero is the explicit balanced policy, not a fallback. Prefer two complete
+    // rows-per-warp waves of the FFN. Never exceed the measured resident bound.
+    if(factor==0){
+        int maxblocks=v.gpu.multiProcessorCount*v.active;
+        int rows=(F+Warps-1)/Warps;
+        int loops=std::max(2,(rows+maxblocks-1)/maxblocks);
+        v.grid=(rows+loops-1)/loops;
+    }
+    if(v.grid<=0 || v.grid>v.gpu.multiProcessorCount*v.active) throw std::runtime_error("nonresident grid");
     return v;
 }
 void invoke(Args a,int mode,int blocks,cudaStream_t stream){

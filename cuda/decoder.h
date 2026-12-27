@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_MIN_CTA
+#define VOX_MIN_CTA 0
+#endif
+#ifndef VOX_PREFETCH
+#define VOX_PREFETCH 0
+#endif
 #ifndef VOX_VALUE_GROUPS
 #define VOX_VALUE_GROUPS 32
 #endif
