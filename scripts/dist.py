@@ -17,6 +17,7 @@ cuda/bindings.cpp cuda/check.cu cuda/decoder.cu cuda/decoder.h cuda/step.cuh cud
 manifests/audio.json manifests/study.json manifests/linux.lock
 vox/__init__.py vox/assets.py vox/contract.py vox/doctor.py vox/oracle.py vox/runtime.py vox/transcriber.py
 vox/live.py vox/online.py vox/incremental.py vox/live_features.py vox/audio_graph.py vox/fill_graph.py
+vox/pcm_source.py vox/live_worker.py examples/live_pcm.py examples/realtimestt_live.py
 '''.split())
 
 
