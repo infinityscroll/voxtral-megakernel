@@ -76,7 +76,16 @@ template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
     constexpr int unroll=VOX_DOT_UNROLL;
     #pragma unroll unroll
     for(int i=lane();i<N/8;i+=32){
-        const uint4 m=reinterpret_cast<const uint4*>(row)[i];
+        const uint4 *packet=reinterpret_cast<const uint4*>(row)+i;
+#if VOX_WEIGHT_POLICY==1
+        uint4 m;
+        asm("ld.global.cs.v4.b32 {%0,%1,%2,%3}, [%4];" : "=r"(m.x),"=r"(m.y),"=r"(m.z),"=r"(m.w) : "l"(packet));
+#elif VOX_WEIGHT_POLICY==2
+        uint4 m;
+        asm("ld.global.L1::no_allocate.v4.b32 {%0,%1,%2,%3}, [%4];" : "=r"(m.x),"=r"(m.y),"=r"(m.z),"=r"(m.w) : "l"(packet));
+#else
+        const uint4 m=*packet;
+#endif
         const uint4 v=reinterpret_cast<const uint4*>(x)[i];
         a=fmaf(low(m.x),low(v.x),a); b=fmaf(high(m.x),high(v.x),b);
         c=fmaf(low(m.y),low(v.y),c); d=fmaf(high(m.y),high(v.y),d);
@@ -235,14 +244,16 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     }
 }
 
-template<int N> __device__ __forceinline__ void residual(const B *m,const B *u,B *x,B *tap,Local& s){
-#if VOX_SHARED
+template<int N,bool Ordinary=false> __device__ __forceinline__ void residual(const B *m,const B *u,B *x,B *tap,Local& s){
+    // Independent ordinary kernels are faster reading this activation
+    // directly. Do not make the graph inherit a cooperative-only tradeoff.
+    if constexpr (VOX_SHARED && (!Ordinary || VOX_SHARED==1)) {
     if(int(blockIdx.x)*Warps>=D)return;
     for(int j=threadIdx.x;j<N/8;j+=T)
         reinterpret_cast<uint4*>(s.tmp)[j]=reinterpret_cast<const uint4*>(u)[j];
     __syncthreads();
     u=s.tmp;
-#endif
+    }
     for(int r=warp();r<D;r+=stride()){
         float v=dot<N>(m+r*N,u);
         if(!lane()){
@@ -332,6 +343,9 @@ __global__ __launch_bounds__(T,VOX_MIN_CTA)
 __global__
 #endif
 void vox_step(Args a,int first,int count){
+#if VOX_SPILL
+    asm volatile(".pragma \"enable_smem_spilling\";");
+#endif
     auto grid=cg::this_grid();
     __shared__ Local s;
     int p=a.control[1];
@@ -377,9 +391,9 @@ template<int Phase> __global__ void node(Args a,int l){
     if constexpr (Phase==1) project(a,w,s,a.control[1]);
     if constexpr (Phase==2) scores(a,w,a.control[1]);
     if constexpr (Phase==3) context(a,w,s,a.control[1]);
-    if constexpr (Phase==4) residual<Q>(w.out,w.att,w.x,nullptr,s);
+    if constexpr (Phase==4) residual<Q,true>(w.out,w.att,w.x,nullptr,s);
     if constexpr (Phase==5) feedforward(w,s);
-    if constexpr (Phase==6) residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr,s);
+    if constexpr (Phase==6) residual<F,true>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr,s);
     if constexpr (Phase==7) vocabulary(a,s);
     if constexpr (Phase==8) select(a,s);
 }

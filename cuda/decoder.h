@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_SPILL
+#define VOX_SPILL 0
+#endif
+#ifndef VOX_WEIGHT_POLICY
+#define VOX_WEIGHT_POLICY 0
+#endif
 #ifndef VOX_HOIST
 #define VOX_HOIST 0
 #endif

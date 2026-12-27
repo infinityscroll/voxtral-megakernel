@@ -17,7 +17,7 @@ public:
                         "l2_bytes"_a=g.l2CacheSize,"global_bytes"_a=g.totalGlobalMem,
                         "cooperative"_a=bool(g.cooperativeLaunch),"warp_size"_a=g.warpSize,
                         "regs_per_sm"_a=g.regsPerMultiprocessor,"shared_bytes_per_sm"_a=g.sharedMemPerMultiprocessor,
-                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"hoist"_a=VOX_HOIST,"shared_residual"_a=VOX_SHARED,"phases"_a=VOX_PHASES,"stripe"_a=VOX_STRIPE,"dot_unroll"_a=VOX_DOT_UNROLL,"value_unroll"_a=VOX_VALUE_UNROLL,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
+                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"smem_spill"_a=VOX_SPILL,"weight_policy"_a=VOX_WEIGHT_POLICY,"hoist"_a=VOX_HOIST,"shared_residual"_a=VOX_SHARED,"phases"_a=VOX_PHASES,"stripe"_a=VOX_STRIPE,"dot_unroll"_a=VOX_DOT_UNROLL,"value_unroll"_a=VOX_VALUE_UNROLL,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
                         "active_per_sm"_a=cap.active,"registers"_a=k.numRegs,"shared_bytes"_a=k.sharedSizeBytes,
                         "local_bytes"_a=k.localSizeBytes,"dynamic_shared"_a=0);
     }
