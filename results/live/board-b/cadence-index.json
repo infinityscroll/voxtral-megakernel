@@ -1,0 +1,12 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "revision": "2094ed6f84cd4c0684527b2575b03c04357b4f19"
+  },
+  "scope": "Development AMI 16 s single-visit packet sensitivity. Primary sender remains 320 samples; this is not the full meeting.",
+  "sha256": {
+    "cadence/cadence-320.json": "bbf7e7fcfcd7046f4b2c3ade6f22e2e38f62075d12cd72e56ad2ed4e4f246a81",
+    "cadence/cadence-40.json": "17bf79704cb950d154ab8e966189cf23126e332b87352691680afc74b6c0f892",
+    "cadence/short-soak-harness.json": "5ce5ad411493275704bd46c40b18a000be1a6adfb9d6bdc3bb28de5be70c326a"
+  }
+}

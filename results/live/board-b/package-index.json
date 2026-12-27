@@ -1,0 +1,16 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "archive": "a0ac2a4f52fbb7533b5007112a9883aa5fa78c05b9be0c6143e208b0284dc31a",
+    "source": "d6dbb708a17232048d2476b2d3917b0732c4cb13"
+  },
+  "scope": "Published source packages. Outside-checkout cold execution using existing verified weights. Neither the download time nor a paced benchmark.",
+  "sha256": {
+    "package/voxtral---stream.json": "aad6cc8afd3f130a1384e8b7cf9eb8fcb754c37a2d93ce54497fac85c95c8dc8",
+    "package/voxtral---transcribe.json": "9ae44d7c3e7687be1d059549b90175a0153bded510dbb0248606d808eee7648f",
+    "package/voxtral--build-only.json": "437e33e331970c14a2b47f00fcca68560cd2f0a0f62f45eb9dc64d269bb1076a",
+    "package/voxtral--import-only.json": "fa8fbb96664b00b400bb17e7009c63c8c2f8aa88bc19c6bf00685c87cdd77f73",
+    "package/voxtral-paced.jsonl": "19bbe40b3c255c805654b8f39c5089929ade5254c5edae918b381eb05545be60",
+    "package/voxtral-times.txt": "2b1d579ed36dac0d09cf94789d99e25574cdb963e05ad002203b7268d56184df"
+  }
+}

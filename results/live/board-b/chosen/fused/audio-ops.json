@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "trials": 4096,
+  "checked": 4096,
+  "seed_start": 26020000,
+  "scope": "synthetic 4-row BF16 exact direct + graph; direct FP32 RMS probes; no timing or model",
+  "build": {
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "cxx11_abi": 1,
+    "source_sha256": "2495d91d8304ebeebc8e1a175324ecd87e09d24e54598949de0507777b0108f9",
+    "binary_sha256": "71a953afec65677a2332ce45d798b9417d9d53a00aebc97cb8a7f2def6bab52d",
+    "nvcc_flags": [
+      "-std=c++17",
+      "-O3",
+      "-lineinfo",
+      "-gencode=arch=compute_120,code=sm_120",
+      "-Xcompiler=-fPIC",
+      "-Xptxas=-v"
+    ],
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+    "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "path": "/root/v5/.build/audioops.V2I1POLQ/_vox_audio_ops.cpython-312-x86_64-linux-gnu.so",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+  },
+  "revision": "2094ed6f84cd4c0684527b2575b03c04357b4f19",
+  "verifier_sha256": "4523b6a94903c0b17cacbcf2bb2d81c68de87372c73ff67a2571178c86db06aa",
+  "negative_controls": [
+    "contiguous x",
+    "CPU gain",
+    "contiguous q",
+    "half table",
+    "FP32 up",
+    "wrong rank",
+    "outside inference_mode"
+  ],
+  "graph_replays": 4096,
+  "finite_gate_codes": 65280,
+  "bf16_per_direct_or_replay": {
+    "rms": 5120,
+    "q": 8192,
+    "k": 8192,
+    "gate": 20480
+  },
+  "peak_allocated_bytes": 830464
+}

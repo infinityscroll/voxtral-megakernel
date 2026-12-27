@@ -1,0 +1,46 @@
+{
+  "schema": "vox.live.speakers.plan.1",
+  "lock_sha256": "8e7d53dcc295445e05abea17123f0fe73d0d285d3290806fe126926140920a9f",
+  "mode": "DEVELOPMENT_SMOKE",
+  "sweep": false,
+  "passes": 1,
+  "delays": [
+    480
+  ],
+  "jobs": [
+    {
+      "sequence": 0,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "ami-IN1001-A",
+      "speaker": "ami:MIO024",
+      "previous": "fresh",
+      "study_mode": "DEVELOPMENT_SMOKE"
+    },
+    {
+      "sequence": 1,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "ami-IN1001-A",
+      "speaker": "ami:MIO024",
+      "previous": "eager/stock",
+      "study_mode": "DEVELOPMENT_SMOKE"
+    }
+  ],
+  "arms": [
+    "eager/stock",
+    "fused/full/cached"
+  ],
+  "group": "development",
+  "speakers": 1,
+  "audio_seconds": 16.0,
+  "within_rows": {
+    "fresh -> eager/stock": 1,
+    "eager/stock -> fused/full/cached": 1
+  },
+  "chronological": {
+    "eager/stock -> fused/full/cached": 1
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "status": "BUILT",
+  "source": "488cdc6f4b2e16ce01f000c5d93e717e70c0ff76",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "manifest_sha256": "7e995b8555f5f8c9a4bd994c683adf2943ea97a0743d96a8d6ec597b23b56b37",
+  "builder_sha256": "6a31fa6b537414578bb5462ce23a22aa53d7115b327cd49f303272a9977f1d1d",
+  "commands": [
+    [
+      "/usr/bin/gcc-13",
+      "-dumpversion"
+    ],
+    [
+      "/usr/bin/g++-13",
+      "-dumpversion"
+    ],
+    [
+      "/usr/local/cuda-13.2/bin/nvcc",
+      "--version"
+    ],
+    [
+      "cmake",
+      "--version"
+    ],
+    [
+      "git",
+      "init",
+      "-q",
+      "/root/vcpp1/src"
+    ],
+    [
+      "git",
+      "-C",
+      "/root/vcpp1/src",
+      "fetch",
+      "--depth=1",
+      "https://github.com/0xShug0/audio.cpp.git",
+      "488cdc6f4b2e16ce01f000c5d93e717e70c0ff76"
+    ],
+    [
+      "git",
+      "-C",
+      "/root/vcpp1/src",
+      "checkout",
+      "-q",
+      "--detach",
+      "FETCH_HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/root/vcpp1/src",
+      "rev-parse",
+      "HEAD"
+    ],
+    [
+      "git",
+      "-C",
+      "/root/vcpp1/src",
+      "diff",
+      "--quiet",
+      "HEAD",
+      "--"
+    ],
+    [
+      "cmake",
+      "-S",
+      "/root/vcpp1/src",
+      "-B",
+      "/root/vcpp1/build",
+      "-G",
+      "Ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_C_COMPILER=/usr/bin/gcc-13",
+      "-DCMAKE_CXX_COMPILER=/usr/bin/g++-13",
+      "-DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-13",
+      "-DCMAKE_CUDA_COMPILER=/usr/local/cuda-13.2/bin/nvcc",
+      "-DCUDAToolkit_ROOT=/usr/local/cuda-13.2",
+      "-DCMAKE_CUDA_ARCHITECTURES=120",
+      "-DENGINE_ENABLE_CUDA=ON",
+      "-DENGINE_ENABLE_CUDA_GRAPHS=ON",
+      "-DAUDIOCPP_MODEL_SET=custom",
+      "-DAUDIOCPP_MODELS=voxtral_realtime",
+      "-DAUDIOCPP_DEPLOYMENT_BUILD=ON",
+      "-DAUDIOCPP_VERSION=v0.9.9",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+    ],
+    [
+      "cmake",
+      "--build",
+      "/root/vcpp1/build",
+      "--parallel",
+      "3",
+      "--target",
+      "audiocpp_cli",
+      "audiocpp_gguf"
+    ],
+    [
+      "/root/vcpp1/build/bin/audiocpp_cli",
+      "--version"
+    ],
+    [
+      "ldd",
+      "/root/vcpp1/build/bin/audiocpp_cli"
+    ],
+    [
+      "/root/vcpp1/build/bin/audiocpp_gguf",
+      "--input",
+      "/root/data-vox/model/model.safetensors",
+      "--root",
+      "/root/vcpp1/sidecars",
+      "--type",
+      "bf16",
+      "--family",
+      "voxtral_realtime",
+      "--model-spec",
+      "/root/vcpp1/src/model_specs/voxtral_realtime.json",
+      "--output",
+      "/root/vcpp1/voxtral-bf16.gguf"
+    ],
+    [
+      "/root/vcpp1/build/bin/audiocpp_gguf",
+      "--inspect",
+      "/root/vcpp1/voxtral-bf16.gguf"
+    ]
+  ],
+  "gpu": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "compute_cap": "12.0",
+    "driver_version": "620.70.10",
+    "memory.used": "121 MiB",
+    "memory.total": "97887 MiB",
+    "temperature.gpu": "35.67",
+    "clocks.sm": "262 MHz",
+    "clocks.mem": "12481 MHz",
+    "power.draw": "52.97 W"
+  },
+  "input_sha256": {
+    "config.json": "96582f5809ad179531d47f9f89d76c696058fbdeff608d6611dcb7e076ea7e93",
+    "params.json": "2ace010ebf7f0b62c60747d91c6d140e3c7238632d3e9c63d60a2bd2065ea301",
+    "generation_config.json": "1fabdbadf2e0ea9e2c36e2a8460a53caa694c1324136e4158032b0a32ff6beec",
+    "processor_config.json": "5fbc4247e0b3b72c1b501b872c4fd6432b1f0fcc1939dcdf1fa5142c6d2ce070",
+    "tekken.json": "8434af1d39eba99f0ef46cf1450bf1a63fa941a26933a1ef5dbbf4adf0d00e44",
+    "model.safetensors": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6"
+  },
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+  "version": "audio.cpp v0.9.9\ngit: 488cdc6 2026-12-21\nbuild: Release, gcc 13.3.0, Linux x86_64\nbackends: cpu,cuda",
+  "conversion_s": 3.289034100999743,
+  "inspect": "gguf=/root/vcpp1/voxtral-bf16.gguf\ntensors=711\nrank0_scalars=0\nembedded_sidecars=true\nembedded_sidecar_count=5\nembedded_model_spec=true\nmodel_spec_family=voxtral_realtime",
+  "verified_bf16_tensors": 711,
+  "sha256": {
+    "build/bin/audiocpp_cli": "df0d5a7074e4bd7741b5c1e11343b17590b4e642cbb8bc319388d56462fa0c04",
+    "build/bin/audiocpp_gguf": "e366e94f1eedf891c0a0a87551741b0e6f111683b6983dd7f41b7987641ced52",
+    "voxtral-bf16.gguf": "6c5921dc39c6b23ff4c5dace7ddfcba9a41d8d678ed264dda6f366aaa84b5f58",
+    "build/compile_commands.json": "f43bf4f6f490dbffaa78b11c098e0fc307fafa1f3c61dfffd615ad95f50a83d1",
+    "build/CMakeCache.txt": "f92abc2431ed28e14d6f8e896040a19022d7f57d7f9e7e0d5a84e387c8f59a09"
+  },
+  "elapsed_s": 1111.480719734
+}

@@ -1,5 +1,7 @@
 # Live speech from a resident Voxtral session
 
+**Current development screen:** [9.366 ms mean service on the timed 200-tick tape](live-candidate.md). This is not a word-latency or 5090 claim.
+
 **Start with `LiveTranscriber` for words during speech.** Use `vox.transcriber.Transcriber` for [completed audio](clients.md). One live application tick includes the frontend, audio encoder, adapter, decoder and host delivery. Only the cached **text decoder** has the one-direct-launch property. Neither the audio path nor a graph launch is one GPU kernel.
 
 ## Reproduce the first visible words

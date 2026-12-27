@@ -1,0 +1,23 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "harness": "2487449d70e9ecc2d1dea863dcf9f85bb51e126d",
+    "private_unredacted_sha256": {
+      "a-check.json": "5033559bd6507579163be81d1048d0275380428882ea1ac2a501d096d6f94d0b",
+      "a-native.json": "5bd270219bd8ff6309e8d7be527284bf196d0dc812a110bec82d36a228677993",
+      "a-paced.json": "7bf18c4462ad0e61d694b53158c9717a0282152ec7232137d68010aab84a645c",
+      "a-slice.json": "91fafc4c060ab93a33fcbf81d67fefacbbd49664e363907e43e8b8857a72940b",
+      "a-upload.json": "5b90549287a9a20a968622ca081eaf677aeb6ffffe048d25d9377f2aa9420ea3",
+      "build.json": "030d3b81d0919cb769096bef9ed566f2b302a245b595ef858ea6c1f3d3b3f27a"
+    }
+  },
+  "scope": "Official BF16 CLI control, ineligible for matched KV/EOS. Single runs, not a population study. GPU UUIDs verified internally and removed in these copies. The launch records retain the original build digest.",
+  "sha256": {
+    "audio-cpp/a-check.json": "b9ddc08cde0f9d980eb716587af7a5dd43c0c50dfc6d479549cf370fca8d3449",
+    "audio-cpp/a-native.json": "8b1785cbc43ed5cc06da10cff8cf182d82ee40a25d4afbf6c771d588cbe1b101",
+    "audio-cpp/a-paced.json": "8c62d10333cdbfa706052bd7cb6e31497e1e4c972688eb51d6af7d21337c4650",
+    "audio-cpp/a-slice.json": "881639f2c11bea18c68e765e68e5cad17b62b009af0eed3194527334890a275f",
+    "audio-cpp/a-upload.json": "2615bfb37df24515771627e59f5af432377bf1684bc4a7d0c9c6137fbf841a6a",
+    "audio-cpp/build.json": "38214a9571ce5f3e60af90985778984ada672b9bbafb29b340342eaa58819979"
+  }
+}

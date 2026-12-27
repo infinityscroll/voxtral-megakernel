@@ -55,3 +55,17 @@ ac --clock upload --tail layout --out "$D/upload"
 | [Published streaming TTFT](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/discussions/48) used multipart upload | Neither that nor the [chunked HTTP/SSE live route](https://github.com/0xShug0/audio.cpp/blob/488cdc6f4b2e16ce01f000c5d93e717e70c0ff76/docs/models/voxtral_realtime.md#L101-L125) is this local pipe. No cross-transport win. |
 
 **Offline checks:** `python3 -BS -m unittest -v integrations.audio_cpp.test_runner` (stdlib, synthetic child and tiny binary fixtures). A separate CPU check with the public clip above sent 155 packets in each clock/tail combination, identical real PCM SHA-256 `3cb0969c9a99f0124d8f9a7eacfaedbc3ed641dfbffc29a176e039caa680d086`, zero drops and 22,080 added samples only for `layout`. The receiver checked bytes, not speech.
+
+
+## Measured control on the RTX PRO 6000 Blackwell Server Edition
+
+2026-12-27 UTC, one card (B). [Build receipt](../results/live/board-b/audio-cpp/build.json) and [run index](../results/live/board-b/cpp-index.json). v0.9.9, GCC 13.3, native SM120a with CUDA graphs compiled in, 711 BF16 tensors verified. No inference about actual graph execution from build flags. The CLI was started anew in each row; this is not a warm resident API median or a matched precision result. The input is the 3.10-second dev clip `174-84280-0009`, except for the last row.
+
+| Clock and tail | PCM start to first visible delta, ms | PCM start to final line, ms | Word edits |
+|---|---:|---:|---:|
+| [Paced, native EOF](../results/live/board-b/audio-cpp/a-native.json) | 1273 | 3123 | 2/9 |
+| [Paced, explicit layout drain](../results/live/board-b/audio-cpp/a-paced.json) | 1274 | 3321 | 0/9 |
+| [Accelerated upload, explicit drain](../results/live/board-b/audio-cpp/a-upload.json) | 585 | 1060 | 0/9 |
+| [Paced AMI development slice, explicit drain](../results/live/board-b/audio-cpp/a-slice.json) | 2873 | 16214 | not scored in this driver |
+
+Native EOF ended at “and when” instead of “and when we met”. The faster final line dropped words. Explicit drain fed an extra 22,080 zero samples **after** the final real FLAC sample. The instrumented [check](../results/live/board-b/audio-cpp/a-check.json) is separate. All rows are marked `eligible=false`; neither native EOF nor a precision change can win the matched BF16 experiment. Only the public data and hashed receipts are included, not the converted checkpoint or physical card identifier.
