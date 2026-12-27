@@ -1,0 +1,48 @@
+{
+  "kind": "CPU DSP and recorded token replay only; no model inference or latency claim",
+  "clip": "174-84280-0009",
+  "sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c",
+  "samples": 49600,
+  "checks": [
+    {
+      "delay_ms": 480,
+      "prefix": 39,
+      "windows": 49,
+      "first_samples": 9000,
+      "max_mel_abs": 0.0,
+      "first_commit": 23240,
+      "before_drain": "We never planned to meet, and",
+      "final": "We never planned to meet, and when we met,"
+    },
+    {
+      "delay_ms": 400,
+      "prefix": 38,
+      "windows": 49,
+      "first_samples": 7720,
+      "max_mel_abs": 0.0,
+      "first_commit": 21960,
+      "before_drain": "We never planned to meet, and when",
+      "final": "We never planned to meet, and when we met,"
+    },
+    {
+      "delay_ms": 320,
+      "prefix": 37,
+      "windows": 49,
+      "first_samples": 6440,
+      "max_mel_abs": 0.0,
+      "first_commit": 20680,
+      "before_drain": "We never planned to meet, and when",
+      "final": "We never planned to meet, and when we met,"
+    },
+    {
+      "delay_ms": 240,
+      "prefix": 36,
+      "windows": 49,
+      "first_samples": 5160,
+      "max_mel_abs": 0.0,
+      "first_commit": 19400,
+      "before_drain": "We never planned to meet, and when",
+      "final": "We never planned to meet, and when we met,"
+    }
+  ]
+}
