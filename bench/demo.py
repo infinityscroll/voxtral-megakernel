@@ -25,7 +25,7 @@ def main():
     if args.trace: s.run(args.mode,path,limit=2)
     log=s.stock(path) if args.mode=='hf-generate' else s.run(args.mode,path,trace=args.trace,limit=args.steps)
     torch.cuda.synchronize()
-    log.update(**identity(),audio_attention=s.audio_attention,clip=row['id'],clip_sha256=row['sha256'],factor=args.factor,reference=row['text'])
+    log.update(**identity(),graph_limit=s.native.graph_limit,audio_attention=s.audio_attention,clip=row['id'],clip_sha256=row['sha256'],factor=args.factor,reference=row['text'])
     save(dest,log)
     print(log)
 

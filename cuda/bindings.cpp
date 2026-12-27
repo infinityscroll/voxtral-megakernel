@@ -17,12 +17,12 @@ public:
                         "l2_bytes"_a=g.l2CacheSize,"global_bytes"_a=g.totalGlobalMem,
                         "cooperative"_a=bool(g.cooperativeLaunch),"warp_size"_a=g.warpSize,
                         "regs_per_sm"_a=g.regsPerMultiprocessor,"shared_bytes_per_sm"_a=g.sharedMemPerMultiprocessor,
-                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"short_limit"_a=VOX_SHORT,"matrix_packets"_a=VOX_PACKET,"prob_tree"_a=VOX_PROB_TREE,"rms_tree"_a=VOX_RMS,"mma_qk"_a=VOX_MMA_QK,"dot_tree"_a=VOX_DOT_TREE,"partial_head"_a=VOX_HEAD,"warp_round"_a=VOX_WARP_ROUND,"smem_spill"_a=VOX_SPILL,"weight_policy"_a=VOX_WEIGHT_POLICY,"hoist"_a=VOX_HOIST,"shared_residual"_a=VOX_SHARED,"phases"_a=VOX_PHASES,"stripe"_a=VOX_STRIPE,"dot_unroll"_a=VOX_DOT_UNROLL,"value_unroll"_a=VOX_VALUE_UNROLL,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
+                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"graph_limit"_a=VOX_GRAPH_SHORT,"short_limit"_a=VOX_SHORT,"matrix_packets"_a=VOX_PACKET,"prob_tree"_a=VOX_PROB_TREE,"rms_tree"_a=VOX_RMS,"mma_qk"_a=VOX_MMA_QK,"dot_tree"_a=VOX_DOT_TREE,"partial_head"_a=VOX_HEAD,"warp_round"_a=VOX_WARP_ROUND,"smem_spill"_a=VOX_SPILL,"weight_policy"_a=VOX_WEIGHT_POLICY,"hoist"_a=VOX_HOIST,"shared_residual"_a=VOX_SHARED,"phases"_a=VOX_PHASES,"stripe"_a=VOX_STRIPE,"dot_unroll"_a=VOX_DOT_UNROLL,"value_unroll"_a=VOX_VALUE_UNROLL,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
                         "active_per_sm"_a=cap.active,"registers"_a=k.numRegs,"shared_bytes"_a=k.sharedSizeBytes,
                         "local_bytes"_a=k.localSizeBytes,"dynamic_shared"_a=0);
     }
     void launch(py::tuple tensors, int mode, int p) const {
-        if(mode<0 || mode>2 || p<0 || p>=131072 || tensors.size()!=11)
+        if(mode<0 || mode>3 || (mode==3 && p>=VOX_GRAPH_SHORT) || p<0 || p>=131072 || tensors.size()!=11)
             throw py::value_error("invalid mode, position or tensor list");
         int device;
         check(cudaGetDevice(&device),"current device");

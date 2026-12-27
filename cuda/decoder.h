@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_GRAPH_SHORT
+#define VOX_GRAPH_SHORT 0
+#endif
 #ifndef VOX_SHORT
 #define VOX_SHORT 0
 #endif

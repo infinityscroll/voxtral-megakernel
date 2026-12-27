@@ -38,7 +38,7 @@ def main():
              status='INCOMPLETE',scope='separate synchronized per-step capture, Toolkit CUPTI activity API')
     dest=RUN/'cupti.json'
     if dest.exists():raise FileExistsError(dest)
-    for mode,n in [('full',1),('layerwise',26),('graph',159),('graph-layer',26)]:
+    for mode,n in [('full',1),('layerwise',26),('graph',133 if engine.graph_limit else 159),('graph-layer',26)]:
         trace=load(RUN/'traces'/(mode+'.json'))
         if any(doc[k]!=trace[k] for k in ('device','revision','binary_sha256','model_revision','factor','clip_sha256')):
             raise ValueError('Nsight log mismatch')

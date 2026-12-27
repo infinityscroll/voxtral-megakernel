@@ -39,8 +39,9 @@ class Step(NamedTuple):
 DIRECT, REPLAY = "cudaLaunchCooperativeKernel", "cudaGraphLaunch"
 ORDINARY, COOPERATIVE = 1, 2
 PHASES = (0,) + (1, 2, 3, 4, 5, 6) * REAL.layers + (7, 8)
+SHORT_PHASES = (0,) + (1, 9, 4, 5, 6) * REAL.layers + (7, 8)
 PHASE_NAMES = ("embedding", "project", "scores", "context", "attention residual",
-               "feedforward", "down residual", "vocabulary", "select")
+               "feedforward", "down residual", "vocabulary", "select", "local attention")
 ARMS = {
     "full": Arm(DIRECT, 1, (None,), (COOPERATIVE,)),
     "layerwise": Arm(DIRECT, REAL.layers, (None,), (COOPERATIVE,)),
@@ -248,10 +249,16 @@ def correlate(db, pid, owners):
     return trailing, counts
 
 
-def schedule(calls, ranges, mode):
+def arm_for(mode, short=False):
+    if short and mode=='graph':
+        return Arm(REPLAY,1,SHORT_PHASES,(ORDINARY,))
+    return ARMS[mode]
+
+
+def schedule(calls, ranges, mode, short=False):
     """Exactly the API sequence in Study.run. Only the launches are inside NVTX."""
     calls = iter(calls)
-    arm = ARMS[mode]
+    arm = arm_for(mode,short)
 
     def take(name, lo, hi, count=1):
         call = next(calls, None)
@@ -331,7 +338,7 @@ def check_copy(row, stage):
 
 
 def check_work(db, log, names, tid, steps, finish, trailing):
-    arm = ARMS[log["mode"]]
+    arm = arm_for(log["mode"],bool(log.get("graph_limit")))
     graph = arm.api == REPLAY
     first = steps[0].kernels[0]
     dev, ctx, stream = (first[k] for k in ("deviceId", "contextId", "streamId"))
@@ -419,7 +426,11 @@ def audit(db, log):
     ranges, tid, nvtx = step_ranges(db, names, log["positions"])
     calls, owners, api_count = submissions(db, tables, names, tid)
     trailing, counts = correlate(db, tid & ~TID_MASK, owners)
-    steps, finish = schedule(calls, ranges, log["mode"])
+    limit = log.get("graph_limit",0)
+    require(type(limit) is int and limit in (0,128), "unknown graph threshold")
+    if limit:
+        require(log["mode"]=="graph" and max(log["positions"])<limit, "unexpected/mixed replay plans")
+    steps, finish = schedule(calls, ranges, log["mode"],bool(limit))
     info.update(check_work(db, log, names, tid, steps, finish, trailing))
     cuda = api_count + counts[KERNEL] + counts[COPY]
     direct = sum(c.name == DIRECT for c in calls)

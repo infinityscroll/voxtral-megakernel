@@ -905,6 +905,7 @@ template<int Phase> __global__ void node(Args a,int l){
     if constexpr (Phase==6) residual<F,true>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr,s);
     if constexpr (Phase==7) vocabulary(a,s);
     if constexpr (Phase==8) select(a,s);
+    if constexpr (Phase==9) context<true>(a,w,s,a.control[1]);
 }
 
 Capacity inspect(int factor){
@@ -931,12 +932,16 @@ Capacity inspect(int factor){
     return v;
 }
 void invoke(Args a,int mode,int blocks,cudaStream_t stream){
-    if(mode==2){
+    if(mode==2 || mode==3){
         node<0><<<D/T,T,0,stream>>>(a,0);
         for(int l=0;l<L;++l){
             node<1><<<((Q+K)/2+(VOX_PACKET?K/2:K))/Warps,T,0,stream>>>(a,l);
-            node<2><<<blocks,T,0,stream>>>(a,l);
-            node<3><<<Q/(T/VOX_VALUE_GROUPS),T,0,stream>>>(a,l);
+            if(mode==3){
+                node<9><<<Q/(T/VOX_VALUE_GROUPS),T,0,stream>>>(a,l);
+            }else{
+                node<2><<<blocks,T,0,stream>>>(a,l);
+                node<3><<<Q/(T/VOX_VALUE_GROUPS),T,0,stream>>>(a,l);
+            }
             node<4><<<(VOX_PACKET==2?D/2:D)/Warps,T,0,stream>>>(a,l);
             node<5><<<F/Warps,T,0,stream>>>(a,l);
             node<6><<<(VOX_PACKET==2?D/2:D)/Warps,T,0,stream>>>(a,l);

@@ -194,11 +194,17 @@ class Native:
         self.tap=empty(L,D) if tap else None
         self.args=(*weights,self.audio,self.kv,self.scratch,self.scores,self.logits,self.ctrl,self.tap)
         self.graphs={}
+        self.graph_limit=0
         self.position=None
 
     def capture(self,mode):
         if mode not in ('graph','graph-layer'): raise ValueError(mode)
-        code=2 if mode=='graph' else 1
+        if mode=='graph':
+            self.graph_limit=self.plan.info().get('graph_limit',0)
+            if self.graph_limit:self._record('short-graph',3)
+        self._record(mode,2 if mode=='graph' else 1)
+
+    def _record(self,mode,code):
         # One-time capture and warmup only. No use of a captured state for the
         # real request: the prefill prefix is restored after capture.
         side=torch.cuda.Stream()
@@ -270,7 +276,8 @@ class Native:
         if type(p) is not int or p!=self.position or not 0<=p<REAL.max_position:
             raise ValueError('out-of-order or exhausted position')
         if mode in ('graph','graph-layer'):
-            self.graphs[mode].replay()
+            key='short-graph' if mode=='graph' and p<self.graph_limit else mode
+            self.graphs[key].replay()
         elif mode in ('full','layerwise'):
             self.plan.launch(self.args,int(mode=='layerwise'),p)
         else:
