@@ -1,0 +1,41 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "7c31e65208a5d29df01ce3bc651139033934c792",
+  "binary_sha256": "21fa8c80ea70f86395d42d6c5597a72b4546d5bf568cc1d98fecc6b4fbe69a60",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "python": "3.12.3",
+  "torch": "2.15.0+cu132",
+  "toolkit": "13.2",
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+  "nsys": "NVIDIA Nsight Systems version 2025.6.3.541-256337736014v0",
+  "driver": "name, driver_version, memory.total [MiB], power.limit [W]\nNVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 600.00 W",
+  "capacity": {
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "sm": 120,
+    "sm_count": 188,
+    "l2_bytes": 134217728,
+    "global_bytes": 102038896640,
+    "cooperative": true,
+    "warp_size": 32,
+    "regs_per_sm": 65536,
+    "shared_bytes_per_sm": 102400,
+    "optin_limit": 101376,
+    "grid": 188,
+    "threads": 256,
+    "active_per_sm": 3,
+    "registers": 80,
+    "shared_bytes": 18432,
+    "local_bytes": 0,
+    "dynamic_shared": 0
+  },
+  "graph_capture_ms": {
+    "graph": 27.58297,
+    "graph-layer": 18.97953
+  },
+  "transformers": "5.27.1",
+  "processor": "1.13.1",
+  "model_source": "d26e2f3761a34623500474cefef2b8220614a69fc7169061fd63fe80157577c4",
+  "precision": "BF16, FP32 reductions, TF32 off",
+  "attention": "eager",
+  "lock": "842a7e5bb521ddc6cc951e5dfdf2beed18395b1cf7537996af0479961a53752e"
+}

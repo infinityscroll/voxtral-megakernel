@@ -1,0 +1,14 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "e40d57a20d716ab6bf08d4491f5f0abe2b62565a",
+  "binary_sha256": "55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "clip_id": "1673-143396-0006",
+  "clip_sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72",
+  "study": "43c04b50657006c158fadb4f4ca77d1ef65670b96cc82ee32995bcd8463c53e5",
+  "graph_control": "graph-layer",
+  "blocks": 20,
+  "steps": 100,
+  "diagnostic": false
+}

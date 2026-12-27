@@ -1,0 +1,66 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "e40d57a20d716ab6bf08d4491f5f0abe2b62565a",
+  "binary_sha256": "55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "arms": {
+    "stock": {
+      "file_median_ms": 1026.2909065,
+      "nearest_rank_ms": {
+        "p50": 965.106777,
+        "p95": 2357.67632,
+        "p99": 3367.650055
+      },
+      "word_errors": 21,
+      "reference_words": 727,
+      "wer": 0.02888583218707015
+    },
+    "graph": {
+      "file_median_ms": 471.499557,
+      "nearest_rank_ms": {
+        "p50": 443.66813399999995,
+        "p95": 1082.773782,
+        "p99": 1550.39934
+      },
+      "word_errors": 21,
+      "reference_words": 727,
+      "wer": 0.02888583218707015
+    },
+    "graph-layer": {
+      "file_median_ms": 475.642865,
+      "nearest_rank_ms": {
+        "p50": 447.89937199999997,
+        "p95": 1088.287685,
+        "p99": 1559.699054
+      },
+      "word_errors": 21,
+      "reference_words": 727,
+      "wer": 0.02888583218707015
+    },
+    "layerwise": {
+      "file_median_ms": 480.774224,
+      "nearest_rank_ms": {
+        "p50": 453.094312,
+        "p95": 1099.7921059999999,
+        "p99": 1576.4345389999999
+      },
+      "word_errors": 21,
+      "reference_words": 727,
+      "wer": 0.02888583218707015
+    },
+    "full": {
+      "file_median_ms": 474.07127649999995,
+      "nearest_rank_ms": {
+        "p50": 446.896644,
+        "p95": 1085.5141939999999,
+        "p99": 1556.546635
+      },
+      "word_errors": 21,
+      "reference_words": 727,
+      "wer": 0.02888583218707015
+    }
+  },
+  "status": "PASS",
+  "errors": []
+}

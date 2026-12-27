@@ -1,12 +1,20 @@
-# Voxtral Realtime research status · 2026-12-27
+# Validation ledger
 
-CPU foundation only. No model weights downloaded, GPU launched or real-transcription claim made. The measured Whisper runs in a separate project do not validate this one.
+The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b62565a` and [this environment](results/pro/environment.json). Native extension SHA-256 `55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896`. Run dates: 2026-12-27. One NVIDIA RTX PRO 6000 Blackwell Server Edition. No consumer GPU was measured. Commands below assume the repository root and the [pinned preparation](docs/reproduction.md).
 
-| Milestone | Status | Evidence and next gate |
+| Check | Status | Command and evidence |
 |---|---|---|
-| Prior-art review | PASS | [Pinned sources and limitations](docs/prior-art.md). No world-first inference. |
-| Model metadata | PASS | Four pinned JSON hashes verified using `python3 -B -m vox.contract --verify-dir /tmp/wmk-voxtral/contract` per [contract](docs/contract.md). No tensor validation. |
-| CPU math, rolling cache, statistics, synthetic trace rejection | PASS | `python3 -B -m unittest discover -s tests -v`; `python3 -B -m vox.oracle`; `python3 -B -m vox.stream --demo`. No timed ASR result. |
-| Native build / tiny BF16 fixture | BLOCKED | [Proposed smoke procedure](cuda/README.md). Needs separately authorized Linux SM 120 hardware. |
-| Real weights, prefill, correctness, direct-launch proof | NOT RUN | Validate all four arms, cache wraps, full logits and emitted control IDs. |
-| Full vs tuned CUDA Graph, WER, sustained 80-ms deadlines | NOT RUN | [Experiment and acceptance rules](docs/experiment.md). No conclusion on speed. |
+| CPU correctness and evidence replay | PASS | `scripts/cpu.sh`, `python3 -B -m vox.oracle`, `python3 -B -m bench.report --partial --check`; no GPU or downloads required. |
+| Public model and audio | PASS | `python -m vox.assets model` and `python -m vox.assets audio`. SHA-256 checked before model load. [711 tensors](results/index.json), [35 FLACs](manifests/audio.json). |
+| Build, memory and synchronization | PASS | `scripts/qualify.sh` includes `scripts/build.sh`, `bench.device_smoke`, `scripts/check.sh` and `scripts/sanitize.sh`. Native SM 120, memcheck and synccheck on both sizes, [stream and input checks](results/pro/device-smoke.json). |
+| Synthetic primitives | PASS | `scripts/ops.sh`: [all 8192 lengths, RMS, SiLU, five matrix shapes](results/pro/ops.json). This is a primitive probe; short CTA-private fusion is also tested separately on real weights. |
+| Real replay, own caches, audio | PASS | `python -m bench.validate --factor 3`: [124 replays and 32-step chain](results/pro/correctness.json), both delays and wraps, 131070/131071 and out-of-range rejection, two greedy transcripts. No difference in any logged logit, K, V or residual. |
+| Single launch and controls | PASS, caveat | `scripts/trace.sh` × four modes, `python -m bench.control_inventory "$VOX_RUN/traces"`, `scripts/count.sh`. [Nsight warning and positive controls](docs/trace.md), [zero-drop CUPTI repeat](results/pro/cupti.json). |
+| Real API and short online checks | PASS | `python -m bench.online_smoke --factor 3`; [full logs](results/pro/online-check.json). All-eager high-level audio generation separately **failed** with a cuBLAS error. The verified high-level path uses SDPA in the audio encoder only. |
+| Frozen decoder timing | PASS | `scripts/evaluate.sh decoder`: [30,000 event samples](results/pro/decoder/events.jsonl); [ratio interval](results/pro/decoder/comparison.json) below one. |
+| File experiment and quality | PASS; file-speed target MISSED | `scripts/evaluate.sh files`: [480 completed rows](results/pro/files/timings.jsonl), 21 edits / 727 reference words, identical sequences. The 159-node graph is faster on median files, not `full`. |
+| Long service | RUNNING | `scripts/evaluate.sh stream` equivalent per-arm commands, 11,250 paced ticks each. Separate wall-time measurements; no extrapolation from short diagnostics. |
+| Independent file follow-up | NOT RUN | Separate protocol and disjoint dev-other cohort. First study remains unchanged. |
+| RTX 5090 | NOT RUN | Requires independent hardware validation. No desktop claim. |
+
+Earlier scalar and partial arithmetic failures are under `results/failed/`. Results on a separate Whisper model do not establish anything about this experiment. The launch and performance claims apply only to the measured hardware and workload.

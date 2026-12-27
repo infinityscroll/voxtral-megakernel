@@ -1,30 +1,49 @@
-# Voxtral Realtime: one decoder launch versus a captured graph
+# Voxtral Megakernel
 
-**No implementation in the [public paths audited](docs/prior-art.md) establishes a single CUDA kernel executing the whole cached step. Whether that beats a tuned graph is open.** This is not a priority claim or a benchmark. One graph replay, Metal command buffer or CPU wait can enclose many device kernels.
+**One launch won the decoder test. A CUDA Graph won the file test.** On one NVIDIA RTX PRO 6000 Blackwell Server Edition, the BF16 kernel ran all 26 Voxtral Realtime text layers, updated the KV cache, wrote all 131,072 logits and selected the next token in one direct cooperative launch. At matched output it reduced paired decoder latency **0.70%** versus the graph selected before evaluation (95% interval **0.66–0.72%**). Most of the much larger improvement over stock came from changing the implementation, not removing layer boundaries.
 
-The [pinned Voxtral Mini 4B Realtime 2602 config](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/blob/8160ae27f7475eb76809dc4ac296817a05fc60e8/config.json) confirms **26 text blocks**, not the 32 audio blocks. At batch one, the BF16 decoder matrices and tied vocabulary head alone account for **6.858 GB per step**; reading one full window of unique KV adds **0.872 GB**. Fusion cannot eliminate that useful work. The question is whether it saves enough launch gaps and intermediate traffic to offset grid barriers and any reduction in bandwidth.
+[Interactive results](docs/explorer.html) · [Full report](docs/report.md) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Reproduce](docs/reproduction.md) · [Status](VALIDATION.md)
 
-**Scope:** one projected audio row + previous ID → embedding sum → all 26 blocks including delay conditioning and KV writes → final norm → all 131,072 logits and greedy ID. One direct cooperative launch **per tick**, not one for an utterance. Audio frontend, encoder, adapter, prompt prefill and detokenization are outside this boundary but inside serving measurements.
+## First frozen experiment
 
-## Run locally — Python 3.10+, standard library, CPU only
+Voxtral Mini 4B Realtime 2602, batch one, greedy, BF16, one six-token delay, one device. Lower is better. The first three columns are pooled CUDA-event medians in milliseconds per cached step. The last column is the median across 32 warm per-file medians in milliseconds.
 
-```sh
-python3 -B -m unittest discover -s tests -v
-python3 -B -m vox.contract --position 8191 --minutes 15
+| Engine | Positions 39–138 | 1,023–1,122 | 8,192–8,291 | File to text |
+|---|---:|---:|---:|---:|
+| Stock HF eager text | 10.679 | 10.633 | 14.497 | 1,026.29 |
+| 159-node graph | 4.893 | 5.013 | 5.913 | **471.50** |
+| Captured 26 kernels | 4.919 | 5.003 | 5.805 | 475.64 |
+| 26 direct launches | 4.959 | 5.043 | 5.843 | 480.77 |
+| **One direct launch** | **4.880** | **4.971** | **5.762** | 474.07 |
+
+- **Measurement:** 30,000 event timings, 20 randomized paired blocks of 100 advancing positions per engine per context. Longer prefixes repeat real speech features and teacher IDs. The primary statistic uses matched block-median ratios, not ratios of the rounded numbers above. The selected graph captured the 26 cooperative ranges. Both graphs were measured.
+- **Quality:** 480 timed transcriptions, one English dev-clean clip per validation speaker, three passes per engine after warmup. Same decisions (including controls), raw text and normalized WER in all five arms: **21 edits / 727 words = 2.89%**. This is the same original causal encoder in an offline file driver, not a timed comparison against a network service or the high-level `generate()` API.
+- **End to end:** one launch reduced median latency by 53.81% versus stock, but **0.55% slower** than the 159-node graph, which won 23/32 files. On the short tape the single launch won all 20 block medians against that graph and lost all 20 sums of step times. [Why those differ](docs/positions.svg).
+- **Proof:** Nsight and a separate direct CUPTI activity capture each recorded 48 cooperative `vox_step` kernels for 48 cached positions on real speech, versus 1,248 direct layer launches or 7,632 ordinary graph nodes. See the [profiler-version warning and independent checks](docs/trace.md). Every logged hidden state, new key, value and logit matched the pinned reference numerically in 124 replay records and 32 consecutive steps. Earlier failures are preserved, not averaged in.
+
+![The savings associated with one cooperative launch](docs/decoder.svg)
+
+The result is specific to this board, version stack and workload. It is not an RTX 5090 measurement, a first-in-the-world claim, or evidence that a single launch always beats graphs. A continuous-stream experiment and an independently declared follow-up file study are tracked in [VALIDATION.md](VALIDATION.md); they do not change this comparison.
+
+## Run it
+
+**Offline audit, Python 3.12 standard library:**
+
+```bash
+scripts/cpu.sh
 python3 -B -m vox.oracle
-python3 -B -m vox.stream --demo
+python3 -B -m bench.report --partial --check
 ```
 
-- `vox.contract` computes **logical** bytes, not DRAM bandwidth, and feature-visit counts, not measured vLLM time. [Model contract and config verification](docs/contract.md).
-- `vox.oracle` compares every logit across a tiny rolling KV cache and layer-major prefix recomputation. Eleven synthetic teacher-forced steps cross two wraps. They share math routines; this is not a Transformers or real-weight match.
-- `vox.stream` shows why a **20 ms** service can miss its **80 ms** deadline behind another frame. The demo has **2 misses in 4 ticks** on purpose. [JSONL, WER and four-arm experiment](docs/experiment.md).
-- `vox.paired` computes a context-stratified paired-block confidence interval on full/graph latency ratios. No measured pairs are included.
-- `vox.trace` checks direct cooperative launches in a constrained Nsight SQLite schema. CPU tests reject a one-node graph replay as well as multiple kernels under one sync. No real GPU trace has been collected.
+**On a prepared Linux NVIDIA host** (SM 120, native CUDA 13.2.2, PyTorch 2.15.0+cu132, Python 3.12, profiling permissions):
 
-## What is blocked
+```bash
+export VOX_RUN="$PWD/.runs/independent"
+scripts/reproduce.sh
+```
 
-[CUDA source and tiny fixture checker](cuda/README.md) are **uncompiled and unrun**. The source expresses both full-step and layer-at-a-time schedules. It is not an ASR engine. A verified weight packer, real stock and tuned graph runners, end-to-end integration, GPU correctness, launch proof, WER and all speed results remain **BLOCKED**. No checkpoint, GPU access, uploads or vendor source are required for the CPU checks. Hardware work requires separate approval.
+The wrapper downloads roughly 9.3 GB of public inputs, builds and qualifies the extension, runs both comparisons and schedules four 15-minute paced streams. It does not provision hardware. For setup, a single clip, individual stages, evidence verification, versions and limitations, use [the detailed commands](docs/reproduction.md). To view the self-contained interactive report, open `docs/explorer.html` in a browser.
 
-The most important control is a strong graph: [current vLLM code](https://github.com/vllm-project/vllm/blob/876053251e7975543fc3351feb03ab3f447cf9b9/vllm/model_executor/models/voxtral_realtime.py#L245-L253) permits full graphs for decode-only batches even though the recipe selects piecewise replay. Separately, [the long-session report](https://github.com/vllm-project/vllm/issues/58324) implicates repeated **host** work; a fused kernel alone cannot remove it.
+**Sample from the real checkpoint:** “We never planned to meet, and when we met,” ([49 decisions, including nonprinting tokens](results/pro/demo/full.json)). Prefill supplies the first ID. Each later tick consumes one projected audio row and the previous ID; it is not a single launch for an entire utterance. Audio encoding, prefill, input staging and detokenization remain outside the kernel. See [the data contract](docs/contract.md).
 
-[Validation status](VALIDATION.md) · [MIT license for original code](LICENSE). No vendor source or checkpoint is included.
+[MIT license for original code](LICENSE) · [Models, data and dependencies](THIRD_PARTY.md) · [Prior art and its limits](docs/prior-art.md) · [Evidence map](results/README.md)

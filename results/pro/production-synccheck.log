@@ -1,0 +1,5 @@
+========= COMPUTE-SANITIZER
+{'device': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'sm': 120, 'sm_count': 188, 'l2_bytes': 134217728, 'global_bytes': 102038896640, 'cooperative': True, 'warp_size': 32, 'regs_per_sm': 65536, 'shared_bytes_per_sm': 102400, 'optin_limit': 101376, 'compiler_min_cta': 3, 'prefetch_lines_per_cta': 128, 'share_queries': 4, 'q_vec': 1, 'prefetch_divisor': 2, 'soft': 2, 'v_pipe': 4, 'short_limit': 128, 'matrix_packets': 1, 'prob_tree': 4, 'rms_tree': 2, 'mma_qk': 3, 'dot_tree': 9, 'partial_head': 2, 'warp_round': 2, 'weight_policy': 2, 'shared_residual': 2, 'phases': 0, 'stripe': 1, 'values_groups': 32, 'grid': 564, 'threads': 256, 'active_per_sm': 3, 'registers': 80, 'shared_bytes': 20480, 'local_bytes': 8, 'dynamic_shared': 0}
+synthetic production shape 39 12
+synthetic production shape 8193 12
+========= ERROR SUMMARY: 0 errors

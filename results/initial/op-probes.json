@@ -1,0 +1,400 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "binary": "b7665d2fa23bae012c5d39922b76bf265ed7981de8b82d6b96442d486e59664a",
+  "dense": [
+    {
+      "m": 3072,
+      "n": 0,
+      "elements": 384000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 4096,
+      "n": 3072,
+      "elements": 512000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 1024,
+      "n": 3072,
+      "elements": 128000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 3072,
+      "n": 4096,
+      "elements": 384000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 9216,
+      "n": 3072,
+      "elements": 1152000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 3072,
+      "n": 9216,
+      "elements": 384000,
+      "different": 0,
+      "max_abs": 0.0
+    },
+    {
+      "m": 9216,
+      "n": -1,
+      "elements": 1152000,
+      "different": 0,
+      "max_abs": 0.0
+    }
+  ],
+  "attention": [
+    {
+      "length": 1,
+      "scores": {
+        "elements": 1024,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 0,
+        "max_abs": 0.0
+      }
+    },
+    {
+      "length": 38,
+      "scores": {
+        "elements": 38912,
+        "different": 3,
+        "max_abs": 6.103515625e-05
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 6.103515625e-05
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 6.103515625e-05
+      }
+    },
+    {
+      "length": 39,
+      "scores": {
+        "elements": 39936,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 3,
+        "max_abs": 0.000244140625
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 3,
+        "max_abs": 0.000244140625
+      }
+    },
+    {
+      "length": 40,
+      "scores": {
+        "elements": 40960,
+        "different": 2,
+        "max_abs": 0.0078125
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 67,
+        "max_abs": 0.00390625
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 0.0001220703125
+      }
+    },
+    {
+      "length": 48,
+      "scores": {
+        "elements": 49152,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 0.00048828125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 0.00048828125
+      }
+    },
+    {
+      "length": 59,
+      "scores": {
+        "elements": 60416,
+        "different": 2,
+        "max_abs": 0.0009765625
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 26,
+        "max_abs": 0.0009765625
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 26,
+        "max_abs": 0.0009765625
+      }
+    },
+    {
+      "length": 60,
+      "scores": {
+        "elements": 61440,
+        "different": 1,
+        "max_abs": 1.1920928955078125e-07
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 3,
+        "max_abs": 0.000244140625
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 3,
+        "max_abs": 0.000244140625
+      }
+    },
+    {
+      "length": 61,
+      "scores": {
+        "elements": 62464,
+        "different": 6,
+        "max_abs": 0.00390625
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 48,
+        "max_abs": 0.001953125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 3,
+        "max_abs": 0.00048828125
+      }
+    },
+    {
+      "length": 64,
+      "scores": {
+        "elements": 65536,
+        "different": 5,
+        "max_abs": 0.0078125
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 8,
+        "max_abs": 0.001953125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 2.9802322387695312e-08
+      }
+    },
+    {
+      "length": 68,
+      "scores": {
+        "elements": 69632,
+        "different": 5,
+        "max_abs": 0.0078125
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 158,
+        "max_abs": 0.001953125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 107,
+        "max_abs": 0.001953125
+      }
+    },
+    {
+      "length": 69,
+      "scores": {
+        "elements": 70656,
+        "different": 7,
+        "max_abs": 0.0001220703125
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 0.0009765625
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 2,
+        "max_abs": 0.0009765625
+      }
+    },
+    {
+      "length": 71,
+      "scores": {
+        "elements": 72704,
+        "different": 2,
+        "max_abs": 2.384185791015625e-07
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 4,
+        "max_abs": 0.001953125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 4,
+        "max_abs": 0.001953125
+      }
+    },
+    {
+      "length": 128,
+      "scores": {
+        "elements": 131072,
+        "different": 9,
+        "max_abs": 0.00390625
+      },
+      "attention": {
+        "elements": 131072,
+        "different": 21,
+        "max_abs": 0.00048828125
+      },
+      "context_on_reference_scores": {
+        "elements": 131072,
+        "different": 8,
+        "max_abs": 0.00048828125
+      }
+    },
+    {
+      "length": 129,
+      "scores": {
+        "elements": 20640,
+        "different": 1,
+        "max_abs": 0.0001220703125
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 16,
+        "max_abs": 0.00048828125
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 16,
+        "max_abs": 0.00048828125
+      }
+    },
+    {
+      "length": 500,
+      "scores": {
+        "elements": 80000,
+        "different": 2,
+        "max_abs": 3.814697265625e-06
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 2,
+        "max_abs": 7.62939453125e-06
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 2,
+        "max_abs": 7.62939453125e-06
+      }
+    },
+    {
+      "length": 1024,
+      "scores": {
+        "elements": 163840,
+        "different": 4,
+        "max_abs": 0.015625
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 5,
+        "max_abs": 6.103515625e-05
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 1,
+        "max_abs": 1.862645149230957e-09
+      }
+    },
+    {
+      "length": 4096,
+      "scores": {
+        "elements": 655360,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 6,
+        "max_abs": 0.0001220703125
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 6,
+        "max_abs": 0.0001220703125
+      }
+    },
+    {
+      "length": 8191,
+      "scores": {
+        "elements": 1310560,
+        "different": 84,
+        "max_abs": 0.0078125
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 66,
+        "max_abs": 0.0001220703125
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 6,
+        "max_abs": 1.52587890625e-05
+      }
+    },
+    {
+      "length": 8192,
+      "scores": {
+        "elements": 1310720,
+        "different": 0,
+        "max_abs": 0.0
+      },
+      "attention": {
+        "elements": 20480,
+        "different": 16,
+        "max_abs": 0.0001220703125
+      },
+      "context_on_reference_scores": {
+        "elements": 20480,
+        "different": 16,
+        "max_abs": 0.0001220703125
+      }
+    }
+  ],
+  "seed": 2602
+}

@@ -1,0 +1,3 @@
+========= COMPUTE-SANITIZER
+Tiny synthetic full: 11 greedy IDs matched; max abs delta 0 (all logits and appended K/V). Not a model benchmark.
+========= ERROR SUMMARY: 0 errors

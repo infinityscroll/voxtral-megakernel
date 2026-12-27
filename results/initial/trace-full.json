@@ -1,0 +1,18 @@
+{
+  "mode": "full",
+  "binary_sha256": "21fa8c80ea70f86395d42d6c5597a72b4546d5bf568cc1d98fecc6b4fbe69a60",
+  "revision": "7c31e65208a5d29df01ce3bc651139033934c792",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 1,
+  "clip_sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c",
+  "raw_sha256": "613f3563dbb04fcce8d5cac8d27dfbe1aeff47a6b44bea040ba443f4932514c2",
+  "sqlite_sha256": "311393118509298929bdf4f3c521fba12212ee99d200189cb01d73a07c2cc592",
+  "token_sha256": "9659ab827f65f736a92d510ac8b391ad1a4f2e59d3933770031e9ea3614ac643",
+  "steps": 48,
+  "schema": "3.24.8",
+  "nsys": "2025.6.3.541",
+  "status": "PASS",
+  "direct": true,
+  "kernels": 48
+}

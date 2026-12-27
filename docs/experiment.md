@@ -1,4 +1,6 @@
-# Experiment to run after separate hardware authorization
+# Original experiment design and decision rule
+
+> This is the design written before GPU measurements, retained to separate plans from evidence. Execution used one RTX PRO 6000 Blackwell Server Edition under the later authorization. The [frozen study file](../manifests/study.json) fixes the arms, workloads, acceptance rules and repetitions. See [validation](../VALIDATION.md) for what actually ran. No desktop or multi-stream serving inference follows.
 
 **Status: design, not results.** The primary question is whether **one directly launched cached decoder step is faster than a strong captured multi-kernel step**, not whether custom CUDA beats Python. A launch-count win, a GPU latency win and a serving win are three different claims.
 
