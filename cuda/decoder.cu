@@ -390,6 +390,24 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         int d=tile*cols+i%cols;
         int h=d/R,col=(h/4)*R+d%R;
         const B* row=a.scores+h*W;
+#if VOX_PROB_TREE
+        // PyTorch's <=1024-element warp softmax: one ordered sum per
+        // lane and descending butterfly offsets. Divide the exponential
+        // directly, without first rounding a reciprocal.
+        if(length<=1024){
+            if(i<32){
+                float peak=-CUDART_INF_F;
+                for(int t=i;t<length;t+=32)peak=fmaxf(peak,fp(row[t]));
+                #pragma unroll
+                for(int d=16;d;d>>=1)peak=fmaxf(peak,__shfl_xor_sync(all,peak,d));
+                float den=0;
+                for(int t=i;t<length;t+=32)den+=expf(fp(row[t])-peak);
+                #pragma unroll
+                for(int d=16;d;d>>=1)den+=__shfl_xor_sync(all,den,d);
+                for(int t=i;t<length;t+=32)s.tmp[t]=bf(__fdiv_rn(expf(fp(row[t])-peak),den));
+            }
+        }else{
+#endif
         float peak=-CUDART_INF_F;
         for(int t=i;t<length;t+=T)peak=fmaxf(peak,fp(row[t]));
         peak=block_reduce<true>(peak,s.red);
@@ -397,11 +415,20 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         for(int t=i;t<length;t+=T)den+=expf(fp(row[t])-peak);
         float inv=1.f/block_reduce(den,s.red);
         for(int t=i;t<length;t+=T)s.tmp[t]=bf(expf(fp(row[t])-peak)*inv);
+#if VOX_PROB_TREE
+        }
+#endif
         __syncthreads();
         float acc=0;
         if constexpr (groups==32){
             // The stock BF16 batched GEMV uses 32 parallel reduction rows and
             // four accumulators. Bound serial depth for an 8192-key window.
+#if VOX_PROB_TREE>=2
+            // gemvNSP has four unrolled terms on one FFMA dependency chain.
+            #pragma unroll 8
+            for(int t=group;t<length;t+=groups)
+                acc=fmaf(fp(s.tmp[t]),fp(w.values[value_offset((first+t)&(W-1),col)]),acc);
+#else
             float sum[4]={};
             int t=group;
 #if VOX_VALUE_UNROLL
@@ -425,6 +452,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
                 }
             }
             acc=(sum[0]+sum[1])+(sum[2]+sum[3]);
+#endif
             s.red[i]=acc;
             __syncthreads();
             for(int delta=T/2;delta>=cols;delta/=2){
