@@ -39,7 +39,7 @@ struct Local {
 struct Layer {
     const B *pre, *post, *factor, *qkv, *out, *gu, *down;
     B *keys, *values, *x, *q, *att, *act;
-    __device__ Layer() = default;
+    Layer() = default;
     __device__ __forceinline__ Layer(const Args &a, int l) {
         pre = a.gain + l * 3 * D;
         post = pre + D;

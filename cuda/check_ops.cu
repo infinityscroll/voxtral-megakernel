@@ -45,7 +45,7 @@ extern "C" void dense_ops(const B *matrix, const B *x, B *y, int m, int n) {
 }
 __global__ void isolated_attention(Args a, int p, bool dot) {
     __shared__ Local s;
-    Layer w;
+    Layer w{};
     w.keys = a.kv;
     w.values = a.kv + W * K;
     w.q = a.scratch + D;

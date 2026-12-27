@@ -106,7 +106,13 @@ def main():
         for key in ("scores", "attention", "context_on_reference_scores")
     }
     print(log["totals"], flush=True)
+    matched = all(row["different"] == 0 for row in log["dense"]) and all(
+        row["mismatches"] == 0 for row in log["totals"].values()
+    )
+    log["status"] = "PASS" if matched else "FAIL"
     save(RUN / (opt.tag + ".json"), log)
+    if not matched:
+        raise AssertionError("primitive mismatch on this stack; inspect the recorded lengths and shapes")
 
 
 if __name__ == "__main__":
