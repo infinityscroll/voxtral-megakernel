@@ -370,7 +370,7 @@ __device__ __forceinline__ void score_gemv(Args a,Layer w,int length,int first){
                 int j=Strided?l+Width*u:l*(R/Width)+u;
                 v=fmaf(fp(k[j]),fp(q[j]),v);
             }
-            if constexpr(Strided){
+            if constexpr(Strided && Width==16){
                 float t=0;
                 #pragma unroll
                 for(int j=0;j<Width;++j)t+=__shfl_sync(all,v,j,Width);
@@ -389,7 +389,17 @@ __device__ __forceinline__ void score_gemv(Args a,Layer w,int length,int first){
 __device__ __forceinline__ void scores(Args a,Layer w,int p){
     constexpr float scale=0.08838834764831844f;
     int length=min(p+1,W), first=p+1-length;
-#if VOX_MMA_QK==2
+#if VOX_MMA_QK==3
+    // Normalized rules from the synthetic, length-only trace of the pinned
+    // PRO 6000 library. They describe reduction order, not model behavior.
+    bool aligned=length%8==0;
+    if(length<=44 && !(length<=16 && aligned))return score_gemv<16>(a,w,length,first);
+    if((length>44 && length<=565 && length%2) || (length>=212 && length<338 && !aligned))
+        return score_gemv<16,true>(a,w,length,first);
+    if(length>=176 && length<=272 && aligned)return score_gemv<4>(a,w,length,first);
+    if(length%2)return score_gemv<8,true>(a,w,length,first);
+    if(length<(aligned?1256:3682))return score_gemv<8>(a,w,length,first);
+#elif VOX_MMA_QK==2
     // Observed library shape families on this pinned stack, not a table of
     // expected outputs. No host-side selection or dispatch by position.
     if(length<=44 && !(length<=16 && length%8==0))return score_gemv<16>(a,w,length,first);
@@ -486,6 +496,25 @@ __device__ __forceinline__ void local_scores(Layer w,int h,int length,Local& s){
         if(!l && lo+sub<length)s.tmp[t]=bf(round_b(v)*0.08838834764831844f);
     }
 }
+// A zero result denotes the common 32 groups x 4 elements scheme. For
+// other shapes return {logical reduction workers, elements per worker packet}.
+__device__ __forceinline__ int2 value_schedule(int n){
+    if(n<=8 || (n<=40 && n>=32 && n%8==0))return make_int2(2,(n+1)/2);
+    if(n<=16)return make_int2(4,1);
+    if(n%8==0){
+        if(n>=1464 && n<2656)return make_int2(16,64);
+    }else if(n%2){
+        if(n>=5721)return make_int2(16,1);
+        if(n>=1457 && n<2337)return make_int2(16,64);
+        if(n>=329 && n<921)return make_int2(8,min(64,(n+7)/8));
+    }else{
+        if(n>=674)return make_int2(16,min(64,(n+15)/16));
+        if(n>=514)return make_int2(32,1);
+        if(n>=226)return make_int2(8,1);
+        if(n>=122 && n<=142)return make_int2(4,(n+3)/4);
+    }
+    return make_int2(0,0);
+}
 template<bool Internal=false>
 __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     const int length=min(p+1,W),first=p+1-length;
@@ -552,10 +581,28 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             // The stock BF16 batched GEMV uses 32 parallel reduction rows and
             // four accumulators. Bound serial depth for an 8192-key window.
 #if VOX_PROB_TREE>=3
+#if VOX_PROB_TREE==4
+            int2 scheme=value_schedule(length);
+            if(scheme.x){
+                if(group<scheme.x){
+                    if(scheme.y==1){
+                        #pragma unroll 4
+                        for(int t=group;t<length;t+=scheme.x)
+                            acc=fmaf(fp(s.tmp[t]),fp(w.values[value_offset((first+t)&(W-1),col)]),acc);
+                    }else{
+                        for(int t=group*scheme.y;t<length;t+=scheme.x*scheme.y){
+                            #pragma unroll 4
+                            for(int u=t;u<min(t+scheme.y,length);++u)
+                                acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+                        }
+                    }
+                }
+#else
             if(length<=8 || (length<=40 && length>=32 && length%8==0)){
                 int span=(length+1)/2;
                 for(int u=group*span;u<min((group+1)*span,length);++u)
                     acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+#endif
             }else{
                 // Every group handles consecutive four-row packets rather
                 // than four strided chains. Each lane owns one serial sum.

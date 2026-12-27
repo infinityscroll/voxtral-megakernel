@@ -16,9 +16,9 @@ case ${VOX_HOIST:-0}:${VOX_SHARED:-0} in 0:0|0:1|1:0|1:1|0:2|1:2) ;; *) exit 2;;
 case ${VOX_SPILL:-0}:${VOX_WEIGHT_POLICY:-0} in 0:0|0:1|1:0|1:1|0:2|1:2) ;; *) exit 2;; esac
 case ${VOX_WARP_ROUND:-0}:${VOX_HEAD:-0} in 0:0|0:1|1:0|1:1|2:0|2:1|0:2|1:2|2:2) ;; *) exit 2;; esac
 case ${VOX_DOT_TREE:-0} in 0|1|2|3|4|5|6|7|8|9) ;; *) exit 2;; esac
-case ${VOX_MMA_QK:-0} in 0|1|2) ;; *) exit 2;; esac
+case ${VOX_MMA_QK:-0} in 0|1|2|3) ;; *) exit 2;; esac
 case ${VOX_RMS:-0} in 0|1) ;; *) exit 2;; esac
-case ${VOX_PROB_TREE:-0} in 0|1|2|3) ;; *) exit 2;; esac
+case ${VOX_PROB_TREE:-0} in 0|1|2|3|4) ;; *) exit 2;; esac
 case ${VOX_PACKET:-0} in 0|1|2) ;; *) exit 2;; esac
 if [[ ${VOX_HEAD:-0} = 2 && ${VOX_PACKET:-0} = 0 ]];then exit 2;fi
 case ${VOX_SHORT:-0} in 0|64|128) ;; *) exit 2;; esac
