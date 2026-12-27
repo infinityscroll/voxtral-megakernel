@@ -262,12 +262,13 @@ template<int N,bool Ordinary=false> __device__ __forceinline__ void residual(con
         }
     }
 }
-__device__ __forceinline__ void feedforward(Layer w,Local &s){
+template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer w,Local &s){
     if(blockIdx.x*Warps>=F)return;
     norm(w.x,w.post,w.factor,s);
     // Distribute the last partial tile rather than concentrating its rows
     // in a handful of CTAs. Row ownership changes, arithmetic does not.
-    int worker=VOX_WARP_ROUND?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
+    constexpr bool stripe=VOX_WARP_ROUND && (!Ordinary || VOX_WARP_ROUND==1);
+    int worker=stripe?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
     for(int r=worker;r<F;r+=stride()){
         float gate=dot<D>(w.gu+r*D,s.tmp);
         float up=dot<D>(w.gu+(r+F)*D,s.tmp);
@@ -322,9 +323,8 @@ template<bool Partial=false> __device__ __forceinline__ void select(Args a,Local
 // the device counter allows graph replay without captured-by-value positions.
 // A bounded prefetch between the release and acquire halves of the SAME
 // cooperative barrier. The hinted weight does not depend on producer data.
-__device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int elements){
+__device__ __forceinline__ void hint(const B *w,int elements){
 #if VOX_PREFETCH
-    auto token=grid.barrier_arrive();
     unsigned line=blockIdx.x*32+(threadIdx.x%32);
 #if VOX_PREFETCH == 2
     // Prioritize the first packet in each row; all hints are within the next matrix.
@@ -342,6 +342,12 @@ __device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int eleme
 #endif
     if(issue && line<static_cast<unsigned>(elements/64))
         asm volatile("prefetch.global.L2 [%0];" : : "l"(w+64*line));
+#endif
+}
+__device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int elements){
+#if VOX_PREFETCH
+    auto token=grid.barrier_arrive();
+    hint(w,elements);
     grid.barrier_wait(static_cast<decltype(token)&&>(token));
 #else
     grid.sync();
@@ -398,6 +404,13 @@ void vox_step(Args a,int first,int count){
             grid.sync();
 #endif
         }
+#if VOX_PREFETCH >= 3
+        else {
+            // The same next-layer hint in the direct and captured 26-launch
+            // controls. The launch boundary supplies the ordering instead.
+            hint(w.qkv+matrices,(Q+2*K)*D);
+        }
+#endif
         stamp(a,l,6);
     }
     if(first+count==L){vocabulary<VOX_HEAD>(a,s); grid.sync(); select<VOX_HEAD>(a,s);}
@@ -413,7 +426,7 @@ template<int Phase> __global__ void node(Args a,int l){
     if constexpr (Phase==2) scores(a,w,a.control[1]);
     if constexpr (Phase==3) context(a,w,s,a.control[1]);
     if constexpr (Phase==4) residual<Q,true>(w.out,w.att,w.x,nullptr,s);
-    if constexpr (Phase==5) feedforward(w,s);
+    if constexpr (Phase==5) feedforward<true>(w,s);
     if constexpr (Phase==6) residual<F,true>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr,s);
     if constexpr (Phase==7) vocabulary(a,s);
     if constexpr (Phase==8) select(a,s);
