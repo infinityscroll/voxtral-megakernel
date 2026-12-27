@@ -9,7 +9,7 @@ from statistics import median
 
 import torch
 from vox.assets import ROOT,RUN,save,identity,digest
-from vox.runtime import Study,Native
+from vox.runtime import Study,Native,set_trial_weights
 from .compare import fixture,events,STUDY,telemetry
 from .validate import fill,cyclic_source
 
@@ -26,7 +26,7 @@ def main():
     study=Study(3)
     study.capture()
     row,clip,ids=fixture(study,'calibration')
-    specs={};cache={};engines={}
+    specs={};cache={};engines={};layouts={}
     for spec in args.variants:
         name,factor=spec.split(':')
         if name not in cache:
@@ -40,6 +40,7 @@ def main():
         mod,sha=cache[name]
         obj=copy.copy(study.native)
         obj.plan=mod.Plan(int(factor))
+        set_trial_weights(obj,study,layouts)
         obj.graphs={}
         specs[spec]=dict(sha256=sha,capacity=obj.plan.info())
         engines[spec]=(obj,'full')

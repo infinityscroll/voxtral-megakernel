@@ -113,7 +113,31 @@ def prefill(model,projected,t_cond,delay=DELAY):
     return out
 
 
+def permute_matrix(tensor,*,inverse=False):
+    """Group a pair of k64 tiles into aligned fragments (no precision change)."""
+    if tensor.shape[-1]%128: raise ValueError('incomplete packet group')
+    if inverse:
+        return tensor.reshape(-1,2,2,4,2,2,2).permute(0,2,1,4,5,3,6).reshape_as(tensor)
+    return tensor.reshape(-1,2,2,2,2,4,2).permute(0,2,1,5,3,4,6).reshape_as(tensor)
+
+
+def set_trial_weights(engine,study,cache):
+    """Calibration only. Share the rotary, modulation and tied head tensors."""
+    source=bool(study.native.plan.info().get('matrix_packets'))
+    target=bool(engine.plan.info().get('matrix_packets'))
+    if source==target:return
+    if target not in cache:
+        table,mat,gain,rope=study.weights
+        other=torch.empty_like(mat)
+        for i in range(L):other[i].copy_(permute_matrix(mat[i],inverse=source))
+        cache[target]=(table,other,gain,rope)
+    engine.weights=cache[target]
+    engine.args=(*engine.weights,*engine.args[4:])
+
+
 def pack(model,delay=DELAY):
+    import _vox
+    use_packets=bool(_vox.Plan(1).info().get('matrix_packets'))
     text=model.model.language_model
     table=text.embed_tokens.weight.detach()
     mat=torch.empty((L,D*(2*Q+2*K+3*F)),device='cuda',dtype=B)
@@ -127,6 +151,7 @@ def pack(model,delay=DELAY):
                 (att.o_proj,(D,Q)),(ff.gate_proj,(F,D)),(ff.up_proj,(F,D)),(ff.down_proj,(D,F))):
             if module.bias is not None or module.weight.shape!=shape: raise ValueError('projection layout')
             flat=module.weight.detach().flatten()
+            if use_packets:flat=permute_matrix(flat)
             mat[i,offset:offset+flat.numel()].copy_(flat)
             offset+=flat.numel()
         if offset!=mat.size(1): raise ValueError('packing offset')

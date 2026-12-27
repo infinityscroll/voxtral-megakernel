@@ -5,7 +5,7 @@ import torch
 
 from vox.contract import REAL,DELAY,prompt
 from vox.assets import RUN,ROOT,identity,save,cases,load,digest
-from vox.runtime import Study,Native,MODES,W,K,L,V,D,R,CACHED,B,encode,prefill,reference,time_vector,pack,details
+from vox.runtime import Study,Native,MODES,W,K,L,V,D,R,CACHED,B,encode,prefill,reference,time_vector,pack,details,permute_matrix
 
 NATIVE=MODES[1:]
 
@@ -115,6 +115,7 @@ def pack_check(study):
         for proj in blocks:
             size=proj.weight.numel()
             back=mat[i,idx:idx+size].view_as(proj.weight)
+            if study.native.plan.info().get('matrix_packets'):back=permute_matrix(back,inverse=True)
             if not bitwise(back,proj.weight): raise AssertionError('matrix packing')
             idx+=size
         if not bitwise(gain[3*i+2],(1+layer.ada_rms_norm(study.t_cond))[0]): raise AssertionError('delay packing')

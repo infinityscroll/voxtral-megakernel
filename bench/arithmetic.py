@@ -3,7 +3,7 @@ import argparse
 import importlib.util
 import torch
 from vox.assets import cases,save,ROOT,RUN,digest,identity
-from vox.runtime import Study,Native,encode,prefill,CACHED,time_vector,pack,prompt
+from vox.runtime import Study,Native,encode,prefill,CACHED,time_vector,pack,prompt,set_trial_weights
 from .validate import fill,tapped,measure,cyclic_source
 
 
@@ -28,9 +28,10 @@ def main():
     clip=encode(s.model,s.processor,path)
     ids=s.run('stock',projected=clip)['ids']
     results=dict(**identity(),variants={},clip=row['id'])
-    arms={}
+    arms={};layouts={}
     for trial in a.trials:
         engine=Native(s.weights,3,True);engine.plan,sha=plan(trial)
+        set_trial_weights(engine,s,layouts)
         arms[trial]=engine
         results['variants'][trial]=dict(sha256=sha,attributes=engine.plan.info(),steps=[])
     out=RUN/f'{a.name}.json'
