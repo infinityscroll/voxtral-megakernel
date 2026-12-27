@@ -26,3 +26,5 @@ python3 -B -m vox.stream --demo
 [CUDA source and tiny fixture checker](cuda/README.md) are **uncompiled and unrun**. The source expresses both full-step and layer-at-a-time schedules. It is not an ASR engine. A verified weight packer, real stock and tuned graph runners, end-to-end integration, GPU correctness, launch proof, WER and all speed results remain **BLOCKED**. No checkpoint, GPU access, uploads or vendor source are required for the CPU checks. Hardware work requires separate approval.
 
 The most important control is a strong graph: [current vLLM code](https://github.com/vllm-project/vllm/blob/876053251e7975543fc3351feb03ab3f447cf9b9/vllm/model_executor/models/voxtral_realtime.py#L245-L253) permits full graphs for decode-only batches even though the recipe selects piecewise replay. Separately, [the long-session report](https://github.com/vllm-project/vllm/issues/58324) implicates repeated **host** work; a fused kernel alone cannot remove it.
+
+[Validation status](VALIDATION.md) · [MIT license for original code](LICENSE). No vendor source or checkpoint is included.
