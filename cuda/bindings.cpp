@@ -17,7 +17,7 @@ public:
                         "l2_bytes"_a=g.l2CacheSize,"global_bytes"_a=g.totalGlobalMem,
                         "cooperative"_a=bool(g.cooperativeLaunch),"warp_size"_a=g.warpSize,
                         "regs_per_sm"_a=g.regsPerMultiprocessor,"shared_bytes_per_sm"_a=g.sharedMemPerMultiprocessor,
-                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
+                        "optin_limit"_a=g.sharedMemPerBlockOptin,"compiler_min_cta"_a=VOX_MIN_CTA,"prefetch"_a=VOX_PREFETCH,"value_unroll"_a=VOX_VALUE_UNROLL,"values_groups"_a=VOX_VALUE_GROUPS,"grid"_a=cap.grid,"threads"_a=T,
                         "active_per_sm"_a=cap.active,"registers"_a=k.numRegs,"shared_bytes"_a=k.sharedSizeBytes,
                         "local_bytes"_a=k.localSizeBytes,"dynamic_shared"_a=0);
     }

@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_VALUE_UNROLL
+#define VOX_VALUE_UNROLL 0
+#endif
 #ifndef VOX_MIN_CTA
 #define VOX_MIN_CTA 0
 #endif

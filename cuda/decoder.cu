@@ -160,7 +160,20 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             // The stock BF16 batched GEMV uses 32 parallel reduction rows and
             // four accumulators. Bound serial depth for an 8192-key window.
             float sum[4]={};
-            for(int t=group;t<length;t+=groups*4){
+            int t=group;
+#if VOX_VALUE_UNROLL
+            // No predicates on complete value tiles. Expose independent loads
+            // across iterations; keep each FMA chain in chronological order.
+            #pragma unroll VOX_VALUE_UNROLL
+            for(;t+3*groups<length;t+=groups*4){
+                #pragma unroll
+                for(int j=0;j<4;++j){
+                    int u=t+j*groups;
+                    sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[((first+u)&(W-1))*K+col]),sum[j]);
+                }
+            }
+#endif
+            for(;t<length;t+=groups*4){
                 #pragma unroll
                 for(int j=0;j<4;++j){
                     int u=t+j*groups;
@@ -251,7 +264,12 @@ __device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int eleme
     line=(blockIdx.x*Warps+threadIdx.x/32)*(width/64)+(threadIdx.x%4);
     bool issue=(threadIdx.x%32)<4;
 #else
+#if VOX_PREFETCH == 4
+    line=blockIdx.x*64+threadIdx.x;
+    bool issue=threadIdx.x<64;
+#else
     bool issue=threadIdx.x<32;
+#endif
 #endif
     if(issue && line<static_cast<unsigned>(elements/64))
         asm volatile("prefetch.global.L2 [%0];" : : "l"(w+64*line));
@@ -272,13 +290,29 @@ void vox_step(Args a,int first,int count){
     if(first==0){embedding(a);grid.sync();}
     for(int l=first;l<first+count;++l){
         Layer w(a,l);
+#if VOX_PREFETCH >= 3
+        constexpr int span=VOX_PREFETCH==4?4096:2048;
+        // Bring in disjoint portions of the output projection over three
+        // releases, hiding read latency behind the score/softmax phases.
+        int n=min(int(gridDim.x)*span,D*Q/3);
+        project(a,w,s,p); publish(grid,w.out,n);
+        scores(a,w,p); publish(grid,w.out+n,n);
+        context(a,w,s,p); publish(grid,w.out+2*n,n);
+#else
         project(a,w,s,p); grid.sync();
         scores(a,w,p); grid.sync();
         context(a,w,s,p); publish(grid,w.out,D*Q);
+#endif
         residual<Q>(w.out,w.att,w.x,nullptr); publish(grid,w.gu,2*F*D);
         feedforward(w,s); publish(grid,w.down,D*F);
         residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
-        if(l+1<first+count || l+1==L) grid.sync();
+        if(l+1<first+count || l+1==L) {
+#if VOX_PREFETCH >= 3
+            publish(grid,l+1<L?w.qkv+matrices:a.head,(Q+2*K)*D);
+#else
+            grid.sync();
+#endif
+        }
     }
     if(first+count==L){vocabulary(a,s); grid.sync(); select(a,s);}
 }
