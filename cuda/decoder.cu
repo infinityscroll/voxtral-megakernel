@@ -296,6 +296,11 @@ __device__ __forceinline__ void embedding(Args a){
 // fetch consecutive rows of the same stripe rather than four 2-KiB strides.
 __device__ __forceinline__ int value_offset(int time,int col){
 #if VOX_STRIPE
+#if VOX_STRIPE==2
+    // Consecutive lanes in the V step traverse times four apart. Rotate the
+    // low two time bits to the top so those lanes address adjacent packets.
+    time=(time%4)*(W/4)+time/4;
+#endif
     return ((col/8)*W+time)*8+(col%8);
 #else
     return time*K+col;
@@ -452,6 +457,36 @@ __device__ __forceinline__ void scores(Args a,Layer w,int p){
 #endif
 }
 
+// A short context fits a tile. Recompute its small QK row per output tile
+// in shared storage instead of writing a score array and waiting for every
+// CTA. All lanes execute every shuffle, even in the last partial group.
+template<int Width,bool Strided=false>
+__device__ __forceinline__ void local_scores(Layer w,int h,int length,Local& s){
+    constexpr int count=32/Width;
+    int sub=lane()/Width, l=lane()%Width;
+    for(int lo=(threadIdx.x/32)*count;lo<length;lo+=T/Width){
+        int t=min(lo+sub,length-1);
+        const B* k=w.keys+t*K+(h/4)*R;
+        const B* q=w.q+h*R;
+        float v=0.f;
+        #pragma unroll 8
+        for(int u=0;u<R/Width;++u){
+            int j=Strided?l+Width*u:l*(R/Width)+u;
+            v=fmaf(fp(k[j]),fp(q[j]),v);
+        }
+        if constexpr(Strided){
+            float tmp=0;
+            #pragma unroll
+            for(int j=0;j<Width;++j)tmp+=__shfl_sync(all,v,j,Width);
+            v=tmp;
+        }else{
+            #pragma unroll
+            for(int j=Width/2;j;j>>=1)v+=__shfl_down_sync(all,v,j,Width);
+        }
+        if(!l && lo+sub<length)s.tmp[t]=bf(round_b(v)*0.08838834764831844f);
+    }
+}
+template<bool Internal=false>
 __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     const int length=min(p+1,W),first=p+1-length;
     constexpr int groups=VOX_VALUE_GROUPS, cols=T/groups;
@@ -461,11 +496,18 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         int d=tile*cols+i%cols;
         int h=d/R,col=(h/4)*R+d%R;
         const B* row=a.scores+h*W;
+        if constexpr(Internal){
+            if(length<=44 && !(length<=16 && length%8==0))local_scores<16>(w,h,length,s);
+            else if(length>44 && length%2)local_scores<16,true>(w,h,length,s);
+            else local_scores<8>(w,h,length,s);
+            __syncthreads();
+            row=s.tmp;
+        }
 #if VOX_PROB_TREE
         // PyTorch's <=1024-element warp softmax: one ordered sum per
         // lane and descending butterfly offsets. Divide the exponential
         // directly, without first rounding a reciprocal.
-        if(length<=1024){
+        if(Internal || length<=1024){
             if(i<32){
                 float peak=-CUDART_INF_F;
                 for(int t=i;t<length;t+=32)peak=fmaxf(peak,fp(row[t]));
@@ -764,8 +806,16 @@ void vox_step(Args a,int first,int count){
         // releases, hiding read latency behind the score/softmax phases.
         int n=min(int(gridDim.x)*span,D*Q/3);
         project(a,w,s,p); publish(grid,w.out,n); stamp(a,l,1);
-        scores(a,w,p); publish(grid,w.out+n,n); stamp(a,l,2);
-        context(a,w,s,p); publish(grid,w.out+2*n,n);
+#if VOX_SHORT
+        if(p<VOX_SHORT){
+            stamp(a,l,2);
+            context<true>(a,w,s,p); publish(grid,w.out+n,n);
+        }else
+#endif
+        {
+            scores(a,w,p); publish(grid,w.out+n,n); stamp(a,l,2);
+            context(a,w,s,p); publish(grid,w.out+2*n,n);
+        }
 #else
         project(a,w,s,p); grid.sync(); stamp(a,l,1);
         scores(a,w,p); grid.sync(); stamp(a,l,2);

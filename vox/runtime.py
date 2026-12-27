@@ -223,9 +223,13 @@ class Native:
             values=s[:,1].view(L,W,K//8,8)
         return keys,values
 
+    def slot(self,plane,time):
+        if plane and self.plan.info().get('stripe')==2:return (time%4)*(W//4)+time//4
+        return time
+
     def kv_row(self,slot):
         # Validation only. Never invoked by the step or in a timing range.
-        return torch.stack([a[:,slot].reshape(L,K) for a in self.planes()],dim=1)
+        return torch.stack([a[:,self.slot(j,slot)].reshape(L,K) for j,a in enumerate(self.planes())],dim=1)
 
     def start(self,cache,token,p):
         if not 0<=p<REAL.max_position or not 0<=token<V or cache.get_seq_length()!=p:
@@ -244,8 +248,13 @@ class Native:
                 if value.shape!=(1,8,length,R): raise ValueError(f'cache tensor {value.shape} at {p}')
                 src=value[0].transpose(0,1)
                 for first,n,left in slices:
-                    dst=planes[j][i,first:first+n].view(n,8,R//8,8)
-                    dst.copy_(src[left:left+n].unflatten(-1,(R//8,8)))
+                    step=4 if j and self.plan.info().get('stripe')==2 else 1
+                    for delta in range(min(n,step)):
+                        start=self.slot(j,first+delta)
+                        chunk=src[left+delta:left+n:step].unflatten(-1,(R//8,8))
+                        size=chunk.size(0)
+                        dst=planes[j][i,start:start+size].view(size,8,R//8,8)
+                        dst.copy_(chunk)
         self.set_cursor(token,p)
 
     def set_cursor(self,token,p):

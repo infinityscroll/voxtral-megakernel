@@ -69,8 +69,9 @@ def check_state(p,token,audio,stock,tc,tapped_engine,release,weights,out):
         tap.set_cursor(token,p)
         tap.step(mode,p)
         slot=p%W
-        for actual,wanted in zip(tap.planes(),tap.planes(saved)):
-            for sl in (slice(None,slot),slice(slot+1,None)):
+        for plane,(actual,wanted) in enumerate(zip(tap.planes(),tap.planes(saved))):
+            pos=tap.slot(plane,slot)
+            for sl in (slice(None,pos),slice(pos+1,None)):
                 if not bitwise(actual[:,sl],wanted[:,sl]): raise AssertionError(f'changed an old/future row: {mode} {p}')
         stats=measure(p,expected,hidden,kv,tap,mode)
         current=(tap.logits,tap.tap,tap.kv_row(slot))

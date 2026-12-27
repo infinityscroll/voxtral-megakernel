@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_SHORT
+#define VOX_SHORT 0
+#endif
 #ifndef VOX_PACKET
 #define VOX_PACKET 0
 #endif
