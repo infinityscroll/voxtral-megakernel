@@ -121,17 +121,28 @@ def permute_matrix(tensor,*,inverse=False):
     return tensor.reshape(-1,2,2,2,2,4,2).permute(0,2,1,5,3,4,6).reshape_as(tensor)
 
 
+def permute_head(tensor,*,inverse=False):
+    """Four adjacent vocabulary rows, eight interleaved reduction lanes."""
+    if tuple(tensor.shape)!=(V,D):raise ValueError('wrong tied table')
+    if inverse:
+        return tensor.view(V//4,D//64,4,8,8).permute(0,2,1,4,3).reshape_as(tensor)
+    return tensor.view(V//4,4,D//64,8,8).permute(0,2,1,4,3).reshape_as(tensor)
+
+
 def set_trial_weights(engine,study,cache):
-    """Calibration only. Share the rotary, modulation and tied head tensors."""
-    source=bool(study.native.plan.info().get('matrix_packets'))
-    target=bool(engine.plan.info().get('matrix_packets'))
-    if source==target:return
-    if target not in cache:
-        table,mat,gain,rope=study.weights
-        other=torch.empty_like(mat)
-        for i in range(L):other[i].copy_(permute_matrix(mat[i],inverse=source))
-        cache[target]=(table,other,gain,rope)
-    engine.weights=cache[target]
+    """Calibration only. Share the rotary and modulation tensors."""
+    source=study.native.plan.info();target=engine.plan.info()
+    table,mat,gain,rope=study.weights
+    if bool(source.get('matrix_packets'))!=bool(target.get('matrix_packets')):
+        if 'mat' not in cache:
+            other=torch.empty_like(mat)
+            for i in range(L):other[i].copy_(permute_matrix(mat[i],inverse=bool(source.get('matrix_packets'))))
+            cache['mat']=other
+        mat=cache['mat']
+    if (source.get('partial_head')==2)!=(target.get('partial_head')==2):
+        if 'head' not in cache:cache['head']=permute_head(table,inverse=source.get('partial_head')==2)
+        table=cache['head']
+    engine.weights=(table,mat,gain,rope)
     engine.args=(*engine.weights,*engine.args[4:])
 
 
@@ -163,6 +174,7 @@ def pack(model,delay=DELAY):
     # uses absolute position to select its row, not the ring slot number.
     cos,sin=text.rotary_emb(table,torch.arange(REAL.max_position,device='cuda')[None])
     rope=torch.cat((cos[0,:,:R//2],sin[0,:,:R//2]),-1).contiguous()
+    if _vox.Plan(1).info().get('partial_head')==2:table=permute_head(table)
     return table,mat,gain,rope
 
 

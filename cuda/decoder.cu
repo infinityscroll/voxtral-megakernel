@@ -53,6 +53,13 @@ template<bool Max=false> __device__ __forceinline__ float block_reduce(float val
 // BF16 input -> FP32 reduction -> BF16 normalized value, gain and optional
 // time modulation separately rounded, exactly as the eager expression orders them.
 __device__ __forceinline__ int physical(int col);
+__device__ __forceinline__ int head_offset(int j){
+#if VOX_HEAD==2
+    return (j&~63) | ((j&7)<<3) | ((j&56)>>3);
+#else
+    return j;
+#endif
+}
 template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Local &s){
 #if VOX_RMS
     // Mirror the observed 512-thread, four-wide mean kernel using 256
@@ -76,7 +83,7 @@ template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const 
     for(int j=0;j<12;++j){
         int i=(j/4)*1024+4*threadIdx.x+j%4;
         B a=bf(round_b(z[j]*inv)*fp(gain[i]));
-        s.tmp[Dense?physical(i):i]=scale?bf(fp(a)*fp(scale[i])):a;
+        s.tmp[Dense?physical(i):head_offset(i)]=scale?bf(fp(a)*fp(scale[i])):a;
     }
     __syncthreads();
 #else
@@ -90,7 +97,7 @@ template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const 
     for(int j=0;j<D/T;++j){
         int i=threadIdx.x+T*j;
         B a=bf(round_b(z[j]*inv)*fp(gain[i]));
-        s.tmp[Dense?physical(i):i]=scale?bf(fp(a)*fp(scale[i])):a;
+        s.tmp[Dense?physical(i):head_offset(i)]=scale?bf(fp(a)*fp(scale[i])):a;
     }
     __syncthreads();
 #endif
@@ -278,7 +285,11 @@ template<int N,int Splits=(N==F?8:6),bool Hidden=true> __device__ __forceinline_
 __device__ __forceinline__ void embedding(Args a){
     int token=a.control[0];
     for(int j=blockIdx.x*T+threadIdx.x;j<D;j+=T*gridDim.x)
+#if VOX_HEAD==2
+        a.scratch[j]=(token>=0 && token<V)?bf(fp(a.head[(token/4)*4*D+(j/64)*256+(token%4)*64+(head_offset(j)&63)])+fp(a.audio[j])):bf(CUDART_NAN_F);
+#else
         a.scratch[j]=(token>=0 && token<V)?bf(fp(a.head[int64_t(token)*D+j])+fp(a.audio[j])):bf(CUDART_NAN_F);
+#endif
 }
 
 // Tile V into eight-column stripes: consecutive groups in one warp then
@@ -627,6 +638,25 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
 }
 template<bool Partial=false> __device__ __forceinline__ void vocabulary(Args a,Local &s){
     norm<false>(a.scratch,a.gain+3*D*L,nullptr,s);
+#if VOX_HEAD==2
+    // Eight interleaved scalar chains and a descending eight-lane sum,
+    // matching the original vocabulary GEMV. Four output rows per warp.
+    for(int r=warp();r<V/4;r+=stride()){
+        float total=0.f;
+        #pragma unroll 4
+        for(int k=0;k<D/64;++k){
+            uint4 m=read_once(a.head+r*(4*D)+k*256+lane()*8);
+            uint4 x=reinterpret_cast<const uint4*>(s.tmp)[k*8+lane()%8];
+            total=fmaf(low(m.x),low(x.x),total);total=fmaf(high(m.x),high(x.x),total);
+            total=fmaf(low(m.y),low(x.y),total);total=fmaf(high(m.y),high(x.y),total);
+            total=fmaf(low(m.z),low(x.z),total);total=fmaf(high(m.z),high(x.z),total);
+            total=fmaf(low(m.w),low(x.w),total);total=fmaf(high(m.w),high(x.w),total);
+        }
+        #pragma unroll
+        for(int n=4;n;n>>=1)total+=__shfl_down_sync(all,total,n,8);
+        if(lane()%8==0)a.logits[4*r+lane()/8]=bf(total);
+    }
+#else
     int best=V; float hi=-CUDART_INF_F;
     for(int r=warp();r<V;r+=stride()){
         B v=bf(dot<D,6,false>(a.head+int64_t(r)*D,s.tmp));
@@ -642,6 +672,7 @@ template<bool Partial=false> __device__ __forceinline__ void vocabulary(Args a,L
         // while still materializing ALL logits. Scores are now dead.
         if(!lane())reinterpret_cast<int*>(a.scores)[warp()]=best;
     }
+#endif
 }
 template<bool Partial=false> __device__ __forceinline__ void select(Args a,Local &s){
     if(blockIdx.x) return;
@@ -760,7 +791,7 @@ void vox_step(Args a,int first,int count){
 #endif
         stamp(a,l,6);
     }
-    if(first+count==L){vocabulary<VOX_HEAD>(a,s); grid.sync(); select<VOX_HEAD>(a,s);}
+    if(first+count==L){vocabulary<VOX_HEAD==1>(a,s); grid.sync(); select<VOX_HEAD==1>(a,s);}
 }
 
 // Independent graph control: ordinary kernels with per-phase grid sizing.
@@ -813,7 +844,7 @@ void invoke(Args a,int mode,int blocks,cudaStream_t stream){
             node<5><<<F/Warps,T,0,stream>>>(a,l);
             node<6><<<(VOX_PACKET==2?D/2:D)/Warps,T,0,stream>>>(a,l);
         }
-        node<7><<<V/Warps,T,0,stream>>>(a,0);
+        node<7><<<(VOX_HEAD==2?V/4:V)/Warps,T,0,stream>>>(a,0);
         node<8><<<1,T,0,stream>>>(a,0);
         check(cudaGetLastError(),"graph phase launch");
         return;

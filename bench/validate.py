@@ -5,7 +5,7 @@ import torch
 
 from vox.contract import REAL,DELAY,prompt
 from vox.assets import RUN,ROOT,identity,save,cases,load,digest
-from vox.runtime import Study,Native,MODES,W,K,L,V,D,R,CACHED,B,encode,prefill,reference,time_vector,pack,details,permute_matrix
+from vox.runtime import Study,Native,MODES,W,K,L,V,D,R,CACHED,B,encode,prefill,reference,time_vector,pack,details,permute_matrix,permute_head
 
 NATIVE=MODES[1:]
 
@@ -107,7 +107,9 @@ def fill(model,clip,ids,stop,tc,delay=DELAY,begin=0,state=None):
 
 def pack_check(study):
     model=study.model
-    _,mat,gain,rope=study.weights
+    table,mat,gain,rope=study.weights
+    if study.native.plan.info().get('partial_head')==2:table=permute_head(table,inverse=True)
+    if not bitwise(table,model.lm_head.weight):raise AssertionError('tied table layout')
     for i,layer in enumerate(model.model.language_model.layers):
         a,f=layer.self_attn,layer.mlp
         blocks=(a.q_proj,a.k_proj,a.v_proj,a.o_proj,f.gate_proj,f.up_proj,f.down_proj)
