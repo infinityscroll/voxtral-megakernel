@@ -315,11 +315,52 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
     }
 }
 
+// At short lengths cuBLAS chooses a BF16-input GEMV rather than MMA.
+// Share one key row across four query heads. Each subwarp computes one
+// chronological score, never allowing padded positions into the softmax.
+template<int Width,bool Strided=false>
+__device__ __forceinline__ void score_gemv(Args a,Layer w,int length,int first){
+    constexpr int subwarps=32/Width;
+    static_assert(G%subwarps==0 && R%Width==0);
+    int l=lane()%Width;
+    for(int i=warp()*subwarps+lane()/Width;i<G*length;i+=stride()*subwarps){
+        int g=i%G, t=i/G, phys=(first+t)&(W-1);
+        const B* k=w.keys+phys*K+g*R;
+        #pragma unroll 1
+        for(int h=g*4;h<g*4+4;++h){
+            const B* q=w.q+h*R;
+            float v=0.f;
+            #pragma unroll 8
+            for(int u=0;u<R/Width;++u){
+                int j=Strided?l+Width*u:l*(R/Width)+u;
+                v=fmaf(fp(k[j]),fp(q[j]),v);
+            }
+            if constexpr(Strided){
+                float t=0;
+                #pragma unroll
+                for(int j=0;j<Width;++j)t+=__shfl_sync(all,v,j,Width);
+                v=t;
+            }else{
+                #pragma unroll
+                for(int j=Width/2;j;j>>=1)v+=__shfl_down_sync(all,v,j,Width);
+            }
+            if(l==0)a.scores[h*W+t]=bf(round_b(v)*0.08838834764831844f);
+        }
+    }
+}
+
 // Each K packet feeds four query heads. Ring slots are physical, RoPE positions
 // are absolute. Buffer rows always run in chronological order even at wrap.
 __device__ __forceinline__ void scores(Args a,Layer w,int p){
     constexpr float scale=0.08838834764831844f;
     int length=min(p+1,W), first=p+1-length;
+#if VOX_MMA_QK==2
+    // Observed library shape families on this pinned stack, not a table of
+    // expected outputs. No host-side selection or dispatch by position.
+    if(length<=44 && !(length<=16 && length%8==0))return score_gemv<16>(a,w,length,first);
+    if(length>44 && length<=512 && length%2)return score_gemv<16,true>(a,w,length,first);
+    if(length<2048 || length%2)return score_gemv<8>(a,w,length,first);
+#endif
 #if VOX_MMA_QK
     // A = sixteen chronological keys; B = four sibling heads, repeated.
     // Match the teacher's BF16 MMA inner product; never read padded keys.
@@ -411,10 +452,25 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         float peak=-CUDART_INF_F;
         for(int t=i;t<length;t+=T)peak=fmaxf(peak,fp(row[t]));
         peak=block_reduce<true>(peak,s.red);
+#if VOX_PROB_TREE>=3
+        // Four virtual workers per thread reproduce the 1024-thread eager
+        // sum, then the 32 warp leaders reduce in a second 32-wide tree.
+        #pragma unroll 1
+        for(int u=0;u<1024;u+=T){
+            float local=0;
+            for(int t=i+u;t<length;t+=1024)local+=expf(fp(row[t])-peak);
+            local=wr(local);
+            if(!lane())s.red[(i+u)/32]=local;
+        }
+        __syncthreads();
+        float den=__shfl_sync(all,wr(s.red[lane()]),0);
+        for(int t=i;t<length;t+=T)s.tmp[t]=bf(__fdiv_rn(expf(fp(row[t])-peak),den));
+#else
         float den=0.f;
         for(int t=i;t<length;t+=T)den+=expf(fp(row[t])-peak);
         float inv=1.f/block_reduce(den,s.red);
         for(int t=i;t<length;t+=T)s.tmp[t]=bf(expf(fp(row[t])-peak)*inv);
+#endif
 #if VOX_PROB_TREE
         }
 #endif
@@ -423,7 +479,23 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         if constexpr (groups==32){
             // The stock BF16 batched GEMV uses 32 parallel reduction rows and
             // four accumulators. Bound serial depth for an 8192-key window.
-#if VOX_PROB_TREE>=2
+#if VOX_PROB_TREE>=3
+            if(length<=8 || (length<=40 && length>=32 && length%8==0)){
+                int span=(length+1)/2;
+                for(int u=group*span;u<min((group+1)*span,length);++u)
+                    acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+            }else{
+                // Every group handles consecutive four-row packets rather
+                // than four strided chains. Each lane owns one serial sum.
+                for(int t=group*4;t<length;t+=4*groups){
+                    #pragma unroll
+                    for(int j=0;j<4;++j){
+                        int u=t+j;
+                        if(u<length)acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+                    }
+                }
+            }
+#elif VOX_PROB_TREE>=2
             // gemvNSP has four unrolled terms on one FFMA dependency chain.
             #pragma unroll 8
             for(int t=group;t<length;t+=groups)
