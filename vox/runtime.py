@@ -105,7 +105,12 @@ def time_vector(model, delay=DELAY):
 
 def encode(model, proc, path):
     """One audio encoder forward in the controlled offline file experiment."""
-    batch = input_features(proc, pcm(path))
+    return encode_pcm(model, proc, pcm(path))
+
+
+def encode_pcm(model, proc, samples):
+    """Apply the original processor and causal encoder to one complete waveform."""
+    batch = input_features(proc, samples)
     m = model.model
     feats = batch.input_features.to(device=m.device, dtype=m.dtype)
     projected = m.get_audio_features(

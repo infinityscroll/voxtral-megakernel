@@ -18,3 +18,7 @@ jobs:
       - run: python -B -m bench.file_report --check
       - run: python -B -m bench.retest_explorer --check
       - run: python -B -m bench.short_replay --check
+      - name: Check the optional NumPy client without a CUDA runtime
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.2.6
+          python -B -m unittest -v tests.test_transcriber

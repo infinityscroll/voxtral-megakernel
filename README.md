@@ -6,6 +6,21 @@ The kernel runs all 26 Voxtral Mini 4B Realtime 2602 text layers in BF16, update
 
 [File retest](docs/file-retest.md) · [Explore 32 speakers](docs/file-retest.html) · [First study](docs/report.md) · [Explore streaming](docs/explorer.html) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Source revisions](docs/source-map.md) · [Status](VALIDATION.md)
 
+## Use from Python
+
+After [building the vectorized extension and preparing the weights](#run-it), run `source scripts/env.sh` in the checkout. Load one model per worker, then reuse it:
+
+```python
+from vox.transcriber import Transcriber
+
+asr = Transcriber()
+text = asr.transcribe_file("clip.wav")
+# For an existing mono float32 NumPy array:
+# text = asr.transcribe(samples, sample_rate=16000)
+```
+
+This adapter takes a **complete** mono 16 kHz clip of at most 30 seconds. It does not expose the continuous PCM benchmark as a microphone or network server. [Integration notes and parity check](docs/clients.md) · [Whisper large-v3 counterpart](https://github.com/infinityscroll/whisper-megakernel).
+
 ## Independent file retest
 
 The first kernel won the isolated decoder test but **lost on files by 2.57 ms**. After that result, we registered a [separate test](docs/file-retest-design.md), optimized short attention and host tensor checks, and selected the binary on the original calibration speaker. The new test used 32 disjoint LibriSpeech dev-other speakers. We reloaded the actual first binary alongside the new one. No engine was chosen using these files.
