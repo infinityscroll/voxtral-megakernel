@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_MMA_QK
+#define VOX_MMA_QK 0
+#endif
 #ifndef VOX_DOT_TREE
 #define VOX_DOT_TREE 0
 #endif

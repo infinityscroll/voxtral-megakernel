@@ -68,10 +68,33 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
     __syncthreads();
 }
 
+// BF16 tensor dot products with FP32 accumulators, native SM120.
+__device__ __forceinline__ void mma16(float (&v)[4],unsigned x0,unsigned x1,unsigned x2,unsigned x3,unsigned y0,unsigned y1){
+    asm("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 "
+        "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
+        : "+f"(v[0]),"+f"(v[1]),"+f"(v[2]),"+f"(v[3])
+        : "r"(x0),"r"(x1),"r"(x2),"r"(x3),"r"(y0),"r"(y1));
+}
 // One warp owns a row. Row strides are integral warp-wide packets, including
 // the 4096-wide attention output and 9216-wide down projection.
 template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
     static_assert(N%256==0);
+#if VOX_DOT_TREE==4
+    // Eight simultaneous partials. Diagonal entries correspond to matching
+    // contiguous 16-wide segments; all other entries are discarded.
+    float t[4]={};
+    #pragma unroll 4
+    for(int i=0;i<N;i+=128){
+        int base=i+(lane()/4)*16+(lane()%4)*2;
+        unsigned m0=*reinterpret_cast<const unsigned*>(row+base);
+        unsigned m1=*reinterpret_cast<const unsigned*>(row+base+8);
+        unsigned x0=*reinterpret_cast<const unsigned*>(x+base);
+        unsigned x1=*reinterpret_cast<const unsigned*>(x+base+8);
+        mma16(t,m0,m0,m1,m1,x0,x1);
+    }
+    int g=lane()/4;
+    return wr(g/2==lane()%4?(g%2?t[1]:t[0]):0.f);
+#else
     float a=0,b=0,c=0,d=0;
 #if VOX_DOT_TREE==1
     float e=0,f=0,g=0,h=0;
@@ -116,6 +139,7 @@ template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
     return wr(((a+b)+(c+d))+((e+f)+(g+h)));
 #else
     return wr((a+b)+(c+d));
+#endif
 #endif
 }
 
@@ -166,7 +190,33 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
 __device__ __forceinline__ void scores(Args a,Layer w,int p){
     constexpr float scale=0.08838834764831844f;
     int length=min(p+1,W), first=p+1-length;
-#if VOX_HOIST
+#if VOX_MMA_QK
+    // A = sixteen chronological keys; B = four sibling heads, repeated.
+    // Match the teacher's BF16 MMA inner product; never read padded keys.
+    int group=lane()/4, col=(lane()%4)*2;
+    for(int i=warp();i<G*((length+15)/16);i+=stride()){
+        int g=i%G, t=i/G*16+group;
+        int k0=((first+min(t,length-1))&(W-1))*K+g*R;
+        int k1=((first+min(t+8,length-1))&(W-1))*K+g*R;
+        int q=(4*g+(group&3))*R;
+        float v[4]={};
+        #pragma unroll 4
+        for(int j=0;j<R;j+=16){
+            const unsigned *a0=reinterpret_cast<const unsigned*>(w.keys+k0+j+col);
+            const unsigned *a1=reinterpret_cast<const unsigned*>(w.keys+k1+j+col);
+            const unsigned *b=reinterpret_cast<const unsigned*>(w.q+q+j+col);
+            mma16(v,a0[0],a1[0],a0[4],a1[4],b[0],b[4]);
+        }
+        if(col<4){
+            #pragma unroll
+            for(int j=0;j<4;++j){
+                int u=t+(j/2)*8,h=4*g+col+j%2;
+                if(u<length)a.scores[h*W+u]=bf(round_b(v[j])*scale);
+            }
+        }
+    }
+    return;
+#elif VOX_HOIST
     // With G warps/CTA a warp owns one four-query group throughout. Hoist
     // the four query packets rather than reloading them for every key.
     static_assert(Warps==G);
@@ -181,6 +231,7 @@ __device__ __forceinline__ void scores(Args a,Layer w,int p){
     for(int i=warp();i<G*length;i+=stride()){
         int g=i%G, t=i/G, phys=(first+t)&(W-1);
 #endif
+#if !VOX_MMA_QK
         uint2 k=reinterpret_cast<const uint2*>(w.keys+phys*K+g*R)[lane()];
         float kv[4]={low(k.x),high(k.x),low(k.y),high(k.y)};
         #pragma unroll
@@ -197,6 +248,7 @@ __device__ __forceinline__ void scores(Args a,Layer w,int p){
             if(!lane())a.scores[h*W+t]=bf(round_b(v)*scale);
         }
     }
+#endif
 }
 
 __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
