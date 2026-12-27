@@ -55,6 +55,22 @@ class TensorTests(unittest.TestCase):
         cls.addClassCleanup(torch.set_num_threads, torch.get_num_threads())
         torch.set_num_threads(1)
 
+    def test_prealigned_bias_preserves_every_sdpa_shape_and_key(self):
+        import torch
+        from vox.fused_graph import bias_for
+
+        q = torch.arange(4)[:, None]
+        key = torch.arange(753)
+        mask = ((q <= key) & (key <= q + 749))[None, None]
+        template = torch.empty(1, dtype=torch.bfloat16)
+        for n in [*range(144, 753, 4), 753]:
+            bias = bias_for(mask, n, template)
+            self.assertEqual(tuple(bias.shape), (1, 1, 4, n))
+            self.assertTrue(all(x % 8 == 0 for x in bias.stride()[:-1]))
+            self.assertEqual(bias.stride()[-1], 1)
+            self.assertTrue(torch.equal(bias == 0, mask[..., -n:]))
+            self.assertTrue(torch.equal(bias == -torch.inf, ~mask[..., -n:]))
+
     def test_real_strides_and_bf16_boundaries(self):
         import torch
 

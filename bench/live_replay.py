@@ -202,7 +202,7 @@ def main():
     ap.add_argument("--packet", type=int, default=320)
     ap.add_argument("--burst", type=int, help="repeated debug audio, specified steady ticks")
     ap.add_argument("--decoder", default="full")
-    ap.add_argument("--audio", choices=["eager", "graph", "padded", "exact"], default="eager")
+    ap.add_argument("--audio", choices=["eager", "graph", "exact", "fused"], default="eager")
     ap.add_argument("--frontend", choices=["processor", "cached", "cuda"], default="processor")
     ap.add_argument("--delay-ms", type=int, default=480)
     ap.add_argument("--profile", choices=["none", "events", "trace"], default="none")

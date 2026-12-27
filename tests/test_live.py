@@ -37,6 +37,39 @@ def zeros(n):
 
 
 class Live(unittest.TestCase):
+    def test_cancellation_during_a_step_never_enters_the_workspace_twice(self):
+        from threading import Event, Thread
+
+        entered, resume = Event(), Event()
+        model = Backend()
+
+        def paused(window, i):
+            entered.set()
+            if not resume.wait(5):
+                raise TimeoutError("missing release")
+            return 1001
+
+        model.step = paused
+        with Session(model) as s:
+            s.accept_audio(zeros(10000))
+            result = []
+            t = Thread(target=lambda: result.append(s.finish()))
+            t.start()
+            try:
+                self.assertTrue(entered.wait(3))
+                s.cancel()
+                with self.assertRaisesRegex(RuntimeError, "already in use"):
+                    s.reset()
+            finally:
+                resume.set()
+                t.join(5)
+            self.assertFalse(t.is_alive())
+            self.assertEqual(result[0].stop_reason, "cancelled")
+            self.assertEqual(result[0].text, "")
+            self.assertEqual(result[0], s.finish())
+            s.reset()
+            self.assertEqual(s.finish().stop_reason, "empty")
+
     def test_every_delay_exact_overlaps_and_no_future_reads(self):
         for delay in (480, 400, 320, 240):
             a = Backend()

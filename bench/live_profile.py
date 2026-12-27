@@ -473,6 +473,10 @@ def check_ticks(ticks, audio, decoder, delay_ms, issues):
     first_replay = 1 + fill_ticks(delay_ms)
     observed = set()
     audio_nodes = decoder_nodes = stream = io_stream = None
+    # Exact-length fill uses a *different executable* for each valid width;
+    # only the steady 753-column graph should repeat.
+    bank = audio in ("exact", "fused")
+    fill_graphs = set()
     last_end = 0
     if any(w.vox_step for span in ticks[0].values() for w in span.work):
         issues["vox_step_outside_decoder"] += 1
@@ -484,20 +488,25 @@ def check_ticks(ticks, audio, decoder, delay_ms, issues):
         if not any(w.kind == "kernel" for w in enc.work):
             issues["missing_encoder_kernel"] += 1
         replays = sum(c.kind == "graph" for c in enc.calls)
-        if audio and replays != int(audio == "graph" and i >= first_replay):
+        if audio and replays != int(bank or audio == "graph" and i >= first_replay):
             issues["unexpected_audio_replay_count"] += 1
         if replays:
             nodes = sorted((w.node, w.kind) for w in enc.work if w.node)
-            if audio_nodes is None:
+            graph_id = nodes[0][0] >> 32 if nodes else 0
+            during_fill = bank and i < first_replay
+            if not during_fill and audio_nodes is None:
                 audio_nodes = nodes
             if (
                 replays != 1
                 or not any(kind == "kernel" for _, kind in nodes)
-                or nodes != audio_nodes
+                or (not during_fill and nodes != audio_nodes)
+                or graph_id in fill_graphs
                 or len({n for n, _ in nodes}) != len(nodes)
                 or len({n >> 32 for n, _ in nodes}) != 1
             ):
                 issues["missing_or_changed_audio_graph_nodes"] += 1
+            if during_fill:
+                fill_graphs.add(graph_id)
         if any(w.vox_step for r in tick.values() if r is not dec for w in r.work):
             issues["vox_step_outside_decoder"] += 1
         for phase, size, direction in (("stage", STAGE_BYTES, 8), ("readback", 4, 2)):
@@ -555,7 +564,8 @@ def check_ticks(ticks, audio, decoder, delay_ms, issues):
             last_end = w.end
     if len(observed) != 1 or decoder and observed != {decoder}:
         issues["decoder_mode_mismatch"] += 1
-    if audio_nodes and decoder_nodes and audio_nodes[0][0] >> 32 == decoder_nodes[0] >> 32:
+    ids = fill_graphs | ({audio_nodes[0][0] >> 32} if audio_nodes else set())
+    if decoder_nodes and (decoder_nodes[0] >> 32) in ids:
         issues["shared_encoder_decoder_graph_id"] += 1
     return sorted(observed)
 
@@ -705,7 +715,7 @@ def decision_row(tick, section_name):
 def analyze(db, *, audio=None, decoder=None, ticks=None, drain_ticks=None, delay_ms=480):
     """Analyze an open SQLite database. All times are integer ns unless suffixed _ms."""
     require(
-        audio in (None, "eager", "graph") and decoder in (None, *DECODERS), "invalid expected schedule"
+        audio in (None, "eager", "graph", "exact", "fused") and decoder in (None, *DECODERS), "invalid expected schedule"
     )
     require(delay_ms in (480, 400, 320, 240), "invalid delay")
     tables, info = metadata(db)
@@ -740,7 +750,7 @@ def analyze(db, *, audio=None, decoder=None, ticks=None, drain_ticks=None, delay
     if not steady:
         sections["cached_unclassified"] = cached
     summaries = {name: section(group, all_busy) for name, group in sections.items()}
-    if steady and audio == "graph" and not summaries["steady"]["encoder_replay_ticks"]:
+    if steady and audio in ("graph", "exact", "fused") and not summaries["steady"]["encoder_replay_ticks"]:
         issues["no_steady_audio_replay_observed"] += 1
     # Compare identical indices for both audio arms, not the whole eager arm
     # against only the graph arm's (potentially much shorter) replay region.
@@ -805,18 +815,21 @@ def replay_log(path):
         drain += row["draining"]
     n = len(rows) - 1
     require(n > drain and log["model_revision"] == REV, "no steady ticks or wrong model")
-    require(log["encoder"] in ("eager", "graph") and log["mode"] in DECODERS, "not a four-cell profile")
+    require(log["encoder"] in ("eager", "graph", "exact", "fused") and log["mode"] in DECODERS, "unknown profile schedule")
     require(
         log["clock"] in ("burst", "paced") and log["frontend"] in ("processor", "cached", "cuda"),
         "unknown replay clock or frontend",
     )
-    if log["encoder"] == "graph":
+    if log["encoder"] in ("graph", "exact", "fused"):
         audio = log["audio"]
+        bank = log["encoder"] != "graph"
+        fill = fill_ticks(layout.delay_ms)
         require(
             audio["encoder_positions"] == 4 * (layout.prefix + n)
             and audio["staged_continuations"] == n
-            and audio["replays"] == max(0, n - fill_ticks(layout.delay_ms))
-            and audio["eager_fill_ticks"] + audio["replays"] == n,
+            and audio["replays"] == (n if bank else max(0, n - fill))
+            and audio["eager_fill_ticks"] + audio["replays"] == n
+            and (not bank or (audio["captures"] == 1 + fill and audio["fill_replays"] == min(n, fill))),
             "inconsistent audio graph host counters",
         )
     hashes = {key: log[key] for key in ("binary_sha256", "pcm_f32le_sha256", "protocol")}
@@ -885,7 +898,7 @@ def main(argv=None):
         help="bench.live_replay trace JSON (default: sibling with the same stem if present)",
     )
     parser.add_argument(
-        "--audio", choices=("eager", "graph"), help="check the expected encoder replay schedule"
+        "--audio", choices=("eager", "graph", "exact", "fused"), help="check the expected encoder replay schedule"
     )
     parser.add_argument("--decoder", choices=DECODERS, help="check the expected decoder")
     parser.add_argument("--ticks", type=int, help="require this many cached, non-drain ticks")

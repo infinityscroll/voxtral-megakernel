@@ -135,4 +135,8 @@ def create(kind, model, prefix):
         return PaddedGraph(model)
     if kind == "exact":
         return ExactGraph(model, prefix=prefix)
+    if kind == "fused":
+        from .fused_graph import FusedGraph
+
+        return FusedGraph(model, prefix=prefix)
     raise ValueError(f"unknown audio graph {kind}")

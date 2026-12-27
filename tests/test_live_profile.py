@@ -88,13 +88,15 @@ def fixture(db, *, n=2, replay=False, audio_graph=False):
             api(220, 230, 12, 1)
             kernel(235, 300, 12, 11, 1)
             continue
-        api(120, 130, 11, 4 if audio_graph and i >= 150 else 1)
+        captured = audio_graph and (i >= 150 or audio_graph == "bank")
+        api(120, 130, 11, 4 if captured else 1)
         api(130, 133, 12, 7)
         api(135, 141, 13, 2)
         copy(188, 205, 13, 2048, 1, stream=9)
-        if audio_graph and i >= 150:
-            kernel(180, 240, 11, 11, 1, graph=5, node=0)
-            copy(204, 208, 11, 12, 8, stream=10, node=(5 << 32) + 1)
+        if captured:
+            gid = i + 20 if i < 150 else 5
+            kernel(180, 240, 11, 11, 1, graph=gid, node=0)
+            copy(204, 208, 11, 12, 8, stream=10, node=(gid << 32) + 1)
         else:
             kernel(180, 240, 11, 11, 1)
             api(141, 146, 14, 6)
@@ -164,6 +166,17 @@ def client_log():
 
 
 class ProfileTests(unittest.TestCase):
+    def test_bank_requires_a_unique_graph_per_fill_width(self):
+        for kind in ("exact", "fused"):
+            settings = dict(n=152, audio_graph="bank")
+            ok = run(audio=kind, decoder="full", fixture_args=settings)
+            self.assertEqual(ok["status"], "OK")
+            self.assertEqual(ok["steady"]["encoder_replay_ticks"], 152)
+            duplicate = f"""UPDATE {KERNEL} SET graphId=21,graphNodeId=21<<32 WHERE graphId=22;
+                           UPDATE {COPY} SET graphNodeId=(21<<32)+1 WHERE graphNodeId=(22<<32)+1;"""
+            changed = run(duplicate, audio=kind, decoder="full", fixture_args=settings)
+            self.assertIn("missing_or_changed_audio_graph_nodes", changed["issues"])
+
     def test_union_touching_nested_and_parallel(self):
         self.assertEqual(
             lp.merged([(8, 13), (3, 7), (7, 8), (1, 5), (4, 6), (16, 20)]), [(1, 13), (16, 20)]

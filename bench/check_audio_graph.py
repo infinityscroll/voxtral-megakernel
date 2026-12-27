@@ -122,7 +122,7 @@ def run(doc, trace):
         doc["checked_through_encoder_rows"] = seen
     counters = encoder.stats()
     eager = filled if variant == "graph" else 0
-    captures = 1 + (filled if variant == "exact" else 0)
+    captures = 1 + (filled if variant in ("exact", "fused") else 0)
     if (counters["captures"], counters["replays"], counters["eager_fill_ticks"]) != (
         captures,
         TICKS - eager,
@@ -282,7 +282,7 @@ def main():
     group.add_argument(
         "--audit", action="store_true", help="check the profiled run's SQLite export on CPU"
     )
-    parser.add_argument("--variant", choices=("graph", "padded", "exact"), default="graph")
+    parser.add_argument("--variant", choices=("graph", "padded", "exact", "fused"), default="graph")
     args = parser.parse_args()
     if args.audit:
         path = RUN / "audio-graph-trace.json"

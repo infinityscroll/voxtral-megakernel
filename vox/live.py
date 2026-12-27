@@ -299,7 +299,10 @@ class Session:
             if self.stop_reason == "failed":
                 raise RuntimeError("failed stream; reset or close")
             try:
-                return self._advance(end)
+                count = self._advance(end)
+                # Snapshot finish while we still own the lease; reset must not
+                # be able to change the result between drain and inspection.
+                return self._result() if end else count
             except BaseException:
                 self.stop_reason = "failed"
                 raise
@@ -322,14 +325,22 @@ class Session:
             return self._result()
 
     def finish(self):
-        self._process(True)
-        return self.get_result()
+        return self._process(True)
 
     def cancel(self):
-        # May be signalled from another thread. No asynchronous reuse of GPU state.
+        # A decode already in progress observes this before or after its GPU
+        # step. Never race a busy check against a separate decode() call.
         self._cancel.set()
-        if not self._busy.locked() and not self._closed and self.stop_reason is None:
-            self.decode()
+        if not self._busy.acquire(blocking=False):
+            return
+        try:
+            if not self._closed and self.stop_reason is None and self._cancel.is_set():
+                self._stop("cancelled", False)
+        except BaseException:
+            self.stop_reason = "failed"
+            raise
+        finally:
+            self._busy.release()
 
     def reset(self):
         with self._exclusive():

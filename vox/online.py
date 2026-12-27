@@ -61,7 +61,9 @@ class LiveTranscriber:
         experimental_sessions=1,
         frontend="processor",
     ):
-        if decoder not in DECODERS or audio not in ("eager", "graph", "padded", "exact"):
+        if audio == "padded":
+            raise ValueError("fixed-width padding failed BF16 parity; use 'exact' or 'graph'")
+        if decoder not in DECODERS or audio not in ("eager", "graph", "exact", "fused"):
             raise ValueError("unrecognized audio or decoder backend")
         if frontend not in ("processor", "cached", "cuda") or profile not in ("none", "events", "trace"):
             raise ValueError("unsupported frontend or instrumentation")

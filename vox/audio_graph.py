@@ -170,11 +170,19 @@ class _State:
         # Match HF's contiguous torch.cat layout, including while filling.
         _, _, heads, _, dim = self.work.shape
         self.packed = self.work.view(-1)[: 2 * heads * cols * dim].view(2, 1, heads, cols, dim)
+        out = self.encode(cols)
+        # These operations must execute on *every* replay, never in host code.
+        self.positions.add_(4)
+        if cols > self.history:
+            self.slots.add_(cols - self.history).remainder_(self.capacity)
+        return out
+
+    def encode(self, cols):
         mask = self.mask
         if cols < self.capacity:
             mask = self.fill_mask.view(-1)[: 4 * cols].view(1, 1, 4, cols)
             mask.copy_(self.mask[..., -cols:])
-        out = self.core.get_audio_features(
+        return self.core.get_audio_features(
             input_features=self.features,
             position_ids=self.positions,
             attention_mask=mask,
@@ -183,11 +191,6 @@ class _State:
             use_cache=True,
             return_dict=True,
         )
-        # These operations must execute on *every* replay, never in host code.
-        self.positions.add_(4)
-        if cols > self.history:
-            self.slots.add_(cols - self.history).remainder_(self.capacity)
-        return out
 
 
 class AudioGraph:
