@@ -386,6 +386,29 @@ __device__ __forceinline__ void score_gemv(Args a,Layer w,int length,int first){
     for(int i=warp()*subwarps+lane()/Width;i<G*length;i+=stride()*subwarps){
         int g=i%G, t=i/G, phys=(first+t)&(W-1);
         const B* k=w.keys+phys*K+g*R;
+#if VOX_QSHARE
+        if constexpr(Strided && Width==8){
+            constexpr int batch=VOX_QSHARE;
+            #pragma unroll 1
+            for(int base=4*g;base<4*g+4;base+=batch){
+                float v[batch]={};
+                #pragma unroll 4
+                for(int u=0;u<R/Width;++u){
+                    int j=l+Width*u;
+                    float key=fp(k[j]);
+                    #pragma unroll
+                    for(int q=0;q<batch;++q)v[q]=fmaf(key,fp(w.q[(base+q)*R+j]),v[q]);
+                }
+                #pragma unroll
+                for(int q=0;q<batch;++q){
+                    #pragma unroll
+                    for(int d=Width/2;d;d>>=1)v[q]+=__shfl_down_sync(all,v[q],d,Width);
+                    if(l==0)a.scores[(base+q)*W+t]=bf(round_b(v[q])*0.08838834764831844f);
+                }
+            }
+            continue;
+        }
+#endif
         #pragma unroll 1
         for(int h=g*4;h<g*4+4;++h){
             const B* q=w.q+h*R;

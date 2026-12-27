@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_QSHARE
+#define VOX_QSHARE 0
+#endif
 #ifndef VOX_LOOK
 #define VOX_LOOK 0
 #endif
