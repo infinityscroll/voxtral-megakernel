@@ -10,6 +10,8 @@ On a warm RTX PRO 6000 Blackwell Server Edition, the [selected development path]
 
 **Hardware:** measured on RTX PRO 6000 Blackwell Server Edition, **not** desktop RTX 5090. GPU nodes in the audio graph and host delivery are counted separately from the one-kernel text decoder. Neither a timed burst nor a file result establishes a live latency win.
 
+**The [continuous meeting](docs/meeting.md) did not qualify.** All four 15-minute visits finished with identical text and IDs and no missed deadlines. The faster client reduced p95 tick delivery by 45.9–46.9%, yet only 75.04% of reference words were timed matches, below the required 80%. A long series of blank IDs can keep a displayed partial from becoming a committed word.
+
 ## Earlier file and decoder study
 
 **One direct CUDA launch per cached speech tick. Lowest median file latency of seven measured engines on a fresh 32-speaker test.** On one NVIDIA RTX PRO 6000 Blackwell Server Edition, the new kernel transcribed a file in **312.86 ms** at the median, versus **313.98 ms** for the fastest CUDA Graph and **684.72 ms** for stock HF eager text. All seven engines made identical decisions and produced identical text. The gain over the closest graph was **0.36%**, much smaller than the **54.31%** reduction versus stock.

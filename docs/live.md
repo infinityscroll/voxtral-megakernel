@@ -4,6 +4,8 @@
 
 **Start with `vox.application.load_live()` for words during speech.** It returns the same resident `LiveTranscriber` after checking hardware and build. The factory chooses fused audio and cached features on the tested 480 ms direct PRO path. Raw constructors and the 5090 candidate still start with eager audio and processor features. Use `vox.transcriber.Transcriber` for [completed audio](clients.md). One live application tick includes the frontend, audio encoder, adapter, decoder and host delivery. Only the cached **text decoder** has the one-direct-launch property. Neither the audio path nor a graph launch is one GPU kernel.
 
+**Wall-paced meeting result:** [Zero missed steady deadlines, insufficient timing coverage](meeting.md). The measured service gain is not a commitment-latency guarantee. Use the [selected build instructions](live-candidate.md) for the full fused comparison. The procedure at the bottom of this page reproduces the earlier development screen.
+
 ## Reproduce the first visible words
 
 Use the [pinned Linux image and independent source package](install.md) or a full checkout. On the development card, with one visible RTX PRO 6000 Blackwell Server Edition and the tools in that guide:

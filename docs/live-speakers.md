@@ -37,7 +37,7 @@ python -m bench.live_speakers smoke "${common[@]}" --sweep --out "$D/dev"
 python -B -S -m bench.live_speakers check "${common[@]}" --out "$D/dev"
 ```
 
-`lock` uses no recordings. It rechecks the decoder qualification and raw calibration, binds the doctor plan, model, binary, study, corpus and code hashes, and freezes the choice **before** evaluation. For the four cells the simpler comparator is `eager/full`; for a separate `--plan screen` it is the first native arm, which must be listed first. Choose the smallest median block mean among the comparator and schedules saving at least 1% against it with positive paired 95% lower saving. No result-based choice from speech. `lock --also eager/graph-layer` can add a distinct, calibrated control; do not repeat the selected arm. Native choices are `full`, `layerwise`, `graph`, `graph-layer` and `graph-compact`, with `eager` or `graph` audio and an optional `/processor`, `/cached` or `/cuda` frontend. Experimental pair decoders and `padded` or `exact` fill are not covered by these gates. Graph audio also requires the matching parity and trace, including raw profile digests at launch.
+`lock` uses no recordings. It rechecks the decoder qualification and raw calibration, binds the doctor plan, model, binary, study, corpus and code hashes, and freezes the choice **before** evaluation. For the four cells the simpler comparator is `eager/full`; for a separate `--plan screen` it is the first native arm, which must be listed first. Choose the smallest median block mean among the comparator and schedules saving at least 1% against it with positive paired 95% lower saving. No result-based choice from speech. `lock --also eager/graph-layer` can add a distinct, calibrated control; do not repeat the selected arm. Native choices are `full`, `layerwise`, `graph`, `graph-layer` and `graph-compact`, with `eager` or `graph` audio and an optional `/processor`, `/cached` or `/cuda` frontend. In this original four-cell plan neither pair decoders nor alternative fill implementations are covered. The separate resident variant below additionally admits `exact` and `fused` with their own complete proofs. The failed `padded` implementation remains excluded. Graph audio also requires the matching parity and trace, including raw profile digests at launch.
 
 After the smoke and time/budget review, choose **one** evaluation scope. This example runs the full curve; omit `--sweep` for the primary comparison alone. Use a new directory and retain any failed attempt. The CLI never provisions hardware or fetches a corpus.
 
@@ -57,6 +57,8 @@ python -B -S -m bench.live_speakers check "${common[@]}" --out "$D/paired"
 
 
 ## Resident banks and continuous speech
+
+[Four 15-minute visits, including the failed coverage gate](meeting.md). The same [offline recheck](../bench/meeting_audit.py) uses the recorded proxy references, no audio or model downloads.
 
 `VOX_CALIBRATION=resident` selects the retained-bank comparison directory rather than the initial four cells. Arm names are evaluated in declared complexity order. Move from the incumbent only for ≥1% lower median block mean and a strictly positive paired 95% lower limit. The frozen lock binds the backend, frontend, decoder, proof, feature and source hashes. Exact and fused arms reset their own already-warmed bank before each speaker. The initial setup and capture cost is in `setup.json`; per-speaker setup is the cost to reset. The 480 ms sweep gate still applies; no automatic admission of a lower delay.
 

@@ -1,0 +1,267 @@
+{
+  "run_sha256": "f16ac880623fc6687496d7aea204f4872c6e12a8fbb99749895ff511788ddfed",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "delay_ms": 480,
+  "reference_coverage": 0.7503692762186115,
+  "missing_words": 335,
+  "aligned_words": 1016,
+  "ambiguous_matches": 37,
+  "negative": 10,
+  "over_1200_ms": 98,
+  "over_1200_before_required_pcm": 91,
+  "over_1200_in_drain": 1,
+  "over_1200_matching_preview_with_only_pad": 88,
+  "over_1200_with_over_1000_wait_for_marker": 50,
+  "over_1200_ambiguous": 27,
+  "after_required_ms_for_slow": {
+    "n": 98,
+    "mean": 21.24475644897959,
+    "max": 185.426107,
+    "p50": 19.505082,
+    "p95": 20.958943,
+    "p99": 185.426107
+  },
+  "all_matched": {
+    "latency_ms": {
+      "n": 1016,
+      "mean": 1308.0114142194882,
+      "max": 102932.005082,
+      "p50": 852.666197,
+      "p95": 2213.630191,
+      "p99": 12831.818084
+    },
+    "before_required_pcm_ms": {
+      "n": 1016,
+      "mean": 1288.1373031496064,
+      "max": 102912.5,
+      "p50": 832.5,
+      "p95": 2192.5,
+      "p99": 12812.5
+    },
+    "after_required_pcm_ms": {
+      "n": 1016,
+      "mean": 19.87411106988189,
+      "max": 185.426107,
+      "p50": 19.641749,
+      "p95": 21.048524,
+      "p99": 21.620831
+    },
+    "wait_to_begin_ms": {
+      "n": 1016,
+      "mean": 8.461912795275591,
+      "max": 174.582932,
+      "p50": 8.291874,
+      "p95": 8.837693,
+      "p99": 9.089715
+    },
+    "begin_to_id_ms": {
+      "n": 1016,
+      "mean": 11.390871602362205,
+      "max": 13.189313,
+      "p50": 11.300777,
+      "p95": 12.575083,
+      "p99": 12.87686
+    },
+    "id_to_commit_ms": {
+      "n": 1016,
+      "mean": 0.02132667224409449,
+      "max": 0.088481,
+      "p50": 0.015733,
+      "p95": 0.048412,
+      "p99": 0.059548
+    }
+  },
+  "ten_slowest": [
+    {
+      "before_required_pcm_ms": 102912.5,
+      "after_required_pcm_ms": 19.505082,
+      "latency_ms": 102932.005082,
+      "word_index": 6,
+      "decision_index": 2203,
+      "ambiguous": false,
+      "wait_to_begin_ms": 8.530687,
+      "begin_to_id_ms": 10.950029,
+      "id_to_commit_ms": 0.024366,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 926,
+        "preview_to_commit_ms": 102161.222534,
+        "intervening_pad_ids": 1276,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 31642.5,
+      "after_required_pcm_ms": 18.515828,
+      "latency_ms": 31661.015828,
+      "word_index": 202,
+      "decision_index": 4163,
+      "ambiguous": false,
+      "wait_to_begin_ms": 7.704416,
+      "begin_to_id_ms": 10.802399,
+      "id_to_commit_ms": 0.009013,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 3777,
+        "preview_to_commit_ms": 30878.599629,
+        "intervening_pad_ids": 385,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 24472.5,
+      "after_required_pcm_ms": 19.164438,
+      "latency_ms": 24491.664438,
+      "word_index": 1246,
+      "decision_index": 10129,
+      "ambiguous": false,
+      "wait_to_begin_ms": 8.250478,
+      "begin_to_id_ms": 10.904476,
+      "id_to_commit_ms": 0.009484,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 9827,
+        "preview_to_commit_ms": 24159.492958,
+        "intervening_pad_ids": 301,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 21130.0,
+      "after_required_pcm_ms": 185.426107,
+      "latency_ms": 21315.426107,
+      "word_index": 1347,
+      "decision_index": 11259,
+      "ambiguous": false,
+      "wait_to_begin_ms": 174.582932,
+      "begin_to_id_ms": 10.813852,
+      "id_to_commit_ms": 0.029323,
+      "drain": true,
+      "preview": {
+        "last_identical_partial_index": 10967,
+        "preview_to_commit_ms": 22233.8839,
+        "intervening_pad_ids": 291,
+        "only_pad_between": true,
+        "ended_by_word_marker": false
+      }
+    },
+    {
+      "before_required_pcm_ms": 17682.5,
+      "after_required_pcm_ms": 19.339372,
+      "latency_ms": 17701.839372,
+      "word_index": 20,
+      "decision_index": 2664,
+      "ambiguous": false,
+      "wait_to_begin_ms": 8.343987,
+      "begin_to_id_ms": 10.979612,
+      "id_to_commit_ms": 0.015773,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 2450,
+        "preview_to_commit_ms": 17120.898994,
+        "intervening_pad_ids": 213,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 17202.5,
+      "after_required_pcm_ms": 19.226244,
+      "latency_ms": 17221.726244,
+      "word_index": 1047,
+      "decision_index": 9009,
+      "ambiguous": false,
+      "wait_to_begin_ms": 7.681809,
+      "begin_to_id_ms": 11.525647,
+      "id_to_commit_ms": 0.018788,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 8749,
+        "preview_to_commit_ms": 20800.300489,
+        "intervening_pad_ids": 259,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 16682.5,
+      "after_required_pcm_ms": 19.089409,
+      "latency_ms": 16701.589409,
+      "word_index": 16,
+      "decision_index": 2441,
+      "ambiguous": true,
+      "wait_to_begin_ms": 8.62493,
+      "begin_to_id_ms": 10.454184,
+      "id_to_commit_ms": 0.010295,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 2352,
+        "preview_to_commit_ms": 7120.306951,
+        "intervening_pad_ids": 88,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 14252.5,
+      "after_required_pcm_ms": 18.905876,
+      "latency_ms": 14271.405876,
+      "word_index": 23,
+      "decision_index": 2806,
+      "ambiguous": false,
+      "wait_to_begin_ms": 8.357633,
+      "begin_to_id_ms": 10.537587,
+      "id_to_commit_ms": 0.010656,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 2666,
+        "preview_to_commit_ms": 11199.700485,
+        "intervening_pad_ids": 139,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 13672.5,
+      "after_required_pcm_ms": 20.168067,
+      "latency_ms": 13692.668067,
+      "word_index": 981,
+      "decision_index": 8284,
+      "ambiguous": false,
+      "wait_to_begin_ms": 8.418167,
+      "begin_to_id_ms": 11.717792,
+      "id_to_commit_ms": 0.032108,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 8116,
+        "preview_to_commit_ms": 13439.300374,
+        "intervening_pad_ids": 167,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    },
+    {
+      "before_required_pcm_ms": 12862.5,
+      "after_required_pcm_ms": 18.94914,
+      "latency_ms": 12881.44914,
+      "word_index": 288,
+      "decision_index": 4776,
+      "ambiguous": false,
+      "wait_to_begin_ms": 7.796423,
+      "begin_to_id_ms": 11.139478,
+      "id_to_commit_ms": 0.013239,
+      "drain": false,
+      "preview": {
+        "last_identical_partial_index": 4622,
+        "preview_to_commit_ms": 12319.909709,
+        "intervening_pad_ids": 153,
+        "only_pad_between": true,
+        "ended_by_word_marker": true
+      }
+    }
+  ],
+  "scope": "Explain late *matched* words without changing the original timing or alignment.\n\nTime to the required audio cursor can include model delay, language decisions,\nnonprinting IDs, word boundaries and alignment error. It isn't a GPU stall.\nTime after that cursor includes packetization, queuing, inference and callback.\nEqual-cost alignments below are an ambiguity check, never a replacement score.\n"
+}

@@ -1,0 +1,24 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "engine": "2094ed6f84cd4c0684527b2575b03c04357b4f19",
+    "lock": "8e7d53dcc295445e05abea17123f0fe73d0d285d3290806fe126926140920a9f"
+  },
+  "scope": "Four sequential fresh processes, one natural 900 s AMI headset stream with proxy acoustic ends, 20 ms packets, 480 ms BF16. Each visit repeated in reverse order. See docs/live-corpus.md for University of Edinburgh / AMI Consortium CC BY 4.0 attribution. Derived timing and transcript records, no audio. word-clock is a post-study diagnostic only. Includes the headset reference words and exclusive sample ends derived from AMI EN2002d speaker C, University of Edinburgh / AMI Consortium, https://groups.inf.ed.ac.uk/ami/corpus/ (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered punctuation and cropped to 900 s; see docs/live-corpus.md.",
+  "sha256": {
+    "chosen/soak/0/attempt.json.gz": "0231024bae44cc696c0bbd7b55af3a575f35e1a7168112cb0244a9f582ed3325",
+    "chosen/soak/0/report.json": "c69ce7528a3dbb4dc3db05f5f8dc68e2373baadddc2699db5ed0437e9521cd02",
+    "chosen/soak/0/word-clock.json": "082bcb9f13fff4ad54d0b19c913649faa8bac1c0a0ec502d65a5dd7371649ba8",
+    "chosen/soak/1/attempt.json.gz": "0d8dd7827a5a4a9a11d14d3cc9e30d5ddc5870febdc9f101fa0355a9dedc980b",
+    "chosen/soak/1/report.json": "4ae29481d6e575fccc509db551a5392ec95241ee69ee016e691ab4f8ae67d16e",
+    "chosen/soak/1/word-clock.json": "fe1181a295dfff1bfd33bea7c092dafc0506ccdf0afc0711bcdfd457a2f32875",
+    "chosen/soak/2/attempt.json.gz": "094a8c17b56fd24bd1d023257f7684da04a723f1923a95522ab7af77e3c058b3",
+    "chosen/soak/2/report.json": "dd8a902f74c49e4d8882183eae9099398976ca88d458e97c938631caede0c6fa",
+    "chosen/soak/2/word-clock.json": "969317a52abe2d39000e291bc08fe7079de6e8193cb5f204e8c76eef080e285f",
+    "chosen/soak/3/attempt.json.gz": "f16ac880623fc6687496d7aea204f4872c6e12a8fbb99749895ff511788ddfed",
+    "chosen/soak/3/report.json": "e252115b1ac7275dfc9fee3b329c54310553632f59c22affea455e669c711186",
+    "chosen/soak/3/word-clock.json": "5e9b05b3a6af9abab0a548da574843a2b86fa53bacfaa7a93b107f45bebb4111",
+    "chosen/soak/audit.jsonl": "a3acd333d63732cde63a84ae808bf8d379aabbedffab1e7566a5c66d829a3e76",
+    "chosen/soak/reference.json": "214e7643f8314fd356db03f6750b3b1edb5e7ddf484a84d4050278849a94825b"
+  }
+}

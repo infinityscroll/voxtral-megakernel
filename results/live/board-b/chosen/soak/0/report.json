@@ -1,0 +1,194 @@
+{
+  "timing": {
+    "sessions": 1,
+    "revisions": 0,
+    "missing_telemetry": 0,
+    "sessions_with_pre_eof_match": 1,
+    "late_ticks": 0,
+    "late_fraction": 0.0,
+    "late_deliveries": 0,
+    "max_backlog": 0,
+    "peak_allocated": 16910654464,
+    "peak_reserved": 17106468864,
+    "first_partial_ms": {
+      "n": 1,
+      "mean": 71631.218045,
+      "max": 71631.218045,
+      "p50": 71631.218045,
+      "p95": 71631.218045,
+      "p99": 71631.218045
+    },
+    "first_commit_ms": {
+      "n": 1,
+      "mean": 71711.795424,
+      "max": 71711.795424,
+      "p50": 71711.795424,
+      "p95": 71711.795424,
+      "p99": 71711.795424
+    },
+    "first_committed_word_ms": {
+      "n": 1,
+      "mean": 71711.795424,
+      "max": 71711.795424,
+      "p50": 71711.795424,
+      "p95": 71711.795424,
+      "p99": 71711.795424
+    },
+    "finalization_ms": {
+      "n": 1,
+      "mean": 188.983152,
+      "max": 188.983152,
+      "p50": 188.983152,
+      "p95": 188.983152,
+      "p99": 188.983152
+    },
+    "speech_end_to_final_ms": {
+      "n": 1,
+      "mean": 1458.983152,
+      "max": 1458.983152,
+      "p50": 1458.983152,
+      "p95": 1458.983152,
+      "p99": 1458.983152
+    },
+    "decoder_capture_ms": {
+      "n": 1,
+      "mean": 0.0,
+      "max": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "session_setup_ms": {
+      "n": 1,
+      "mean": 20491.093301,
+      "max": 20491.093301,
+      "p50": 20491.093301,
+      "p95": 20491.093301,
+      "p99": 20491.093301
+    },
+    "request_wall_ms": {
+      "n": 1,
+      "mean": 920995.53508,
+      "max": 920995.53508,
+      "p50": 920995.53508,
+      "p95": 920995.53508,
+      "p99": 920995.53508
+    },
+    "packet_jitter_ms": {
+      "n": 45000,
+      "mean": 0.6344163342666667,
+      "max": 3.387168,
+      "p50": 0.632452,
+      "p95": 1.108838,
+      "p99": 1.22491
+    },
+    "prefill_ms": {
+      "n": 1,
+      "mean": 28.46285,
+      "max": 28.46285,
+      "p50": 28.46285,
+      "p95": 28.46285,
+      "p99": 28.46285
+    },
+    "service_ms": {
+      "n": 11242,
+      "mean": 11.232420663049279,
+      "max": 16.296667,
+      "p50": 11.152523,
+      "p95": 12.552641,
+      "p99": 12.88233
+    },
+    "fill_service_ms": {
+      "n": 149,
+      "mean": 9.620254147651007,
+      "max": 10.535081,
+      "p50": 9.682739,
+      "p95": 10.315837,
+      "p99": 10.447121
+    },
+    "queue_ms": {
+      "n": 11242,
+      "mean": 0.18528677077032557,
+      "max": 1.641071,
+      "p50": 0.132005,
+      "p95": 0.427123,
+      "p99": 0.54691
+    },
+    "scheduled_to_id_ms": {
+      "n": 11242,
+      "mean": 19.534976272371463,
+      "max": 25.725853,
+      "p50": 19.455117,
+      "p95": 20.995391,
+      "p99": 21.622858
+    },
+    "scheduled_to_delivery_ms": {
+      "n": 11242,
+      "mean": 19.553009434620176,
+      "max": 25.751391,
+      "p50": 19.470696,
+      "p95": 21.026869,
+      "p99": 21.649929
+    },
+    "replay_service_ms": {
+      "n": 11093,
+      "mean": 11.25407511277382,
+      "max": 16.296667,
+      "p50": 11.165417,
+      "p95": 12.559031,
+      "p99": 12.88268
+    },
+    "drain_tick_ms": {
+      "n": 17,
+      "mean": 11.009381764705882,
+      "max": 11.530321,
+      "p50": 10.993665,
+      "p95": 11.530321,
+      "p99": 11.530321
+    }
+  },
+  "words": {
+    "complete": true,
+    "incomplete_reasons": [],
+    "unconsumed_samples": 0,
+    "early_receipts": 0,
+    "revisions": 0,
+    "first_partial_ms": 71631.218045,
+    "first_commit_ms": 71711.795424,
+    "finalization_ms": 188.983152,
+    "reference_key": "bb2cbf67c1e388d142526ba9b7bdd38727e610024be7be97ef39f6d0eff2f9f5",
+    "reference_words": 1354,
+    "hypothesis_words": 1122,
+    "word_errors": 357,
+    "wer": 0.2636632200886263,
+    "insertions": 22,
+    "substitutions": 81,
+    "deletions": 254,
+    "matches": 1019,
+    "missing_words": 335,
+    "tail_errors": 6,
+    "endpoint_words": 1341,
+    "untimed_reference_words": 13,
+    "timed_matches": 1016,
+    "missing_endpoints": 325,
+    "coverage": 0.7576435495898584,
+    "reference_coverage": 0.7503692762186115,
+    "first_committed_word_ms": 71711.795424,
+    "speech_end_to_final_ms": 1458.983152,
+    "latency_ms": {
+      "p50": 852.855926,
+      "p95": 2213.351751,
+      "p99": 12831.040415
+    }
+  },
+  "decisions": 11260,
+  "last_position": 11297,
+  "stop_reason": "audio-cap",
+  "finalization_ms": 189.013497,
+  "allocated_drift_bytes": -639488,
+  "reserved_drift_bytes": 0,
+  "elapsed_input_to_final_ms": 900189.013497,
+  "arm": "fused/full/cached",
+  "slot": 0,
+  "raw_sha256": "0231024bae44cc696c0bbd7b55af3a575f35e1a7168112cb0244a9f582ed3325"
+}

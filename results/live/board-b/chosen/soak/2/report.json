@@ -1,0 +1,178 @@
+{
+  "timing": {
+    "sessions": 1,
+    "revisions": 0,
+    "missing_telemetry": 0,
+    "sessions_with_pre_eof_match": 1,
+    "late_ticks": 0,
+    "late_fraction": 0.0,
+    "late_deliveries": 0,
+    "max_backlog": 0,
+    "peak_allocated": 10098753024,
+    "peak_reserved": 11895046144,
+    "first_partial_ms": {
+      "n": 1,
+      "mean": 71643.413029,
+      "max": 71643.413029,
+      "p50": 71643.413029,
+      "p95": 71643.413029,
+      "p99": 71643.413029
+    },
+    "first_commit_ms": {
+      "n": 1,
+      "mean": 71725.057662,
+      "max": 71725.057662,
+      "p50": 71725.057662,
+      "p95": 71725.057662,
+      "p99": 71725.057662
+    },
+    "first_committed_word_ms": {
+      "n": 1,
+      "mean": 71725.057662,
+      "max": 71725.057662,
+      "p50": 71725.057662,
+      "p95": 71725.057662,
+      "p99": 71725.057662
+    },
+    "finalization_ms": {
+      "n": 1,
+      "mean": 430.648233,
+      "max": 430.648233,
+      "p50": 430.648233,
+      "p95": 430.648233,
+      "p99": 430.648233
+    },
+    "speech_end_to_final_ms": {
+      "n": 1,
+      "mean": 1700.648233,
+      "max": 1700.648233,
+      "p50": 1700.648233,
+      "p95": 1700.648233,
+      "p99": 1700.648233
+    },
+    "decoder_capture_ms": {
+      "n": 1,
+      "mean": 0.0,
+      "max": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0
+    },
+    "session_setup_ms": {
+      "n": 1,
+      "mean": 12053.117965,
+      "max": 12053.117965,
+      "p50": 12053.117965,
+      "p95": 12053.117965,
+      "p99": 12053.117965
+    },
+    "request_wall_ms": {
+      "n": 1,
+      "mean": 912811.546353,
+      "max": 912811.546353,
+      "p50": 912811.546353,
+      "p95": 912811.546353,
+      "p99": 912811.546353
+    },
+    "packet_jitter_ms": {
+      "n": 45000,
+      "mean": 0.6554233059555555,
+      "max": 12.117031,
+      "p50": 0.654288,
+      "p95": 1.120416,
+      "p99": 1.239564
+    },
+    "prefill_ms": {
+      "n": 1,
+      "mean": 31.478935,
+      "max": 31.478935,
+      "p50": 31.478935,
+      "p95": 31.478935,
+      "p99": 31.478935
+    },
+    "service_ms": {
+      "n": 11242,
+      "mean": 26.398246577833127,
+      "max": 42.911512,
+      "p50": 26.221325,
+      "p95": 30.415487,
+      "p99": 32.620255
+    },
+    "queue_ms": {
+      "n": 11242,
+      "mean": 0.2073155276641167,
+      "max": 0.876739,
+      "p50": 0.165535,
+      "p95": 0.444338,
+      "p99": 0.533881
+    },
+    "scheduled_to_id_ms": {
+      "n": 11242,
+      "mean": 34.73977159589041,
+      "max": 51.719295,
+      "p50": 34.529848,
+      "p95": 38.948321,
+      "p99": 41.197025
+    },
+    "scheduled_to_delivery_ms": {
+      "n": 11242,
+      "mean": 34.76172675644903,
+      "max": 51.7433,
+      "p50": 34.55328,
+      "p95": 38.981422,
+      "p99": 41.254099
+    },
+    "drain_tick_ms": {
+      "n": 17,
+      "mean": 25.283945764705884,
+      "max": 26.161836,
+      "p50": 25.154102,
+      "p95": 26.161836,
+      "p99": 26.161836
+    }
+  },
+  "words": {
+    "complete": true,
+    "incomplete_reasons": [],
+    "unconsumed_samples": 0,
+    "early_receipts": 0,
+    "revisions": 0,
+    "first_partial_ms": 71643.413029,
+    "first_commit_ms": 71725.057662,
+    "finalization_ms": 430.648233,
+    "reference_key": "bb2cbf67c1e388d142526ba9b7bdd38727e610024be7be97ef39f6d0eff2f9f5",
+    "reference_words": 1354,
+    "hypothesis_words": 1122,
+    "word_errors": 357,
+    "wer": 0.2636632200886263,
+    "insertions": 22,
+    "substitutions": 81,
+    "deletions": 254,
+    "matches": 1019,
+    "missing_words": 335,
+    "tail_errors": 6,
+    "endpoint_words": 1341,
+    "untimed_reference_words": 13,
+    "timed_matches": 1016,
+    "missing_endpoints": 325,
+    "coverage": 0.7576435495898584,
+    "reference_coverage": 0.7503692762186115,
+    "first_committed_word_ms": 71725.057662,
+    "speech_end_to_final_ms": 1700.648233,
+    "latency_ms": {
+      "p50": 868.388077,
+      "p95": 2225.527803,
+      "p99": 12847.303092
+    }
+  },
+  "decisions": 11260,
+  "last_position": 11297,
+  "stop_reason": "audio-cap",
+  "finalization_ms": 430.667611,
+  "allocated_drift_bytes": 1024806912,
+  "reserved_drift_bytes": 2617245696,
+  "elapsed_input_to_final_ms": 900430.667611,
+  "arm": "eager/stock",
+  "slot": 2,
+  "raw_sha256": "094a8c17b56fd24bd1d023257f7684da04a723f1923a95522ab7af77e3c058b3"
+}
