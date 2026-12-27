@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "scope": "metadata only; no parameter values loaded",
+  "revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "header_sha256": "ab748f167ff75b4a32240895b0dbe23f53e2403291110be7cd057aed17172b2f",
+  "tensor_count": 711,
+  "bf16_elements": 4429679360,
+  "tied_head": true,
+  "bytes_in_header": 88120
+}

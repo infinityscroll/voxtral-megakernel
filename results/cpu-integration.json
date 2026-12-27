@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "random two-layer CPU BF16 model; not a transcription or CUDA result",
+  "torch": "2.9.1",
+  "transformers": "5.27.1",
+  "architecture": "arm64",
+  "file": "174-84280-0009",
+  "sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c",
+  "prompt": 39,
+  "delay": 6,
+  "mel_shape": [
+    1,
+    128,
+    704
+  ],
+  "projected_shape": [
+    1,
+    88,
+    64
+  ],
+  "cache_lengths": [
+    40,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41,
+    41
+  ],
+  "max_logit_abs": 0.0
+}

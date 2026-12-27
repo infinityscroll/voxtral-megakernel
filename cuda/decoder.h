@@ -1,0 +1,29 @@
+#pragma once
+#include <cuda_runtime.h>
+#include <cuda_bf16.h>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+
+namespace vx {
+using B = __nv_bfloat16;
+constexpr int L=26, D=3072, H=32, R=128, G=8, F=9216, V=131072, W=8192;
+constexpr int Q=H*R, K=G*R, T=256, Warps=T/32;
+constexpr int64_t matrices=int64_t(D)*(2*Q+2*K+3*F);
+constexpr int scratch_size=D+Q+2*K+Q+F;
+struct Args {
+    const B *head,*matrices,*gain,*rope,*audio;
+    B *kv,*scratch,*scores,*logits,*capture;
+    int *control;   // [previous_id, absolute_position] -> [greedy_id, next_position]
+};
+struct Capacity {
+    cudaDeviceProp gpu;
+    cudaFuncAttributes fn;
+    int device, grid, active;
+};
+inline void check(cudaError_t rc,const char *where) {
+    if(rc!=cudaSuccess) throw std::runtime_error(std::string(where)+": "+cudaGetErrorString(rc));
+}
+Capacity inspect(int factor);
+void invoke(Args a,int mode,int blocks,cudaStream_t stream);
+}

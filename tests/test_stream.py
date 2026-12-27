@@ -78,3 +78,9 @@ class StreamTests(unittest.TestCase):
         self.assertEqual(word_error_rate([("a b c", "b")])["word_errors"], 2)
         with self.assertRaises(ValueError):
             word_error_rate([("", "")])
+
+    def test_unavailable_device_activity_is_not_an_event_interval(self):
+        r=report([Frame(0,0,0,3,14,10,None)],expected=1,audio_seconds=.08)
+        self.assertEqual(r['decoder_event_s_per_audio_hour'],450)
+        self.assertIsNone(r['steady_active_gpu_s_per_audio_hour'])
+        self.assertIsNone(r['total_active_gpu_s_per_audio_hour'])

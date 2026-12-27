@@ -64,6 +64,7 @@ def report(frames, *, expected, audio_seconds, first_position=len(prompt()),
     rows = []
     last_emit = last_ready = -math.inf
     decoder_ms = active_ms = useful_bytes = 0
+    active_observed = True
     for i, f in enumerate(frames):
         if type(f.index) is not int or f.index != i:
             raise ValueError("indices must start at 0 and be contiguous; mark drops explicitly")
@@ -75,10 +76,10 @@ def report(frames, *, expected, audio_seconds, first_position=len(prompt()),
         if all(v is None for v in vals):
             rows.append(dict(dropped=True, miss=True, backlog=backlog))
             continue
-        if not all(map(_finite, vals)) or not (
+        if not all(map(_finite, vals[:-1])) or not (
             last_ready <= f.ready_ms <= f.start_ms <= f.submitted_ms <= f.emit_ms
             and last_emit <= f.start_ms and 0 < f.decoder_gpu_ms <= f.emit_ms - f.start_ms + 1e-3
-            and 0 < f.gpu_active_ms <= f.emit_ms - f.start_ms + 1e-3
+            and (f.gpu_active_ms is None or (_finite(f.gpu_active_ms) and 0 < f.gpu_active_ms <= f.emit_ms - f.start_ms + 1e-3))
         ):
             raise ValueError(f"bad or non-serial timeline at tick {i}")
         if paced and f.start_ms < due:
@@ -92,17 +93,19 @@ def report(frames, *, expected, audio_seconds, first_position=len(prompt()),
                          decoder_gpu_ms=f.decoder_gpu_ms))
         pending.append(f.emit_ms)
         last_ready, last_emit = f.ready_ms, f.emit_ms
-        active_ms += f.gpu_active_ms
+        if f.gpu_active_ms is None: active_observed = False
+        else: active_ms += f.gpu_active_ms
         decoder_ms += f.decoder_gpu_ms
         useful_bytes += traffic(first_position + i)["total"]
     if len(rows) != expected:
         raise ValueError(f"expected {expected} ticks, got {len(rows)}; do not truncate slow runs")
     summary = _summarize(rows, paced)
     per_hour = 3.6 / audio_seconds  # milliseconds × 3600 / (1000 × seconds)
+    active_observed = active_observed and not summary["dropped"]
     summary.update(mode=mode, audio_seconds=audio_seconds,
                    decoder_event_s_per_audio_hour=decoder_ms * per_hour,
-                   steady_active_gpu_s_per_audio_hour=active_ms * per_hour,
-                   total_active_gpu_s_per_audio_hour=(None if extra_gpu_ms is None else
+                   steady_active_gpu_s_per_audio_hour=active_ms * per_hour if active_observed else None,
+                   total_active_gpu_s_per_audio_hour=(None if extra_gpu_ms is None or not active_observed else
                                                        (active_ms + extra_gpu_ms) * per_hour),
                    logical_decoder_GB_s=(useful_bytes / (decoder_ms * 1e6)
                                          if decoder_ms and not summary["dropped"] else None))

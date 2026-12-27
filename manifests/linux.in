@@ -1,0 +1,9 @@
+# PyTorch and NVIDIA user-space libraries are supplied by the pinned image.
+transformers==5.27.1
+mistral-common[audio]==1.13.1
+soundfile==0.14.0
+accelerate==1.16.0
+safetensors==0.8.0
+numpy==2.2.6
+pybind11==3.1.0
+jiwer==4.0.0

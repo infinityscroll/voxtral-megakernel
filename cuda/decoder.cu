@@ -1,0 +1,287 @@
+// Real-shape BF16 cached step, one directly launched cooperative grid.
+#include "decoder.h"
+#include <cooperative_groups.h>
+#include <math_constants.h>
+#include <cstring>
+
+namespace vx {
+namespace cg=cooperative_groups;
+constexpr unsigned all=0xffffffffu;
+__device__ __forceinline__ float fp(B a){return __bfloat162float(a);}
+__device__ __forceinline__ B bf(float x){return __float2bfloat16_rn(x);}
+__device__ __forceinline__ float round_b(float x){return fp(bf(x));}
+__device__ __forceinline__ float low(unsigned x){return fp(__ushort_as_bfloat16(x&65535u));}
+__device__ __forceinline__ float high(unsigned x){return fp(__ushort_as_bfloat16(x>>16));}
+__device__ __forceinline__ int warp(){return int(blockIdx.x)*Warps+int(threadIdx.x)/32;}
+__device__ __forceinline__ int stride(){return int(gridDim.x)*Warps;}
+__device__ __forceinline__ int lane(){return threadIdx.x&31;}
+struct Local {
+    alignas(16) B tmp[W]; // affine-normalized input or rounded probabilities
+    float red[T];
+    int ids[T];
+};
+struct Layer {
+    const B *pre,*post,*factor,*qkv,*out,*gu,*down;
+    B *keys,*values,*x,*q,*att,*act;
+    __device__ __forceinline__ Layer(const Args &a,int l) {
+        pre=a.gain+l*3*D; post=pre+D; factor=post+D;
+        qkv=a.matrices+int64_t(l)*matrices;
+        out=qkv+int64_t(Q+2*K)*D; gu=out+int64_t(D)*Q; down=gu+int64_t(2*F)*D;
+        keys=a.kv+int64_t(l)*2*W*K; values=keys+W*K;
+        x=a.scratch; q=x+D; att=q+Q+2*K; act=att+Q;
+    }
+};
+
+template<bool Max=false> __device__ __forceinline__ float wr(float x){
+    #pragma unroll
+    for(int n=16;n;n>>=1){float y=__shfl_down_sync(all,x,n);x=Max?fmaxf(x,y):x+y;}
+    return x;
+}
+template<bool Max=false> __device__ __forceinline__ float block_reduce(float value,float *buf){
+    int i=threadIdx.x;
+    value=wr<Max>(value);
+    if(!lane())buf[i/32]=value;
+    __syncthreads();
+    float x=lane()<Warps?buf[lane()]:(Max?-CUDART_INF_F:0.f);
+    x=__shfl_sync(all,wr<Max>(x),0);
+    __syncthreads();
+    return x;
+}
+
+// BF16 input -> FP32 reduction -> BF16 normalized value, gain and optional
+// time modulation separately rounded, exactly as the eager expression orders them.
+__device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Local &s){
+    float z[D/T],sum=0.f;
+    #pragma unroll
+    for(int j=0;j<D/T;++j){
+        z[j]=fp(x[threadIdx.x+T*j]); sum=fmaf(z[j],z[j],sum);
+    }
+    float inv=rsqrtf(block_reduce(sum,s.red)/D+1.e-5f);
+    #pragma unroll
+    for(int j=0;j<D/T;++j){
+        int i=threadIdx.x+T*j;
+        B a=bf(round_b(z[j]*inv)*fp(gain[i]));
+        s.tmp[i]=scale?bf(fp(a)*fp(scale[i])):a;
+    }
+    __syncthreads();
+}
+
+// One warp owns a row. Row strides are integral warp-wide packets, including
+// the 4096-wide attention output and 9216-wide down projection.
+template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
+    static_assert(N%256==0);
+    float a=0,b=0,c=0,d=0;
+    #pragma unroll 3
+    for(int i=lane();i<N/8;i+=32){
+        const uint4 m=reinterpret_cast<const uint4*>(row)[i];
+        const uint4 v=reinterpret_cast<const uint4*>(x)[i];
+        a=fmaf(low(m.x),low(v.x),a); b=fmaf(high(m.x),high(v.x),b);
+        c=fmaf(low(m.y),low(v.y),c); d=fmaf(high(m.y),high(v.y),d);
+        a=fmaf(low(m.z),low(v.z),a); b=fmaf(high(m.z),high(v.z),b);
+        c=fmaf(low(m.w),low(v.w),c); d=fmaf(high(m.w),high(v.w),d);
+    }
+    return wr((a+b)+(c+d));
+}
+
+__device__ __forceinline__ void embedding(Args a){
+    int token=a.control[0];
+    for(int j=blockIdx.x*T+threadIdx.x;j<D;j+=T*gridDim.x)
+        a.scratch[j]=(token>=0 && token<V)?bf(fp(a.head[int64_t(token)*D+j])+fp(a.audio[j])):bf(CUDART_NAN_F);
+}
+
+__device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
+    constexpr int pairs=(Q+K)/2, jobs=pairs+K;
+    if(blockIdx.x*Warps>=jobs) return;
+    norm(w.x,w.pre,nullptr,s);
+    const B* angles=a.rope+int64_t(p & 131071)*R;
+    int slot=(p&(W-1))*K;
+    for(int r=warp();r<jobs;r+=stride()){
+        if(r<pairs){
+            int j=r%(R/2), first=(r/(R/2))*R+j;
+            float x=dot<D>(w.qkv+first*D,s.tmp);
+            float y=dot<D>(w.qkv+(first+R/2)*D,s.tmp);
+            if(!lane()){
+                x=round_b(x); y=round_b(y);
+                float c=fp(angles[j]),t=fp(angles[R/2+j]);
+                B *dest=first<Q?w.q+first:w.keys+slot+(first-Q);
+                dest[0]=bf(round_b(x*c)-round_b(y*t));
+                dest[R/2]=bf(round_b(y*c)+round_b(x*t));
+            }
+        }else{
+            int idx=r-pairs;
+            float v=dot<D>(w.qkv+(Q+K+idx)*D,s.tmp);
+            if(!lane()) w.values[slot+idx]=bf(v);
+        }
+    }
+}
+
+// Each K packet feeds four query heads. Ring slots are physical, RoPE positions
+// are absolute. Buffer rows always run in chronological order even at wrap.
+__device__ __forceinline__ void scores(Args a,Layer w,int p){
+    constexpr float scale=0.08838834764831844f;
+    int length=min(p+1,W), first=p+1-length;
+    for(int i=warp();i<G*length;i+=stride()){
+        int g=i%G, t=i/G, phys=(first+t)&(W-1);
+        uint2 k=reinterpret_cast<const uint2*>(w.keys+phys*K+g*R)[lane()];
+        float kv[4]={low(k.x),high(k.x),low(k.y),high(k.y)};
+        #pragma unroll
+        for(int j=0;j<4;++j){
+            int h=4*g+j;
+            uint2 q=reinterpret_cast<const uint2*>(w.q+h*R)[lane()];
+            float v=fmaf(kv[0],low(q.x),0.f);
+            v=fmaf(kv[1],high(q.x),v); v=fmaf(kv[2],low(q.y),v); v=fmaf(kv[3],high(q.y),v);
+            v=wr(v);
+            if(!lane())a.scores[h*W+t]=bf(round_b(v)*scale);
+        }
+    }
+}
+
+__device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
+    const int length=min(p+1,W),first=p+1-length;
+    int i=threadIdx.x;
+    for(int tile=blockIdx.x;tile<Q/32;tile+=gridDim.x){
+        int h=tile/4,col=(h/4)*R+(tile%4)*32+lane();
+        const B* row=a.scores+h*W;
+        float peak=-CUDART_INF_F;
+        for(int t=i;t<length;t+=T)peak=fmaxf(peak,fp(row[t]));
+        peak=block_reduce<true>(peak,s.red);
+        float den=0.f;
+        for(int t=i;t<length;t+=T)den+=expf(fp(row[t])-peak);
+        float inv=1.f/block_reduce(den,s.red);
+        for(int t=i;t<length;t+=T)s.tmp[t]=bf(expf(fp(row[t])-peak)*inv);
+        __syncthreads();
+        float acc=0;
+        #pragma unroll 8
+        for(int t=i/32;t<length;t+=Warps){
+            int r=(first+t)&(W-1);
+            acc=fmaf(fp(s.tmp[t]),fp(w.values[r*K+col]),acc);
+        }
+        s.red[i]=acc;
+        __syncthreads();
+        if(i<32){
+            #pragma unroll
+            for(int group=1;group<Warps;++group)acc+=s.red[32*group+i];
+            w.att[tile*32+i]=bf(acc);
+        }
+        __syncthreads();
+    }
+}
+
+template<int N> __device__ __forceinline__ void residual(const B *m,const B *u,B *x,B *tap){
+    for(int r=warp();r<D;r+=stride()){
+        float v=dot<N>(m+r*N,u);
+        if(!lane()){
+            B z=bf(fp(x[r])+round_b(v)); x[r]=z;
+            if(tap)tap[r]=z;
+        }
+    }
+}
+__device__ __forceinline__ void feedforward(Layer w,Local &s){
+    if(blockIdx.x*Warps>=F)return;
+    norm(w.x,w.post,w.factor,s);
+    for(int r=warp();r<F;r+=stride()){
+        float gate=dot<D>(w.gu+r*D,s.tmp);
+        float up=dot<D>(w.gu+(r+F)*D,s.tmp);
+        if(!lane()){
+            float g=round_b(gate);
+            w.act[r]=bf(round_b(g/(1.f+expf(-g)))*round_b(up));
+        }
+    }
+}
+__device__ __forceinline__ void vocabulary(Args a,Local &s){
+    norm(a.scratch,a.gain+3*D*L,nullptr,s);
+    for(int r=warp();r<V;r+=stride()){
+        float v=dot<D>(a.head+int64_t(r)*D,s.tmp);
+        if(!lane())a.logits[r]=bf(v);
+    }
+}
+__device__ __forceinline__ void select(Args a,Local &s){
+    if(blockIdx.x) return;
+    int i=threadIdx.x, id=V;
+    float m=-CUDART_INF_F;
+    for(int r=i;r<V;r+=T){float v=fp(a.logits[r]); if(v>m){id=r;m=v;}}
+    s.ids[i]=id; s.red[i]=m;
+    __syncthreads();
+    for(int n=T/2;n;n>>=1){
+        if(i<n && (s.red[i+n]>s.red[i] || (s.red[i+n]==s.red[i] && s.ids[i+n]<s.ids[i]))){
+            s.red[i]=s.red[i+n];s.ids[i]=s.ids[i+n];
+        }
+        __syncthreads();
+    }
+    if(!i){a.control[0]=s.ids[0]; a.control[1]+=1;}
+}
+
+// All workers reach the same grid barriers. Host enforces position order;
+// the device counter allows graph replay without captured-by-value positions.
+__global__ void vox_step(Args a,int first,int count){
+    auto grid=cg::this_grid();
+    __shared__ Local s;
+    int p=a.control[1];
+    if(first==0){embedding(a);grid.sync();}
+    for(int l=first;l<first+count;++l){
+        Layer w(a,l);
+        project(a,w,s,p); grid.sync();
+        scores(a,w,p); grid.sync();
+        context(a,w,s,p); grid.sync();
+        residual<Q>(w.out,w.att,w.x,nullptr); grid.sync();
+        feedforward(w,s); grid.sync();
+        residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
+        if(l+1<first+count || l+1==L) grid.sync();
+    }
+    if(first+count==L){vocabulary(a,s); grid.sync(); select(a,s);}
+}
+
+// Independent graph control: ordinary kernels with per-phase grid sizing.
+// This path is intentionally not limited to one resident grid of CTAs.
+template<int Phase> __global__ void node(Args a,int l){
+    __shared__ Local s;
+    Layer w(a,l);
+    if constexpr (Phase==0) embedding(a);
+    if constexpr (Phase==1) project(a,w,s,a.control[1]);
+    if constexpr (Phase==2) scores(a,w,a.control[1]);
+    if constexpr (Phase==3) context(a,w,s,a.control[1]);
+    if constexpr (Phase==4) residual<Q>(w.out,w.att,w.x,nullptr);
+    if constexpr (Phase==5) feedforward(w,s);
+    if constexpr (Phase==6) residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
+    if constexpr (Phase==7) vocabulary(a,s);
+    if constexpr (Phase==8) select(a,s);
+}
+
+Capacity inspect(int factor){
+    Capacity v{};
+    check(cudaGetDevice(&v.device),"cudaGetDevice");
+    check(cudaGetDeviceProperties(&v.gpu,v.device),"properties");
+    if(v.gpu.major!=12 || v.gpu.minor!=0 || v.gpu.warpSize!=32 || !v.gpu.cooperativeLaunch ||
+        (!std::strstr(v.gpu.name,"RTX PRO 6000 Blackwell") && std::strcmp(v.gpu.name,"NVIDIA GeForce RTX 5090")))
+        throw std::runtime_error("unsupported device");
+    check(cudaFuncGetAttributes(&v.fn,vox_step),"attributes");
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&v.active,vox_step,T,0),"occupancy");
+    if(v.fn.binaryVersion!=120 || factor<1 || factor>v.active || v.active<1 || T>v.fn.maxThreadsPerBlock)
+        throw std::runtime_error("nonresident or non-native cooperative configuration");
+    v.grid=v.gpu.multiProcessorCount*factor;
+    return v;
+}
+void invoke(Args a,int mode,int blocks,cudaStream_t stream){
+    if(mode==2){
+        node<0><<<D/T,T,0,stream>>>(a,0);
+        for(int l=0;l<L;++l){
+            node<1><<<((Q+K)/2+K)/Warps,T,0,stream>>>(a,l);
+            node<2><<<blocks,T,0,stream>>>(a,l);
+            node<3><<<Q/32,T,0,stream>>>(a,l);
+            node<4><<<D/Warps,T,0,stream>>>(a,l);
+            node<5><<<F/Warps,T,0,stream>>>(a,l);
+            node<6><<<D/Warps,T,0,stream>>>(a,l);
+        }
+        node<7><<<V/Warps,T,0,stream>>>(a,0);
+        node<8><<<1,T,0,stream>>>(a,0);
+        check(cudaGetLastError(),"graph phase launch");
+        return;
+    }
+    int count=mode==1?1:L;
+    for(int first=0;first<L;first+=count){
+        void *args[]={&a,&first,&count};
+        check(cudaLaunchCooperativeKernel(reinterpret_cast<const void*>(vox_step),dim3(blocks),dim3(T),args,0,stream),"vox_step");
+        check(cudaGetLastError(),"cooperative range");
+    }
+}
+} // namespace vx

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27", "title": "Voxtral cached BF16 decoder, batch one, one 80 ms token clock",
+  "model": "mistralai/Voxtral-Mini-4B-Realtime-2602", "revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "hash_sha256": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+  "header_sha256": "ab748f167ff75b4a32240895b0dbe23f53e2403291110be7cd057aed17172b2f",
+  "transformers": "5.27.1", "torch": "2.15.0+cu132", "cuda": "13.2.2", "nsight_systems": "2025.6.3.541",
+  "image": "docker.io/pytorch/pytorch:2.15.0-cuda13.2-cudnn9-devel", "target_arch": "sm_120",
+  "precision": "BF16 with FP32 accumulation, explicit BF16 probabilities", "delay": 6, "audio_hz": 16000,
+  "buckets": {"short": 39, "medium": 1023, "full-window": 8192},
+  "arms": ["stock", "graph", "graph-layer", "layerwise", "full"],
+  "graph_choice": "Lower median of six equal-weight log-latency observations (two 20-step medians per context) on calibration speaker only, before evaluation; tie favors graph.",
+  "seed": 1759, "blocks": 20, "steps": 100, "bootstrap": 10000,
+  "primary": "full/selected graph median paired block ratio; require upper 95% <1, correct arithmetic and direct launch, no WER increase or missing inputs",
+  "accuracy": {"max_relative_l2":0.02, "max_absolute_logit_error":0.5, "greedy_ids_exact":true},
+  "file_passes": 3, "file_warmups": 1, "file_order": "rotate arms left by clip index plus pass index",
+  "streaming": "fixed wall clock, 80 ms ticks; report short pilot separately; 11250 ticks per arm for 15-minute qualification; no skipped ticks"
+}
