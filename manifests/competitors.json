@@ -1,0 +1,233 @@
+{
+  "schema": "voxtral.competitors.v1",
+  "checked_utc": "2026-12-27",
+  "target": "One NVIDIA GeForce RTX 5090, Linux x86_64, SM 120",
+  "status": "untested",
+  "evidence": "Public source, metadata and isolated CPU queue check only. source_sha256 covers inspected files. Distribution and weight digests do not demonstrate installation, conversion or GPU execution.",
+  "cpu_buffer_check": {
+    "scope": "Isolated vLLM VoxtralRealtimeBuffer class, pinned Tekken, synchronous synthetic non-EOS feedback. No inference, engine, socket, client latency or WER measured.",
+    "input": "n = 1280..2559 zero samples in packets of at most 320; 40960 left and 21760 right samples from Mistral Common 1.13.1",
+    "unmodified_yields": "(n - 40) // 1280 + 11",
+    "layout_decisions": "(n + 1279) // 1280 + 10",
+    "differing_lengths": 39,
+    "differing_remainders_inclusive": [1, 39],
+    "count_matches_after_explicit_eof_round_up": 1280
+  },
+  "results": [],
+  "contract": {
+    "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+    "revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+    "license": "Apache-2.0",
+    "pcm": "mono float32 at 16000 Hz",
+    "precision": "BF16, FP32 accumulation",
+    "delay_ms": 480,
+    "tick_ms": 80,
+    "delay_tokens": 6,
+    "prompt": "1 then 38 copies of 32",
+    "encoder_window": 750,
+    "text_window": 8192,
+    "selection": "greedy",
+    "workload": "paced audio to committed words; network, accelerated upload, files and capacity scored separately"
+  },
+  "checkpoint": {
+    "url": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/tree/8160ae27f7475eb76809dc4ac296817a05fc60e8",
+    "sha256": {
+      "consolidated.safetensors": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d",
+      "model.safetensors": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+      "tekken.json": "8434af1d39eba99f0ef46cf1450bf1a63fa941a26933a1ef5dbbf4adf0d00e44",
+      "params.json": "2ace010ebf7f0b62c60747d91c6d140e3c7238632d3e9c63d60a2bd2065ea301"
+    },
+    "sidecars": "vox/contract.py:CONFIG_SHA256 and vox/assets.py:FILES"
+  },
+  "published_gguf": {
+    "discussion": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602/discussions/48",
+    "repo": "https://huggingface.co/audio-cpp/audio.cpp-gguf",
+    "revision": "b0cc520b36ebcf0434a97184224a670677379895",
+    "file": "Voxtral-Mini-4B-Realtime-2602-GGUF/voxtral-mini-4b-realtime-2602-bf16.gguf",
+    "sha256": "8970c7c1ce0c1db94da79a44f7c65e098d228bdb293d6ff31ede446d58a89e20",
+    "license": "other",
+    "use": "Metadata only: directory README contradicts tree. Do not substitute for a local conversion of verified HF weights."
+  },
+  "sources": {
+    "vllm": {
+      "repo": "https://github.com/vllm-project/vllm",
+      "tag": "v0.36.0",
+      "revision": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+      "upstream": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+      "license": "Apache-2.0",
+      "eligibility": "candidate",
+      "reason": "Use native Mistral weights. Verify BF16 KV, nonempty multimodal data, actual runtime mode and per-batch replay; match client and transport.",
+      "settings": {
+        "load_format": "mistral",
+        "config_format": "mistral",
+        "tokenizer_mode": "mistral",
+        "dtype": "bfloat16",
+        "kv_cache_dtype": "auto",
+        "max_model_len": 16384,
+        "max_num_seqs": 1,
+        "enable_prefix_caching": false,
+        "performance_mode": "interactivity",
+        "cudagraph_modes": [
+          "FULL_AND_PIECEWISE",
+          "FULL_DECODE_ONLY",
+          "PIECEWISE"
+        ],
+        "capacity_ladder": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "also_reviewed_head": "15ed2a49b51113cbb94e5f10b1c2ad35ef31a034",
+      "distribution": {
+        "url": "https://files.pythonhosted.org/packages/89/84/6be6cde936f21b3ba0534408560684ab11b626ed8e15ea8d06f436b4bc8c/vllm-0.36.0-cp311-abi3-manylinux_2_28_x86_64.whl",
+        "sha256": "5c3646be753395bb16f0f393ff9d9c4b2200037fa76ecf3438d0cbc8d08ca675"
+      },
+      "source_sha256": {
+        "vllm/model_executor/models/voxtral_realtime.py": "080c6e2e81668c00265e5be0328db4df797bee0c9692dc50861a2704001d9f8e",
+        "vllm/config/vllm.py": "3219119e47b7f94d6b475e61435fd811f2a271770aca9b33ffcc052f7f3b7474",
+        "vllm/engine/arg_utils.py": "15f89d6d1a0fc7e5601b1fc3fd21cf2bc1b1fa16cceec9677db146865b7704dc",
+        "vllm/entrypoints/speech_to_text/realtime/connection.py": "70e1c8e41aa15e9b6a9e8cdafea7a183972105f4fd74c3762db11e4ed9f41e62",
+        "vllm/compilation/cuda_graph.py": "7cdebebf2735bf9e243b2e930190297929a25cc9a645d3204a71f254aa0bdd08",
+        "examples/speech_to_text/realtime/openai_realtime_client.py": "3125be30007acbf61e0c590037e5471f86f6ec3f595498eb1f7f472c93cf5cee",
+        "vllm/model_executor/model_loader/default_loader.py": "c49bc9199bdbba4b8370912fb923e1eaaf9cdb73897f270dee504be7396533eb",
+        "tests/models/multimodal/generation/test_voxtral_realtime.py": "a5b256c1324ee4a222dd8f796e64c3632668b502df70bc7c653635815bc2e107"
+      }
+    },
+    "audio-cpp": {
+      "repo": "https://github.com/0xShug0/audio.cpp",
+      "tag": "v0.9.9",
+      "revision": "488cdc6f4b2e16ce01f000c5d93e717e70c0ff76",
+      "upstream": "https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.9",
+      "license": "Apache-2.0 (vendored ggml: MIT)",
+      "eligibility": "other_policy",
+      "reason": "BF16 weights but F32 text and F16 encoder KV. Prompt hard-codes 480 ms. Need an EOS and explicit tail bridge, and separate precision reporting.",
+      "settings": {
+        "backend": "cuda",
+        "family": "voxtral_realtime",
+        "weight_type": "bf16",
+        "stream_decode_cache_steps": 8192,
+        "stream_batch_tokens": 1,
+        "do_sample": false,
+        "build": "Release; ENGINE_ENABLE_CUDA=ON; ENGINE_ENABLE_CUDA_GRAPHS=ON; CMAKE_CUDA_ARCHITECTURES=120 (upstream rewrites 120 to 120a)"
+      },
+      "source_sha256": {
+        "model_specs/voxtral_realtime.json": "f358da53937263c7e6aa2005b5f32577b314a2f05b5c636eaf15f8cfc81ef6e2",
+        "src/models/voxtral_realtime/session.cpp": "1a46cc361ac2e432db45916959acd5b3a97bc5c7dc98ddbc3fed9b53b00c5ec7",
+        "src/models/voxtral_realtime/tokenizer_text.cpp": "3c1343433e4e39a13a1af84c26dfd2c9f5638e8c5e99ca1faf308d3975cd384a",
+        "src/models/voxtral_realtime/text_decoder.cpp": "e0291a364d08002cb2531bb2a3fa32e703899b12811abbd9cecc13340b795881",
+        "src/models/voxtral_realtime/audio_encoder.cpp": "5b68497969361ad607573e256a88088e6809ef97d2417531efcc36904a7206e8",
+        "CMakeLists.txt": "b543073646d1d07b48332b47bd93390e948bab921b1edc65486349889c2acaa4",
+        "docs/gguf.md": "821d89374c87757dc140752f1fb0eabcf35f8dc395badf77cbdc683807667646",
+        "app/cli/main.cpp": "32f9647089ebcbc2b479aa52fa95c89dd94ee011cfe85a7dc97696969213230c"
+      }
+    },
+    "executorch": {
+      "repo": "https://github.com/pytorch/executorch",
+      "tag": "v1.7.0",
+      "revision": "4cf3601e4004596aa520e0e4d48de8c2d84a5208",
+      "upstream": "https://github.com/pytorch/executorch/tree/4cf3601e4004596aa520e0e4d48de8c2d84a5208",
+      "license": "BSD-3-Clause",
+      "eligibility": "bridge_required",
+      "reason": "CUDA AOTInductor BF16, no weight quantization. Stock streaming decodes from BOS without forced 39-position prefill; check front end and flush. Tag and PyPI 1.7.0; GitHub latest release endpoint returned v1.6.0.",
+      "build": "make voxtral_realtime-cuda; --backend cuda --dtype bf16 --streaming --delay-tokens 6 --max-enc-len 750 --sliding-window 8192",
+      "source_sha256": {
+        "examples/models/voxtral_realtime/export_voxtral_rt.py": "daabd1daea460d509269aa27d78653962088efaf929dfa7aca76a803176c26ad",
+        "examples/models/voxtral_realtime/voxtral_realtime_runner.cpp": "aa3b703fe034596120623d14bc005b6de5246c91ac88892f5c43e3864488b677",
+        "examples/models/voxtral_realtime/main.cpp": "ca566505e575d9f3f2c2d2a33750e86dc77360e1b0b099ee19c194a38182b26d",
+        "extension/audio/mel_spectrogram.py": "3cd847068658522848dc5bf0b7f0292c342d343b25278fef61635fd7bcd02066"
+      }
+    },
+    "vllm-fold": {
+      "repo": "https://github.com/Moumeneb1/vllm",
+      "tag": null,
+      "revision": "35604d15982b9c3efd1863fadbd646b1a46f9364",
+      "first_pr_commit_parent": "1c7be15f41b89f00af1dba0e09ff5e55c1f8e628",
+      "upstream": "https://github.com/vllm-project/vllm/pull/67046",
+      "license": "Apache-2.0",
+      "eligibility": "experimental",
+      "reason": "Open PR: fixed-delay conditioning fold. Separate source build, compare to its own base; not a released optimization.",
+      "source_sha256": {
+        "vllm/model_executor/models/voxtral_realtime.py": "2e3c52a5b690a8d65b462176c8e387e68d3e14d503200385abb2beb54414b7e5"
+      }
+    },
+    "vllm-scheduler": {
+      "repo": "https://github.com/gokay-ai/vllm",
+      "tag": null,
+      "revision": "897fde664c4e4a333bddf4349167d9ae40e1cc2c",
+      "first_pr_commit_parent": "083fbac021348c2c7af8a7bc71ba18199d0dd7a4",
+      "upstream": "https://github.com/vllm-project/vllm/pull/58334",
+      "license": "Apache-2.0",
+      "eligibility": "experimental",
+      "reason": "Open PR: avoid repeated multimodal prefix work. Separate long-stream sensitivity, not a released fix.",
+      "source_sha256": {
+        "vllm/v1/core/sched/output.py": "544d58da4ec36533919ad1709a4bc5146a36002b53d27434921331ca238ed1b6"
+      }
+    },
+    "voxtral-c-cuda": {
+      "repo": "https://github.com/HorizonXP/voxtral.c",
+      "tag": null,
+      "revision": "1d574d66188e99ad4f29cdd711b496aca6446ec9",
+      "upstream": "https://github.com/antirez/voxtral.c/pull/7",
+      "license": "MIT",
+      "eligibility": "incompatible",
+      "reason": "Open CUDA graph fork: device KV is FP16 or FP32, not BF16.",
+      "source_sha256": {
+        "voxtral_cuda.c": "2f871354cd8230f09b08cc6adabdc085088b2c0ac5c6f0d70200842b65d8a878"
+      }
+    },
+    "crispasr": {
+      "repo": "https://github.com/CrispStrobe/CrispASR",
+      "tag": "v0.8.61",
+      "revision": "1c8cfaab997d4bec962faa0079798219f3af62b8",
+      "upstream": "https://github.com/CrispStrobe/CrispASR/releases/tag/v0.8.61",
+      "license": "MIT",
+      "eligibility": "incompatible",
+      "reason": "The published voxtral4b converter produces F16/F32, not BF16.",
+      "source_sha256": {
+        "models/convert-voxtral4b-to-gguf.py": "a177ee96e52b5a64c6464013b08bb725164a55db865f42048eee384a59036b70"
+      }
+    },
+    "voicet": {
+      "repo": "https://github.com/Liddo-kun/voicet",
+      "tag": "v0.6.1",
+      "revision": "54ab59799bc8b94cffd584b21ba2095a9e95a1f8",
+      "upstream": "https://github.com/Liddo-kun/voicet/releases/tag/v0.6.1",
+      "license": "README states MIT; no top-level license file verified",
+      "eligibility": "incompatible",
+      "reason": "Trims decoder attention to 2048 positions, not 8192.",
+      "source_sha256": {
+        "src/decoder.rs": "282ace39f0f9e498b41872f29a4d0f3d34646a5b7965c5504d434d5d0cc8b6bf"
+      }
+    },
+    "transformers": {
+      "repo": "https://github.com/huggingface/transformers",
+      "tag": "v5.27.1",
+      "revision": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "upstream": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
+      "license": "Apache-2.0",
+      "eligibility": "reference",
+      "reason": "Pinned HF layout, streaming feature geometry and correctness reference.",
+      "source_sha256": {
+        "src/transformers/models/voxtral_realtime/feature_extraction_voxtral_realtime.py": "1f061d83a61e66298e7edc1cef15a32e1cfa2d7688f669eccfa71efac46fb160",
+        "src/transformers/models/voxtral_realtime/processing_voxtral_realtime.py": "04020587e42242bad545d79f61ffc23d71e65d0c3c7a20e27fbf6e0480d4943a",
+        "src/transformers/models/voxtral_realtime/modeling_voxtral_realtime.py": "d26e2f3761a34623500474cefef2b8220614a69fc7169061fd63fe80157577c4"
+      }
+    },
+    "mistral-common": {
+      "repo": "https://github.com/mistralai/mistral-common",
+      "tag": "v1.13.1",
+      "revision": "6b5ca46f7324be39d0c1e9c011d641e39bc187fc",
+      "upstream": "https://github.com/mistralai/mistral-common/releases/tag/v1.13.1",
+      "license": "Apache-2.0",
+      "eligibility": "dependency",
+      "reason": "Delay, prefix and padding source for both HF and vLLM.",
+      "source_sha256": {
+        "src/mistral_common/tokens/tokenizers/audio.py": "db2d710f276a1cfc64efe500b7e18fbbf961f8c5d822cc14e43a13b63d8dc23b"
+      }
+    }
+  }
+}
