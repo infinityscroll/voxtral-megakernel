@@ -187,11 +187,18 @@ One serial, wall-paced 15-minute replay per arm on the same device. Each has 11,
         out.append(
             f"| {NAMES[arm]} | {triplet(a['tick_to_emit_ms'])} | {triplet(a['decoder_gpu_ms'])} | {a['missed']} ({a['missed_pct']:.3f}%) | {a['dropped']} | {a['max_backlog_frames']} | {a['decoder_event_s_per_audio_hour']:.1f} | {a['logical_decoder_GB_s']:,.1f} | {parity} |"
         )
+    match_note = (
+        f"All {s['decisions']:,} decisions and text matched stock in every completed arm, without drops."
+        if s["all_streams_match"]
+        else "Streaming parity failed: do not make a matched serving claim."
+    )
     out.extend(
         [
             "",
-            "| Engine | Tick-to-ID p50: min 1 → 9 → 13 → 15 (ms) | Queue p99 ms | Host start-to-submit p50 ms | Initial work ms |",
-            "|---|---:|---:|---:|---:|",
+            match_note,
+            "",
+            "| Engine | Tick-to-ID p50: min 1 → 9 → 13 → 15 (ms) | Worst tick ms | Queue p99 ms | Host start-to-submit p50 ms | Initial work ms |",
+            "|---|---:|---:|---:|---:|---:|",
         ]
     )
     for arm, a in s["arms"].items():
@@ -199,7 +206,7 @@ One serial, wall-paced 15-minute replay per arm on the same device. Each has 11,
             f"{a['by_audio_minute'][m-1]['tick_to_emit_ms']['p50']:.2f}" for m in (1, 9, 13, 15)
         )
         out.append(
-            f"| {NAMES[arm]} | {ages} | {a['queue_ms']['p99']:.3f} | {a['scheduler_ms']['p50']:.2f} | {a['initial_ms']:.2f} |"
+            f"| {NAMES[arm]} | {ages} | {a['max_age_ms']:.2f} | {a['queue_ms']['p99']:.3f} | {a['scheduler_ms']['p50']:.2f} | {a['initial_ms']:.2f} |"
         )
     out.append(
         """

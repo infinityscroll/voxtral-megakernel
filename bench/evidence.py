@@ -386,8 +386,16 @@ def streams(folder, meta, selected, ticks=11250):
         frames = [Frame(**row) for row in r["frames"]]
         summary = report(frames, expected=ticks, audio_seconds=ticks * 0.08, mode="paced")
         require(summary == r["summary"], "timeline summary mismatch")
+        require(all(f.ready_ms == 80 * f.index for f in frames), "nominal release schedule changed")
+        require(
+            len(frames) == ticks and frames[-1].emit_ms <= r["steady_elapsed_ms"],
+            "inconsistent wall time",
+        )
+        worst = max(frames, key=lambda f: f.emit_ms - 80 * f.index)
         out[arm] = dict(
             **summary,
+            max_age_ms=worst.emit_ms - 80 * worst.index,
+            worst_tick=worst.index,
             initial_ms=r["initial_ms"],
             elapsed_ms=r["steady_elapsed_ms"],
             peak_allocated=record["peak_allocated_bytes"],
@@ -401,7 +409,16 @@ def streams(folder, meta, selected, ticks=11250):
             ids=ids == stock[1],
             first_difference=next((i for i, (x, y) in enumerate(zip(ids, stock[1])) if x != y), None),
         )
-    return dict(arms=out, decisions=ticks + 1, parity=matches)
+    matched = all(v["ids"] and v["text"] for v in matches.values()) and not any(
+        d["dropped"] for d in out.values()
+    )
+    return dict(
+        arms=out,
+        decisions=ticks + 1,
+        parity=matches,
+        all_streams_match=matched,
+        all_deadlines_met=not any(d["missed"] for d in out.values()),
+    )
 
 
 def clip_intervals(study, draws=10000, seed=1759):
