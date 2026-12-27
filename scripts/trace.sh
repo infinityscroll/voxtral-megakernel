@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/env.sh"
 mode=${1:?full, layerwise, graph or graph-layer}
-case $mode in full|layerwise|graph|graph-layer) ;; *) exit 2;; esac
+case $mode in full|layerwise|graph|graph-layer|graph-compact) ;; *) exit 2;; esac
 mkdir -p "$VOX_RUN/traces"
 stem=$VOX_RUN/traces/$mode
 [[ ! -e $stem.json && ! -e $stem.nsys-rep ]] || exit 2

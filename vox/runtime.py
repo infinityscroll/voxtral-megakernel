@@ -258,14 +258,22 @@ class Native:
         self.graph_limit = 0
         self.position = None
 
+    @property
+    def extra(self):
+        return ("graph-compact",) if self.plan.info().get("file_policy", -1) >= 0 else ()
+
     def capture(self, mode):
-        if mode not in ("graph", "graph-layer"):
+        if mode == "graph-compact" and self.extra:
+            # Both variants captured once. Positions 128+ use exactly the
+            # ordinary 159-node graph, never a new capture at the boundary.
+            if "graph" not in self.graphs:
+                self._record("graph", 2)
+            self.graph_limit = self.plan.info()["short_limit"]
+            self._record("short-graph", 3)
+        elif mode in ("graph", "graph-layer"):
+            self._record(mode, 2 if mode == "graph" else 1)
+        else:
             raise ValueError(mode)
-        if mode == "graph":
-            self.graph_limit = self.plan.info().get("graph_limit", 0)
-            if self.graph_limit:
-                self._record("short-graph", 3)
-        self._record(mode, 2 if mode == "graph" else 1)
 
     def _record(self, mode, code):
         # One-time capture and warmup only. No use of a captured state for the
@@ -349,8 +357,9 @@ class Native:
         if type(p) is not int or p != self.position or not 0 <= p < REAL.max_position:
             raise ValueError("out-of-order or exhausted position")
         if mode in ("graph", "graph-layer"):
-            key = "short-graph" if mode == "graph" and p < self.graph_limit else mode
-            self.graphs[key].replay()
+            self.graphs[mode].replay()
+        elif mode == "graph-compact" and self.graph_limit:
+            self.graphs["short-graph" if p < self.graph_limit else "graph"].replay()
         elif mode in ("full", "layerwise"):
             self.plan.launch(self.args, int(mode == "layerwise"), p)
         else:
@@ -376,7 +385,7 @@ class Study:
         self.capture_ms = {}
 
     def capture(self):
-        for mode in ("graph", "graph-layer"):
+        for mode in ("graph", "graph-layer") + self.native.extra:
             torch.cuda.synchronize()
             start = time.perf_counter_ns()
             self.native.capture(mode)
@@ -397,7 +406,7 @@ class Study:
         return dict(mode="hf-generate", ids=ids, text=self.text(ids))
 
     def run(self, mode, path=None, *, projected=None, trace=False, limit=None):
-        if mode not in MODES:
+        if mode not in MODES and mode not in self.native.extra:
             raise ValueError(mode)
         if projected is None:
             projected = encode(self.model, self.processor, path)

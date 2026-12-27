@@ -17,7 +17,10 @@ def normalize(text):
 
 
 def validate_gate(folder, meta):
-    for label in ["correctness", "trace-full", "trace-layerwise", "trace-graph", "trace-graph-layer"]:
+    extra = ["graph-compact"] if (folder / "trace-graph-compact.json").is_file() else []
+    for label in ["correctness", "trace-full", "trace-layerwise", "trace-graph", "trace-graph-layer"] + [
+        f"trace-{a}" for a in extra
+    ]:
         r = load(folder / (label + ".json"))
         if any(r.get(k) != v for k, v in meta.items()):
             raise ValueError("unbound evidence: " + label)
@@ -30,7 +33,9 @@ def validate_gate(folder, meta):
                 or len(r["greedy"]) < 2
             ):
                 raise ValueError("incomplete correctness gate")
-            if len(r["records"]) != 124 or [d["p"] for d in r["chain"]] != list(range(39, 71)):
+            if len(r["records"]) != 124 + 31 * len(extra) or [d["p"] for d in r["chain"]] != list(
+                range(39, 71)
+            ):
                 raise ValueError("missing replay records")
             for d in r["chain"] + r["records"]:
                 if (
@@ -44,7 +49,7 @@ def validate_gate(folder, meta):
                 ):
                     raise ValueError("numeric gate")
             for delay in (6, 30):
-                for mode in ("full", "layerwise", "graph", "graph-layer"):
+                for mode in ["full", "layerwise", "graph", "graph-layer"] + extra:
                     observed = {
                         d["p"] for d in r["records"] if d.get("delay") == delay and d["mode"] == mode
                     }
@@ -82,6 +87,11 @@ def validate_gate(folder, meta):
         or any(r["mismatches"] for r in ops["totals"].values())
     ):
         raise ValueError("incomplete primitive check")
+    if extra and (
+        [row["length"] for row in ops["local_attention"]] != list(range(1, 129))
+        or any(row["different"] for row in ops["local_attention"])
+    ):
+        raise ValueError("compact attention primitive")
     devices = load(folder / "device-smoke.json")
     if (
         devices.get("status") != "PASS"
@@ -99,7 +109,11 @@ def validate_gate(folder, meta):
             raise ValueError("unbound activity proof")
     if not inventory.get("binary_verified"):
         raise ValueError("unverified executable")
-    for name, n in [("full", 1), ("layerwise", 26), ("graph", 159), ("graph-layer", 26)]:
+    if bool(extra) != (devices["hardware"].get("file_policy", -1) >= 0):
+        raise ValueError("wrong compact proof scope")
+    for name, n in [("full", 1), ("layerwise", 26), ("graph", 159), ("graph-layer", 26)] + [
+        (m, 133) for m in extra
+    ]:
         inv = inventory["modes"][name]
         cue = independent["modes"][name]
         trace = load(folder / f"trace-{name}.json")

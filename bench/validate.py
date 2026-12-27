@@ -115,7 +115,7 @@ def check_state(p, token, audio, stock, tc, tapped_engine, release, weights, out
     expected, hidden, kv = tapped(out["model"], audio, token, tc, stock.cache if p else None)
     tap.stage(audio)
     baseline = None
-    for mode in ("full", "layerwise", "graph-layer", "graph"):
+    for mode in ("full", "layerwise", "graph-layer", "graph") + tap.extra:
         tap.kv.copy_(saved)
         tap.set_cursor(token, p)
         tap.step(mode, p)
@@ -224,7 +224,7 @@ def main():
     )
     save(file, out)
     tap = Native(study.weights, args.factor, True)
-    for m in ("graph", "graph-layer"):
+    for m in ("graph", "graph-layer") + tap.extra:
         tap.capture(m)
     tuning = list(cases("debug"))
     row, path = tuning[0]
@@ -250,7 +250,7 @@ def main():
     for row, path in tuning[: 1 if args.smoke else 2]:
         x = encode(study.model, study.processor, path)
         audio = []
-        for mode in MODES:
+        for mode in MODES + study.native.extra:
             text = study.run(mode, projected=x)
             audio.append(text)
             print(row["id"], mode, text["cached_steps"], text["text"][:180], flush=True)
@@ -331,7 +331,7 @@ def main():
                 start = p + 1
                 save(file, out)
                 print("forced", delay, p, records[0]["failed"], flush=True)
-        for mode in NATIVE:
+        for mode in NATIVE + study.native.extra:
             for p in (-1, REAL.max_position, 0):
                 try:
                     study.native.step(mode, p)

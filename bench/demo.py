@@ -9,7 +9,7 @@ from vox.runtime import Study, MODES
 @torch.inference_mode()
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=(*MODES, "hf-generate"), default="full")
+    ap.add_argument("--mode", choices=(*MODES, "hf-generate", "graph-compact"), default="full")
     ap.add_argument("--factor", type=int, default=1)
     ap.add_argument("--trace", action="store_true")
     ap.add_argument("--profile", action="store_true")

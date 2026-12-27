@@ -68,12 +68,10 @@ def main():
     dest = RUN / "cupti.json"
     if dest.exists():
         raise FileExistsError(dest)
-    for mode, n in [
-        ("full", 1),
-        ("layerwise", 26),
-        ("graph", 133 if engine.graph_limit else 159),
-        ("graph-layer", 26),
-    ]:
+    checks = [("full", 1), ("layerwise", 26), ("graph", 159), ("graph-layer", 26)]
+    if engine.extra:
+        checks.append(("graph-compact", 133))
+    for mode, n in checks:
         trace = load(RUN / "traces" / (mode + ".json"))
         if any(
             doc[k] != trace[k]
@@ -97,7 +95,7 @@ def main():
                 or count["graph_api"] != int(graph)
                 or count["cooperative_api"] != (0 if graph else n)
                 or count["graph_nodes"] != (n if graph else 0)
-                or count["vox_step"] != (0 if mode == "graph" else n)
+                or count["vox_step"] != (0 if mode in ("graph", "graph-compact") else n)
                 or (not graph and count["cooperative"] != n)
                 or count["child"]
                 or count["uncorrelated"]

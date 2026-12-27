@@ -28,7 +28,7 @@ def log(mode):
 
 
 def fixture(db, mode):
-    session = str(UUID(int=ci.MODES.index(mode) + 1))
+    session = str(UUID(int=(ci.MODES+("graph-compact",)).index(mode) + 1))
     db.executescript(f"""
         CREATE TABLE META_DATA_EXPORT(name,value);
         INSERT INTO META_DATA_EXPORT VALUES ('EXPORT_SCHEMA_VERSION','3.24.8'),
@@ -73,7 +73,7 @@ def fixture(db, mode):
     for table, values in ci.ENUMS.items():
         db.execute(f"CREATE TABLE {table}(id,name)")
         db.executemany(f"INSERT INTO {table} VALUES (?,?)", values.items())
-    for phase in range(9):
+    for phase in range(10):
         db.execute("INSERT INTO StringIds VALUES (?,?),(?,?)",
                    (20 + phase, f"void vx::node<(int){phase}>(vx::Args, int)",
                     30 + phase, f"_ZN2vx4nodeILi{phase}EEEvNS_4ArgsEi"))
@@ -85,6 +85,8 @@ def fixture(db, mode):
     phases = [None] * (1 if mode == "full" else 26)
     if mode == "graph":
         phases = [0] + [1, 2, 3, 4, 5, 6] * 26 + [7, 8]
+    if mode == "graph-compact":
+        phases=[0]+[1,9,4,5,6]*26+[7,8]
     api(1, 1, 1)
     for i in range(2):
         # Deliberately place *all* work after both CPU ranges, not in their time bins.
@@ -143,6 +145,19 @@ class InventoryTests(unittest.TestCase):
             if mode == "graph":
                 self.assertEqual([s["per_step"] for s in symbols.values()], [1] + 6*[26] + [1, 1])
                 self.assertEqual(symbols["vx::node<8>"]["phase"], "select")
+
+    def test_compact_graph_is_a_distinct_real_phase_sequence(self):
+        with closing(sqlite3.connect(":memory:")) as db:
+            mode="graph-compact"
+            fixture(db,mode)
+            token_log=dict(log(mode),graph_limit=128)
+            summary=ci.audit(db,token_log)
+            self.assertEqual(summary["kernels_per_step"],133)
+            self.assertEqual(summary["graph_replays"],2)
+            self.assertEqual(summary["by_symbol"]["vx::node<9>"]["per_step"],26)
+            with self.assertRaises(ValueError):ci.audit(db,log(mode))
+            db.execute(f"UPDATE {KERNEL} SET demangledName=22 WHERE demangledName=29")
+            with self.assertRaisesRegex(ValueError, 'symbol|phase'):ci.audit(db,token_log)
 
     def test_process_local_correlations_and_wrong_thread(self):
         foreign = PID + (1 << 24)

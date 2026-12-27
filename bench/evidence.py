@@ -61,6 +61,7 @@ def qualification(folder):
         "not the measured resident launch",
     )
     validate_gate(folder, meta)
+    extra = ["graph-compact"] if cap.get("file_policy", -1) >= 0 else []
     check = load(folder / "correctness.json")
     require(
         check["audio_manifest"] == digest(ROOT / "manifests/audio.json"), "different speech manifest"
@@ -69,7 +70,7 @@ def qualification(folder):
         if clip["split"] != "debug":
             continue
         runs = check["greedy"][clip["id"]]
-        require([x["mode"] for x in runs] == ARMS, "missing debugging control")
+        require([x["mode"] for x in runs] == ARMS + extra, "missing debugging control")
         for run in runs:
             validate_ids(run["ids"])
             require(
@@ -85,7 +86,7 @@ def qualification(folder):
     )
     counts = load(folder / "cupti.json")
     hardware = {}
-    for arm in NATIVE:
+    for arm in list(NATIVE) + extra:
         steps = counts["modes"][arm]["steps"]
         n = inventory["modes"][arm]["kernels_per_step"]
         require(
@@ -94,7 +95,7 @@ def qualification(folder):
         )
         for s in steps:
             require(s["union_ns"] > 0 and s["device"] == 0, "invalid activity")
-            if arm in GRAPHS:
+            if arm in GRAPHS or arm in extra:
                 require(
                     s["graph_api"] == 1 and s["graph_nodes"] == n and not s["cooperative_api"],
                     "invalid replay",

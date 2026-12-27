@@ -43,14 +43,16 @@ extern "C" void dense_ops(const B *matrix, const B *x, B *y, int m, int n) {
     else if (n == F)
         dense_check<F, 8><<<m / Warps, T>>>(matrix, x, y, m);
 }
-__global__ void isolated_attention(Args a, int p, bool dot) {
+__global__ void isolated_attention(Args a, int p, int dot) {
     __shared__ Local s;
     Layer w{};
     w.keys = a.kv;
     w.values = a.kv + W * K;
     w.q = a.scratch + D;
     w.att = w.q + Q + 2 * K;
-    if (dot)
+    if (dot == 2 && p >= 0 && p < LocalLimit)
+        context<true>(a, w, s, p);
+    else if (dot == 1)
         scores(a, w, p);
     else
         context(a, w, s, p);
@@ -60,6 +62,6 @@ extern "C" void attn_ops(B *scratch, B *kv, B *scores_buf, int p, int dot) {
     a.kv = kv;
     a.scratch = scratch;
     a.scores = scores_buf;
-    isolated_attention<<<Q / 8, T>>>(a, p, bool(dot));
+    isolated_attention<<<Q / 8, T>>>(a, p, dot);
 }
 } // namespace vx

@@ -31,9 +31,9 @@ def main():
     truth = None
     for factor in sorted({1, info["active_per_sm"]}):
         engine = Native(weights, factor)
-        for graph in ("graph", "graph-layer"):
+        for graph in ("graph", "graph-layer") + engine.extra:
             engine.capture(graph)
-        for name in ("full", "layerwise", "graph", "graph-layer"):
+        for name in ("full", "layerwise", "graph", "graph-layer") + engine.extra:
             engine.kv.fill_(torch.nan)
             engine.set_cursor(1, 0)
             raw = []

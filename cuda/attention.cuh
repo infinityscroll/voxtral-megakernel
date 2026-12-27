@@ -124,11 +124,52 @@ __device__ __forceinline__ void scores(Args a, Layer w, int p) {
     return;
 }
 
+#if VOX_FILE_POLICY >= 2
+// The odd-width reference reduction is a serial sum of 16 partials. Instead
+// of broadcasting all 16 floats back to all 16 lanes, transpose in unused
+// space beyond the live BF16 scores, with one column of bank padding. Then
+// one lane per key reads its 16 terms in order, without a grid barrier.
+__device__ __forceinline__ void transposed_scores(Layer w, int h, int length, Local &s) {
+    constexpr int fan = 16, pitch = fan + 1;
+    static_assert(LocalLimit + LocalLimit * pitch * 2 <= F && LocalLimit <= T);
+    auto *partials = reinterpret_cast<float *>(s.tmp + LocalLimit);
+    int i = threadIdx.x, l = i % fan;
+    const B *q = w.q + h * R;
+    float qx[R / fan];
+#pragma unroll
+    for (int j = 0; j < R / fan; ++j)
+        qx[j] = fp(q[l + fan * j]);
+    for (int t = i / fan; t < length; t += T / fan) {
+        const B *k = w.keys + t * K + (h / 4) * R;
+        float v = 0;
+#pragma unroll
+        for (int j = 0; j < R / fan; ++j)
+            v = fmaf(fp(k[l + fan * j]), qx[j], v);
+        partials[t * pitch + l] = v;
+    }
+    __syncthreads();
+    if (i < length) {
+        float v = 0;
+#pragma unroll
+        for (int l = 0; l < fan; ++l)
+            v += partials[i * pitch + l];
+        s.tmp[i] = bf(round_b(v) * 0.08838834764831844f);
+    }
+}
+#endif
+
 // A short context fits a tile. Recompute its small QK row per output tile
 // in shared storage instead of writing a score array and waiting for every
 // CTA. All lanes execute every shuffle, even in the last partial group.
 template <int Width, bool Strided = false>
 __device__ __forceinline__ void local_scores(Layer w, int h, int length, Local &s) {
+#if VOX_FILE_POLICY >= 2
+    if constexpr (Strided) {
+        static_assert(Width == 16);
+        transposed_scores(w, h, length, s);
+        return;
+    }
+#endif
     constexpr int count = 32 / Width;
     int sub = lane() / Width, l = lane() % Width;
     for (int lo = (threadIdx.x / 32) * count; lo < length; lo += T / Width) {
@@ -136,11 +177,28 @@ __device__ __forceinline__ void local_scores(Layer w, int h, int length, Local &
         const B *k = w.keys + t * K + (h / 4) * R;
         const B *q = w.q + h * R;
         float v = 0.f;
+#if VOX_FILE_POLICY == 3
+#pragma unroll
+        for (int u = 0; u < R / Width; u += 8) {
+            int j = l * (R / Width) + u;
+            uint4 m = *reinterpret_cast<const uint4 *>(k + j);
+            uint4 x = *reinterpret_cast<const uint4 *>(q + j);
+            v = fmaf(low(m.x), low(x.x), v);
+            v = fmaf(high(m.x), high(x.x), v);
+            v = fmaf(low(m.y), low(x.y), v);
+            v = fmaf(high(m.y), high(x.y), v);
+            v = fmaf(low(m.z), low(x.z), v);
+            v = fmaf(high(m.z), high(x.z), v);
+            v = fmaf(low(m.w), low(x.w), v);
+            v = fmaf(high(m.w), high(x.w), v);
+        }
+#else
 #pragma unroll 8
         for (int u = 0; u < R / Width; ++u) {
             int j = Strided ? l + Width * u : l * (R / Width) + u;
             v = fmaf(fp(k[j]), fp(q[j]), v);
         }
+#endif
         if constexpr (Strided) {
             float tmp = 0;
 #pragma unroll

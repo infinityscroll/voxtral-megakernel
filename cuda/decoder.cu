@@ -327,7 +327,10 @@ __global__ __launch_bounds__(T, LaunchTarget) void vox_step(Args a, int first, i
         project(a, w, s, p);
         publish(grid, w.out, n);
         stamp(a, l, 1);
-        if (p < LocalLimit) {
+        // The shared-score policy avoids recomputing more than four
+        // rounds of odd strided rows in every output tile.
+        const bool share = VOX_FILE_POLICY == 1 && (p + 1) > 4 * (T / 16) && (p + 1) % 2;
+        if (p < LocalLimit && !share) {
             stamp(a, l, 2);
             context<true>(a, w, s, p);
             publish(grid, w.out + n, n);
@@ -385,6 +388,12 @@ template <int Phase> __global__ void node(Args a, int l) {
         vocabulary(a, s);
     if constexpr (Phase == 8)
         select(a, s);
+#if VOX_FILE_POLICY >= 0
+    if constexpr (Phase == 9) {
+        if (a.control[1] >= 0 && a.control[1] < LocalLimit)
+            context<true>(a, w, s, a.control[1]);
+    }
+#endif
 }
 
 Capacity inspect(int factor) {
@@ -406,12 +415,19 @@ Capacity inspect(int factor) {
     return v;
 }
 void invoke(Args a, int mode, int blocks, cudaStream_t stream) {
-    if (mode == 2) {
+    if (mode == 2 || (VOX_FILE_POLICY >= 0 && mode == 3)) {
         node<0><<<D / T, T, 0, stream>>>(a, 0);
         for (int l = 0; l < L; ++l) {
             node<1><<<((Q + K) / 2 + (K / 2)) / Warps, T, 0, stream>>>(a, l);
-            node<2><<<blocks, T, 0, stream>>>(a, l);
-            node<3><<<Q / (T / Groups), T, 0, stream>>>(a, l);
+#if VOX_FILE_POLICY >= 0
+            if (mode == 3)
+                node<9><<<Q / (T / Groups), T, 0, stream>>>(a, l);
+            else
+#endif
+            {
+                node<2><<<blocks, T, 0, stream>>>(a, l);
+                node<3><<<Q / (T / Groups), T, 0, stream>>>(a, l);
+            }
             node<4><<<(D) / Warps, T, 0, stream>>>(a, l);
             node<5><<<F / Warps, T, 0, stream>>>(a, l);
             node<6><<<(D) / Warps, T, 0, stream>>>(a, l);

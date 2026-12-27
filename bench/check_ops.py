@@ -29,7 +29,12 @@ def main():
         return torch.randn(shape, device="cuda", dtype=B)
 
     log = dict(
-        device=torch.cuda.get_device_name(), binary=digest(lib), dense=[], attention=[], seed=2602
+        device=torch.cuda.get_device_name(),
+        binary=digest(lib),
+        dense=[],
+        attention=[],
+        local_attention=[],
+        seed=2602,
     )
 
     def summary(x, y):
@@ -80,6 +85,11 @@ def main():
             p = nn.softmax(s, dim=-1, dtype=torch.float32).to(B)
             y = p @ values
             buf[D : D + Q].copy_(q.flatten())
+            if length <= 128:
+                loader.attn_ops(*arg, length - 1, 2)
+                log["local_attention"].append(
+                    dict(length=length, **summary(permute_matrix(out, inverse=True), y.flatten()))
+                )
             loader.attn_ops(*arg, length - 1, 1)
             test[0].append(scores[:, :length].clone())
             ref[0].append(s.view(H, length))
@@ -106,7 +116,7 @@ def main():
         for key in ("scores", "attention", "context_on_reference_scores")
     }
     print(log["totals"], flush=True)
-    matched = all(row["different"] == 0 for row in log["dense"]) and all(
+    matched = all(row["different"] == 0 for row in log["dense"] + log["local_attention"]) and all(
         row["mismatches"] == 0 for row in log["totals"].values()
     )
     log["status"] = "PASS" if matched else "FAIL"

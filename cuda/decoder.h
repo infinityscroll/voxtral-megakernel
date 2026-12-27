@@ -5,6 +5,11 @@
 #include <stdexcept>
 #include <string>
 
+// -1: frozen study. 0..3: the prospectively declared file retest only.
+#ifndef VOX_FILE_POLICY
+#define VOX_FILE_POLICY -1
+#endif
+static_assert(VOX_FILE_POLICY >= -1 && VOX_FILE_POLICY <= 3);
 #ifndef VOX_PHASES
 #define VOX_PHASES 0
 #endif
