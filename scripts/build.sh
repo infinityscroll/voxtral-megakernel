@@ -15,7 +15,7 @@ case ${VOX_PHASES:-0} in 0|1) ;; *) exit 2;; esac
 case ${VOX_HOIST:-0}:${VOX_SHARED:-0} in 0:0|0:1|1:0|1:1|0:2|1:2) ;; *) exit 2;; esac
 case ${VOX_SPILL:-0}:${VOX_WEIGHT_POLICY:-0} in 0:0|0:1|1:0|1:1|0:2|1:2) ;; *) exit 2;; esac
 case ${VOX_WARP_ROUND:-0}:${VOX_HEAD:-0} in 0:0|0:1|1:0|1:1|2:0|2:1) ;; *) exit 2;; esac
-case ${VOX_DOT_TREE:-0} in 0|1|2|3|4|5|6|7|8) ;; *) exit 2;; esac
+case ${VOX_DOT_TREE:-0} in 0|1|2|3|4|5|6|7|8|9) ;; *) exit 2;; esac
 case ${VOX_MMA_QK:-0} in 0|1) ;; *) exit 2;; esac
 case ${VOX_RMS:-0} in 0|1) ;; *) exit 2;; esac
 defs=(-DVOX_RMS="${VOX_RMS:-0}" -DVOX_MMA_QK="${VOX_MMA_QK:-0}" -DVOX_DOT_TREE="${VOX_DOT_TREE:-0}" -DVOX_WARP_ROUND="${VOX_WARP_ROUND:-0}" -DVOX_HEAD="${VOX_HEAD:-0}" -DVOX_SPILL="${VOX_SPILL:-0}" -DVOX_WEIGHT_POLICY="${VOX_WEIGHT_POLICY:-0}" -DVOX_HOIST="${VOX_HOIST:-0}" -DVOX_SHARED="${VOX_SHARED:-0}" -DVOX_PHASES="${VOX_PHASES:-0}" -DVOX_STRIPE="${VOX_STRIPE:-0}" -DVOX_DOT_UNROLL="${VOX_DOT_UNROLL:-3}" -DVOX_VALUE_UNROLL="${VOX_VALUE_UNROLL:-0}" -DVOX_MIN_CTA="${VOX_MIN_CTA:-0}" -DVOX_PREFETCH="${VOX_PREFETCH:-0}")

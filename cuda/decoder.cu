@@ -138,10 +138,52 @@ __device__ __forceinline__ float gate_dot(const B *row,const B *x){
     for(int k=0;k<6;++k)r+=__shfl_sync(all,(g&1)?v[1]:v[0],k*4+k/2);
     return r;
 }
+// For 192-row tiles, the three 16-row fragments rotate the four
+// HMMA accumulators. K and V instead reuse the first of three. Fold the
+// slice outputs in stack order, then combine slices in increasing order.
+template<int N,int S> __device__ __forceinline__ float interleaved(const B *w,const B *x,int row){
+    float sum=0.f;
+    const int group=lane()/4;
+    #pragma unroll
+    for(int b=0;b<S;b+=8){
+        int seg=group+b;
+        float a[4][4]={};
+        #pragma unroll 2
+        for(int t=0;t<N;t+=64*S){
+            #pragma unroll
+            for(int j=0;j<4;++j){
+                int off=t+seg*64+j*16+(lane()%4)*2;
+                uint32_t x0=0,x1=0,w0=0,w1=0;
+                if(seg<S && off<N){
+                    w0=*reinterpret_cast<const uint32_t*>(w+off);
+                    w1=*reinterpret_cast<const uint32_t*>(w+off+8);
+                    x0=*reinterpret_cast<const uint32_t*>(x+off);
+                    x1=*reinterpret_cast<const uint32_t*>(x+off+8);
+                }
+                mma16(a[S==16?j%3:j],w0,w0,w1,w1,x0,x1);
+            }
+        }
+        int h=group%2;
+        float u=a[0][h],v=a[1][h],y=a[2][h],z=a[3][h];
+        float q;
+        if constexpr(S==16)q=(u+v)+y;
+        else{
+            int m=(row/16)%3;
+            q=m==0?((u+z)+y)+v:m==1?((v+u)+z)+y:((y+v)+u)+z;
+        }
+        #pragma unroll
+        for(int i=0;i<(S==6?6:8);++i)sum+=__shfl_sync(all,q,i*4+i/2);
+    }
+    return sum;
+}
+
 // One warp owns a row. Row strides are integral warp-wide packets, including
 // the 4096-wide attention output and 9216-wide down projection.
-template<int N,int Splits=(N==F?8:6)> __device__ __forceinline__ float dot(const B *row,const B *x){
+template<int N,int Splits=(N==F?8:6),bool Hidden=true> __device__ __forceinline__ float dot(const B *row,const B *x,int index=0){
     static_assert(N%256==0);
+#if VOX_DOT_TREE==9
+    if constexpr (Hidden)return interleaved<N,Splits>(row,x,index);
+#endif
 #if VOX_DOT_TREE==5 || VOX_DOT_TREE==6
     // Contiguous split-K like the measured cuBLASLt teacher: 64-wide
     // K tiles assigned to six, eight or sixteen partials. One warp
@@ -256,8 +298,8 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
     for(int r=warp();r<jobs;r+=stride()){
         if(r<pairs){
             int j=r%(R/2), first=(r/(R/2))*R+j;
-            float x=first<Q?dot<D>(w.qkv+first*D,s.tmp):dot<D,16>(w.qkv+first*D,s.tmp);
-            float y=first<Q?dot<D>(w.qkv+(first+R/2)*D,s.tmp):dot<D,16>(w.qkv+(first+R/2)*D,s.tmp);
+            float x=first<Q?dot<D>(w.qkv+first*D,s.tmp,first):dot<D,16>(w.qkv+first*D,s.tmp);
+            float y=first<Q?dot<D>(w.qkv+(first+R/2)*D,s.tmp,first+R/2):dot<D,16>(w.qkv+(first+R/2)*D,s.tmp);
             if(!lane()){
                 x=round_b(x); y=round_b(y);
                 float c=fp(angles[j]),t=fp(angles[R/2+j]);
@@ -419,7 +461,7 @@ template<int N,bool Ordinary=false> __device__ __forceinline__ void residual(con
     u=s.tmp;
     }
     for(int r=warp();r<D;r+=stride()){
-        float v=dot<N>(m+r*N,u);
+        float v=dot<N>(m+r*N,u,r);
         if(!lane()){
             B z=bf(fp(x[r])+round_b(v)); x[r]=z;
             if(tap)tap[r]=z;
@@ -434,7 +476,7 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
     constexpr bool stripe=VOX_WARP_ROUND && (!Ordinary || VOX_WARP_ROUND==1);
     int worker=stripe?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
     for(int r=worker;r<F;r+=stride()){
-#if VOX_DOT_TREE==8
+#if VOX_DOT_TREE==8 || VOX_DOT_TREE==9
         float gate=gate_dot(w.gu+r*D,s.tmp);
         float up=gate_dot(w.gu+(r+F)*D,s.tmp);
 #elif VOX_DOT_TREE==7
@@ -454,7 +496,7 @@ template<bool Partial=false> __device__ __forceinline__ void vocabulary(Args a,L
     norm(a.scratch,a.gain+3*D*L,nullptr,s);
     int best=V; float hi=-CUDART_INF_F;
     for(int r=warp();r<V;r+=stride()){
-        B v=bf(dot<D>(a.head+int64_t(r)*D,s.tmp));
+        B v=bf(dot<D,6,false>(a.head+int64_t(r)*D,s.tmp));
         if(!lane()){
             a.logits[r]=v;
             if constexpr (Partial){
