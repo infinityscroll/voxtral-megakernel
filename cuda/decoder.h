@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_SOFT
+#define VOX_SOFT 0
+#endif
 #ifndef VOX_VCACHE
 #define VOX_VCACHE 0
 #endif

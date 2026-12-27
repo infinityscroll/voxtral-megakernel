@@ -553,10 +553,38 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             row=s.tmp;
         }
 #if VOX_PROB_TREE
-        // PyTorch's <=1024-element warp softmax: one ordered sum per
+        // PyTorch's <=2048-element warp softmax: one ordered sum per
         // lane and descending butterfly offsets. Divide the exponential
         // directly, without first rounding a reciprocal.
-        if(Internal || length<=1024){
+#if VOX_SOFT
+        static_assert(!VOX_VCACHE);
+        if(!Internal && length>128 && length<=2048){
+            // All warps share the exponential work. Retain the reference's
+            // 32 serial chains followed by a descending butterfly sum.
+            float peak=-CUDART_INF_F;
+            for(int t=i;t<length;t+=T)peak=fmaxf(peak,fp(row[t]));
+            peak=block_reduce<true>(peak,s.red);
+            float* ex=reinterpret_cast<float*>(s.tmp+2048);
+            for(int t=i;t<length;t+=T)ex[t]=expf(fp(row[t])-peak);
+            __syncthreads();
+            float den=0;
+#if VOX_SOFT==2
+            if(i<32){
+#endif
+            #pragma unroll 8
+            for(int t=lane();t<length;t+=32)den+=ex[t];
+            #pragma unroll
+            for(int k=16;k;k>>=1)den+=__shfl_xor_sync(all,den,k);
+#if VOX_SOFT==2
+                if(!i)s.red[0]=den;
+            }
+            __syncthreads();
+            den=s.red[0];
+#endif
+            for(int t=i;t<length;t+=T)s.tmp[t]=bf(__fdiv_rn(ex[t],den));
+        }else
+#endif
+        if(Internal || length<=2048){
             if(i<32){
                 float peak=-CUDART_INF_F;
                 for(int t=i;t<length;t+=32)peak=fmaxf(peak,fp(row[t]));
