@@ -515,6 +515,13 @@ __device__ __forceinline__ int2 value_schedule(int n){
     }
     return make_int2(0,0);
 }
+__device__ __forceinline__ int swizzle_v(int t){return t^((t>>6)&7);}
+__device__ __forceinline__ float get_v(const Layer& w,const Local& s,int u,int col,int first,int cached){
+#if VOX_VCACHE
+    if(u<cached)return fp(s.tmp[2048+swizzle_v(u)*8+col%8]);
+#endif
+    return fp(w.values[value_offset((first+u)&(W-1),col)]);
+}
 template<bool Internal=false>
 __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     const int length=min(p+1,W),first=p+1-length;
@@ -525,6 +532,19 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
         int d=tile*cols+i%cols;
         int h=d/R,col=(h/4)*R+d%R;
         const B* row=a.scores+h*W;
+        int cached=0;
+#if VOX_VCACHE
+        // Up to 896 rows of V fit alongside 2048 probabilities in Local.
+        // Copy whole column tiles rather than issuing strided scalar loads.
+        static_assert(VOX_SHARED && VOX_STRIPE==1 && cols==8);
+        if(!Internal && length>128 && length<=2048){
+            cached=min(length,(F-2048)/8);
+            for(int j=i;j<cached;j+=T){
+                const B* v=w.values+value_offset(j,col&~7);
+                *reinterpret_cast<uint4*>(s.tmp+2048+8*swizzle_v(j))=*reinterpret_cast<const uint4*>(v);
+            }
+        }
+#endif
         if constexpr(Internal){
             if(length<=44 && !(length<=16 && length%8==0))local_scores<16>(w,h,length,s);
             else if(length>44 && length%2)local_scores<16,true>(w,h,length,s);
@@ -588,12 +608,16 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
                     if(scheme.y==1){
                         #pragma unroll 4
                         for(int t=group;t<length;t+=scheme.x)
-                            acc=fmaf(fp(s.tmp[t]),fp(w.values[value_offset((first+t)&(W-1),col)]),acc);
+                            acc=fmaf(fp(s.tmp[t]),get_v(w,s,t,col,first,cached),acc);
                     }else{
                         for(int t=group*scheme.y;t<length;t+=scheme.x*scheme.y){
+#if VOX_VPIPES
+                            #pragma unroll 8
+#else
                             #pragma unroll 4
+#endif
                             for(int u=t;u<min(t+scheme.y,length);++u)
-                                acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+                                acc=fmaf(fp(s.tmp[u]),get_v(w,s,u,col,first,cached),acc);
                         }
                     }
                 }
@@ -601,16 +625,28 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             if(length<=8 || (length<=40 && length>=32 && length%8==0)){
                 int span=(length+1)/2;
                 for(int u=group*span;u<min((group+1)*span,length);++u)
-                    acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+                    acc=fmaf(fp(s.tmp[u]),get_v(w,s,u,col,first,cached),acc);
 #endif
             }else{
                 // Every group handles consecutive four-row packets rather
                 // than four strided chains. Each lane owns one serial sum.
-                for(int t=group*4;t<length;t+=4*groups){
+                int t=group*4;
+#if VOX_VPIPES
+                constexpr int pipe=VOX_VPIPES;
+                #pragma unroll pipe
+                for(;t+3<length;t+=4*groups){
                     #pragma unroll
                     for(int j=0;j<4;++j){
                         int u=t+j;
-                        if(u<length)acc=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),acc);
+                        acc=fmaf(fp(s.tmp[u]),get_v(w,s,u,col,first,cached),acc);
+                    }
+                }
+#endif
+                for(;t<length;t+=4*groups){
+                    #pragma unroll
+                    for(int j=0;j<4;++j){
+                        int u=t+j;
+                        if(u<length)acc=fmaf(fp(s.tmp[u]),get_v(w,s,u,col,first,cached),acc);
                     }
                 }
             }

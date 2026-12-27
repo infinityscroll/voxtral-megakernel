@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_VCACHE
+#define VOX_VCACHE 0
+#endif
+#ifndef VOX_VPIPES
+#define VOX_VPIPES 0
+#endif
 #ifndef VOX_GRAPH_SHORT
 #define VOX_GRAPH_SHORT 0
 #endif
