@@ -291,6 +291,17 @@ __device__ __forceinline__ void publish(cg::grid_group grid,const B *w,int eleme
     grid.sync();
 #endif
 }
+// Diagnostic builds only: use the last 28 of 3072 tap elements for one
+// global timer sample per completed phase. Never use this build for proof.
+__device__ __forceinline__ void stamp(Args a,int l,int phase){
+#if VOX_PHASES
+    if(!blockIdx.x && !threadIdx.x && a.capture){
+        unsigned long long t;
+        asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t) :: "memory");
+        reinterpret_cast<unsigned long long*>(a.capture+l*D+D-28)[phase]=t;
+    }
+#endif
+}
 #if VOX_MIN_CTA
 __global__ __launch_bounds__(T,VOX_MIN_CTA)
 #else
@@ -303,22 +314,24 @@ void vox_step(Args a,int first,int count){
     if(first==0){embedding(a);grid.sync();}
     for(int l=first;l<first+count;++l){
         Layer w(a,l);
+        stamp(a,l,0);
 #if VOX_PREFETCH >= 3
         constexpr int span=2048<<(VOX_PREFETCH-3);
         // Bring in disjoint portions of the output projection over three
         // releases, hiding read latency behind the score/softmax phases.
         int n=min(int(gridDim.x)*span,D*Q/3);
-        project(a,w,s,p); publish(grid,w.out,n);
-        scores(a,w,p); publish(grid,w.out+n,n);
+        project(a,w,s,p); publish(grid,w.out,n); stamp(a,l,1);
+        scores(a,w,p); publish(grid,w.out+n,n); stamp(a,l,2);
         context(a,w,s,p); publish(grid,w.out+2*n,n);
 #else
-        project(a,w,s,p); grid.sync();
-        scores(a,w,p); grid.sync();
+        project(a,w,s,p); grid.sync(); stamp(a,l,1);
+        scores(a,w,p); grid.sync(); stamp(a,l,2);
         context(a,w,s,p); publish(grid,w.out,D*Q);
 #endif
-        residual<Q>(w.out,w.att,w.x,nullptr); publish(grid,w.gu,2*F*D);
-        feedforward(w,s); publish(grid,w.down,D*F);
-        residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
+        stamp(a,l,3);
+        residual<Q>(w.out,w.att,w.x,nullptr); publish(grid,w.gu,2*F*D); stamp(a,l,4);
+        feedforward(w,s); publish(grid,w.down,D*F); stamp(a,l,5);
+        residual<F>(w.down,w.act,w.x,a.capture && !VOX_PHASES?a.capture+l*D:nullptr);
         if(l+1<first+count || l+1==L) {
 #if VOX_PREFETCH >= 3
             publish(grid,l+1<L?w.qkv+matrices:a.head,(Q+2*K)*D);
@@ -326,6 +339,7 @@ void vox_step(Args a,int first,int count){
             grid.sync();
 #endif
         }
+        stamp(a,l,6);
     }
     if(first+count==L){vocabulary(a,s); grid.sync(); select(a,s);}
 }

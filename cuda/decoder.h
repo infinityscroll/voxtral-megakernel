@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_PHASES
+#define VOX_PHASES 0
+#endif
 #ifndef VOX_STRIPE
 #define VOX_STRIPE 0
 #endif
