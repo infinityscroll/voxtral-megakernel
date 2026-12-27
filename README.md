@@ -19,7 +19,7 @@ text = asr.transcribe_file("clip.wav")
 # text = asr.transcribe(samples, sample_rate=16000)
 ```
 
-This adapter takes a **complete** mono 16 kHz clip of at most 30 seconds. It does not expose the continuous PCM benchmark as a microphone or network server. [Integration notes and parity check](docs/clients.md) · [Whisper large-v3 counterpart](https://github.com/infinityscroll/whisper-megakernel).
+This adapter takes a **complete** mono 16 kHz clip of at most 30 seconds. It does not expose the continuous PCM benchmark as a microphone or network server. [Setup and parity check](docs/clients.md) · [Try RealtimeSTT, UltraEval-Audio or SpeechRecognition](docs/clients.md#try-a-client-integration) · [Whisper large-v3 counterpart](https://github.com/infinityscroll/whisper-megakernel).
 
 ## Independent file retest
 

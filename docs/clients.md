@@ -37,4 +37,18 @@ PY
 
 Provide nonempty **mono 16 kHz** audio. `transcribe` takes a one-dimensional NumPy float32 array with finite normalized samples. `transcribe_file` reads a local recording with SoundFile. This client explicitly rejects over 480,000 samples (30 seconds), rather than truncating. It returns a string; errors propagate. There is no language hint or detected-language probability. The model transcribes the source language; the measured speech pilots were English. The fixed model delay is six 80 ms ticks, not a claim about file latency.
 
+## Try a client integration
+
+These examples point to the exact proposed changes. Check each PR for upstream status rather than assuming the published package includes it.
+
+| Host | What to try | Upstream |
+|---|---|---|
+| RealtimeSTT | [Create `voxtral_megakernel` and transcribe the bundled WAV](https://github.com/infinityscroll/RealtimeSTT/blob/7228262e97f30063027695345395497ea49e8013/docs/engines/megakernel.md) | [PR 364](https://github.com/KoljaB/RealtimeSTT/pull/364) |
+| UltraEval-Audio | [Evaluate `voxtral-mini-4b-realtime-2602-megakernel` with a local JSONL file and `VOX_ROOT`](https://github.com/infinityscroll/UltraEval-Audio/blob/af08c094711f2bf2f01a58fedf37c27e792ee528/docs/megakernel-asr.md) | [PR 75](https://github.com/OpenBMB/UltraEval-Audio/pull/75) |
+| SpeechRecognition | [Pass the resident transcriber to a local PCM plug-in](https://github.com/infinityscroll/speech_recognition/blob/e02a8b61a9f5a657093a82b0b6c5ada94d6d0621/examples/pcm_recognizer/README.rst) | [PR 939](https://github.com/Uberi/speech_recognition/pull/939) |
+
+The integrations have CPU tests with device inference substituted. They have not been separately validated on a GPU. The measured decoder and its original hardware evidence are independent of those tests.
+
+## Worker lifetime
+
 Keep one instance per GPU worker. Its lock protects the shared request workspace across synchronous calls. Construct it in the worker after spawning: loading the model configures process-wide PyTorch precision options. Do not fork a CUDA-initialized parent or treat one workspace as multiple concurrent streams. The [separate paced test](report.md#sustained-online-service) preserved continuous encoder state instead of resetting at utterance boundaries. Its timings do not apply to repeated `transcribe` calls. The CPU tests use test doubles; the above parity check is opt-in on a supported CUDA host.
