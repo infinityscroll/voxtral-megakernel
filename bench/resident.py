@@ -1,4 +1,4 @@
-"""Development screen on the same 200-tick tape, retaining one session per schedule.
+"""Development screen on the same 200-tick tape, retaining one bank per audio algorithm.
 
 Only import CUDA dependencies in the worker. Reuse live_matrix's balanced order,
 paired bootstrap and exact stock comparison. Never select from a one-block pilot.
@@ -150,7 +150,11 @@ def frontend_check(engine, data):
 
 
 class Retained(Client):
-    """One immutable engine configuration; all mutable GPU storage is per-client."""
+    """Only one live request at a time. Reconfigure between finished requests.
+
+    A bank per decoder/frontend exceeds the desktop memory budget even for
+    serial comparisons. All graph inputs stay bound to the same workspace.
+    """
 
     def __init__(self, engine, arm):
         # This shallow copy shares the read-only model, tokenizer, weights and
@@ -159,13 +163,34 @@ class Retained(Client):
         require(owner._count == 0 and owner.profile == "none", "busy parent or profiled")
         owner.audio, owner.mode, owner.frontend = checked_arm(arm)
         super().__init__(owner, "burst")
-        self.arm = arm
-        self.resets = 0
+        self.feature_sets = {owner.frontend: self.session.backend.frontend}
+        self.resets = {}
         self.setup_ms = self.data["session_setup_ms"]
 
-    def run(self, data):
+    def add(self, arm):
+        import torch
+        from vox.live_features import Features
+
+        kind, mode, feat = checked_arm(arm)
+        require(not self.data["ticks"] and self.engine.audio == kind, "capture after streaming")
+        b = self.session.backend
+        if feat not in self.feature_sets:
+            self.feature_sets[feat] = None if feat == "processor" else Features(self.engine.proc, feat)
+        key = "short-graph" if mode == "graph-compact" else mode
+        if mode.startswith("graph") and key not in b.native.graphs:
+            started = time.perf_counter_ns()
+            b.native.capture(mode)
+            torch.cuda.synchronize()
+            b.capture_ms += (time.perf_counter_ns() - started) / 1e6
+
+    def run(self, data, arm):
         import torch
 
+        kind, mode, feat = checked_arm(arm)
+        require(
+            self.engine.audio == kind and (not self.data["ticks"] or self.data["complete"]),
+            "cannot rebind an active session",
+        )
         torch.cuda.synchronize()
         reset_ms = 0.0
         if self.data["ticks"]:
@@ -180,20 +205,22 @@ class Retained(Client):
                 delay_ms=480,
                 session_setup_ms=self.setup_ms,
             )
-            self.resets += 1
             torch.cuda.synchronize()
             reset_ms = (time.perf_counter_ns() - start) / 1e6
+        self.engine.mode, self.engine.frontend = mode, feat
+        self.session.backend.frontend = self.feature_sets[feat]
+        self.resets[arm] = self.resets.get(arm, -1) + 1
         r = self.burst(data)
         torch.cuda.synchronize()
         ticks = r["ticks"]
         native = self.session.backend.native
-        check_counts(self.arm, r["audio"], len(r["ids"]) - 1)
+        check_counts(arm, r["audio"], len(r["ids"]) - 1)
         require(
             native.position == int(native.ctrl[1].item()) == 39 + len(r["ids"]) - 1,
             "stale decoder position",
         )
         return dict(
-            arm=self.arm,
+            arm=arm,
             ids=r["ids"],
             sha256=r["pcm_f32le_sha256"],
             stop=r["stop_reason"],
@@ -209,7 +236,7 @@ class Retained(Client):
             drain_ms=(r["final_ns"] - r["eof_ns"]) / 1e6,
             all_audio_ms=(r["final_ns"] - r["origin_ns"]) / 1e6,
             reset_ms=reset_ms,
-            resets=self.resets,
+            resets=self.resets[arm],
             device_used_bytes=memory(),
             end_cursor=native.position,
         )
@@ -260,15 +287,22 @@ def run(opts):
                 not features[checked_arm(name)[2]]["bf16_mismatches"],
                 "frontend changed encoder input bits",
             )
-        clients = {}
+        clients, banks = {}, {}
         setup = {}
         for name in arms:
             before = memory()
-            c = clients[name] = Retained(engine, name)
-            stack.callback(c.close)
+            started = time.perf_counter_ns()
+            kind = checked_arm(name)[0]
+            if kind not in banks:
+                banks[kind] = Retained(engine, name)
+                stack.callback(banks[kind].close)
+            c = clients[name] = banks[kind]
+            c.add(name)
+            torch.cuda.synchronize()
             setup[name] = dict(
-                ms=c.setup_ms,
-                decoder_capture_ms=c.session.backend.capture_ms,
+                audio_bank=kind,
+                ms=(time.perf_counter_ns() - started) / 1e6,
+                cumulative_decoder_capture_ms=c.session.backend.capture_ms,
                 used_bytes=memory(),
                 additional_bytes=memory() - before,
             )
@@ -293,7 +327,7 @@ def run(opts):
         save(opts.out / "plan.json", m)
 
         def checked(name):
-            r = clients[name].run(data)
+            r = clients[name].run(data, name)
             if not all(m[k] == r[k] for k in keys) or len(r["service_ms"]) != 200:
                 save(opts.out / "failed.json", r)
                 raise ValueError("stock mismatch or incomplete tape: " + name)
