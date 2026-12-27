@@ -82,3 +82,45 @@ VOX_RUN="$PWD/.runs/vllm-proof" scripts/vllm-probe.sh FULL_AND_PIECEWISE trace
 ```
 
 The [export reader](../bench/vllm_nodes.py) checks for connected repeated physical graph children with stable identities and reports work outside graphs. This does **not** attest a one-to-one mapping to sampled tokens, prove scheduler deadlines, or imply the encoder was captured.
+
+## Reproduce the chosen external mode and shared transport pilot
+
+```bash
+# Offline, full checkout. No model, speech, service or GPU access.
+python3 -BS -m bench.wire_screen
+```
+
+Board B, NVIDIA RTX PRO 6000 Blackwell Server Edition, 2026-12-27 UTC, vLLM 0.36.0, Voxtral Mini 4B Realtime 2602 BF16 and 480 ms model delay. Each row below is **one** 16 s development excerpt, not a population result. All used the same public AMI IN1001 A headset slice from 368 to 384 s with 45 reference words ([source and CC BY 4.0 attribution](live-corpus.md)); each had seven word errors including four deletions. The [predeclared choice](../manifests/wire-study.json) requires a ≥10 ms improvement and no more word errors or deletions to switch away from the incumbent.
+
+| vLLM graph request | p95 acoustic word end to whitespace/done receipt, ms |
+|---|---:|
+| [FULL_AND_PIECEWISE](../results/live/board-b/vllm/combined/slice.json), retained | 1,244.34 |
+| [FULL_DECODE_ONLY](../results/live/board-b/vllm/FULL_DECODE_ONLY/slice.json) | 1,245.40 |
+| [PIECEWISE](../results/live/board-b/vllm/PIECEWISE-fresh/slice.json) | 1,247.07 |
+
+The first piecewise attempt hit an occupied port, with no usable latency; the retained complete retry used another port. Only the exact historical combined record is read by the development checker with its pre-profiler schema. It is not valid for the later timed visits. The [selection receipt](../results/live/board-b/vllm/mode-selection.json) binds the three scored results, loopback driver and live lock. A separate selected-mode [worker capture](../results/live/board-b/vllm/worker-trace/nodes.json) observed 209 recurring launches with 783 kernels and two copies each, plus activity outside those launches. Compatibility and possible partial-collection warnings remain. This proves replay in that diagnostic, not the effective graph for every token of another run.
+
+**Separate two-server pilot** ([raw](../results/live/board-b/wire/debug/)): same excerpt and packets, same WebSocket client. The local native server's p95 committed word was 1,241.41 vs 1,244.53 ms, ~3 ms apart. Scheduled-to-wire-delta p95 was 20.001 vs 25.529 ms (192 steady ordinals per engine, none over 80 ms); both had 7/45 edits. Ordinals are neither host IDs nor server acknowledgements. Do not pool either pilot with protected measurements.
+
+### Run the supplementary PRO comparison on an authorized machine
+
+From a full checkout after the [Voxtral lock](live-candidate.md) and separate vLLM setup. Keep the `VOX_DATA`, `VOX_VLLM_ENV`, `VOX_VLLM_MODEL`, `VOX_STUDY`, and `VOX_CORPUS` exports absolute. `VOX_DEPLOY` points to the **same original full checkout** that produced this run's lock. The wire client uses an isolated Python with NumPy 2.2.6 and SoundFile 0.13.1; the server packages retain their own torch and SoundFile installations. The active warm cache is reset between connections. Only one GPU server is running at a time. Reserve ~70–90 minutes plus setup and archival. Never run alongside a timed local application.
+
+```bash
+set -euo pipefail
+export VOX_DEPLOY="/absolute/path/to/your/locked/checkout"
+work=$(mktemp -d)
+uv venv --python 3.12 "$work/client"
+export VOX_WIRE_CLIENT="$work/client/bin/python" VOX_WIRE_DEPS="$work/wiredeps"
+uv pip install --python "$VOX_WIRE_CLIENT" numpy==2.2.6 soundfile==0.13.1
+uv pip install --target "$VOX_WIRE_DEPS" --no-deps websockets==16.0
+export VOX_WIRE_GRAPH=FULL_AND_PIECEWISE   # substitute the selected mode of your development screen
+VOX_WIRE_ROOT="$work/debug" scripts/wire-pair.sh smoke
+# Stop for any pilot, model, transport or freshness failure. Only on approved evaluation inputs:
+export VOX_WIRE_ROOT="$work/paired"
+scripts/wire-pair.sh run
+scripts/wire-pair.sh audit > "$work/rebuilt.json"
+cmp "$VOX_WIRE_ROOT/report.json" "$work/rebuilt.json"
+```
+
+The stricter [Board B wire audit](wire-audit.md) additionally checks the last input and drain, ordinal continuity, capture settings, per-visit telemetry and matched HF stock quality. It intentionally pins the original Board B lock. Carry out any new replication separately, record its new digests and preserve both outcomes.

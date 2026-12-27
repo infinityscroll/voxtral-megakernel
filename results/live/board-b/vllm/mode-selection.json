@@ -1,0 +1,32 @@
+{
+  "selected": "FULL_AND_PIECEWISE",
+  "visits": [
+    {
+      "mode": "FULL_AND_PIECEWISE",
+      "p95": 1244.337141,
+      "errors": 7,
+      "deletions": 4,
+      "complete": true,
+      "sha256": "d20e52ec231ecda4d99ba35bba57ac683b57f1ff54c4f1d38d7b0497ccb91261"
+    },
+    {
+      "mode": "FULL_DECODE_ONLY",
+      "p95": 1245.402891,
+      "errors": 7,
+      "deletions": 4,
+      "complete": true,
+      "sha256": "14b98ce28d0b8b98c247b6f85099f421d9c89810272e718a6581aefd7b713dcf"
+    },
+    {
+      "mode": "PIECEWISE",
+      "p95": 1247.070733,
+      "errors": 7,
+      "deletions": 4,
+      "complete": true,
+      "sha256": "f9407bda0f99428aacdbad382fa1a902a9c6b73fe73bfadb370a416415b276ab"
+    }
+  ],
+  "driver": "f3fc16dea7acfe942ffe2d32af35262135f77d8f03f696f075bedcee48dd06b8",
+  "plan": "5291dbc0d025e36f137abbfae7f7ea200537d1cc75199f5801728e12ac71426e",
+  "vox_lock": "8e7d53dcc295445e05abea17123f0fe73d0d285d3290806fe126926140920a9f"
+}

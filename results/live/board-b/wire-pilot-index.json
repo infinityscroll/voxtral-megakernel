@@ -1,0 +1,36 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "engine": "2094ed6f84cd4c0684527b2575b03c04357b4f19",
+    "wire": "8ad3bc4dcfce7d9e9307a68cec248604a7f2c488"
+  },
+  "scope": "Development recordings only: two additional vLLM graph settings and selection, plus a two-server shared WebSocket pilot. Original unsuccessful PIECEWISE port attempt yielded no timings. Profiled worker proof is separate. No server-side token clock inferred. AMI IN1001 A word ends converted to 16 kHz sample offsets on the 16 s slice; see docs/live-corpus.md for CC BY 4.0 attribution.",
+  "sha256": {
+    "vllm/FULL_DECODE_ONLY/slice.json": "14b98ce28d0b8b98c247b6f85099f421d9c89810272e718a6581aefd7b713dcf",
+    "vllm/FULL_DECODE_ONLY/smoke.json": "282bf419ae423aaa1cacbad1e05cfaeed1bb69bb64282bf243f56bc6866555b1",
+    "vllm/FULL_DECODE_ONLY/times.txt": "dcdc6c1c2617774de6545337b1ad26d33c7a3ae493738275d01668ec8f8a6970",
+    "vllm/FULL_DECODE_ONLY/used_mib.txt": "032f84f322b127d271ea194f4f342be6ece2a41f5b41c5314ad50295606d1972",
+    "vllm/FULL_DECODE_ONLY/vllm-server.json": "cf9e1e4fc81a2f59a7d931973e7e4d3001f10c74dd3a57d121761c7a6b23cf1b",
+    "vllm/FULL_DECODE_ONLY/warm.json": "a070cf1ebcf1e874e5b7f26df518cde157c79b50f51882e8d52c242794b1fe53",
+    "vllm/PIECEWISE-fresh/slice.json": "f9407bda0f99428aacdbad382fa1a902a9c6b73fe73bfadb370a416415b276ab",
+    "vllm/PIECEWISE-fresh/smoke.json": "c440eb156ae0582d1a7aa11ec2169ae83395482114f096ba9b94f9829f7def6e",
+    "vllm/PIECEWISE-fresh/times.txt": "b8ee136b171db06231042f10da076a48404f0e0b3f8bb4438a8194c315bbbb09",
+    "vllm/PIECEWISE-fresh/used_mib.txt": "61797884597e1a652a49e59a866135b96f73f4e373f54969f41f5b1b3b06d987",
+    "vllm/PIECEWISE-fresh/vllm-server.json": "63daaab345bcc8d170b42570837273909c5b3b72960f4f45454d6ff0fd6105c3",
+    "vllm/PIECEWISE-fresh/warm.json": "f225c3bc7dbb8d082260bc4330f39dc51082eb896c26bbc4bcc2f7c5a720ebc7",
+    "vllm/mode-selection.json": "88aafb9d241ea01ecc1eacfd4e68fce1dc48578f8f855880b9877c3ef2f02333",
+    "vllm/reference.json": "36a7d0beaa0cf0851584165cb0a9f6382de306da066d21add23bc84e22ceffea",
+    "wire/debug/0/clock.txt": "0320512d7f06a58ae3b7533da819c4ff06c7892872b92ac16206bbc2e749bc37",
+    "wire/debug/0/server.json": "0f19706da9417aa69a0b5e0dcb34d2369a220cb3b07bb5960d39596a4ff425c8",
+    "wire/debug/0/wire/ami-IN1001-A.json.gz": "3119e8c832924132a50275094742f6a6abcc1b21296bd90290dfed34f88de137",
+    "wire/debug/0/wire/plan.json": "b1a46a0c8f1f3496ce4f32fb7358bad7a70820dc7d4189de692d43afd737693d",
+    "wire/debug/0/wire/receipt.json": "5c43b9f8698a05b51f09a1431c70bfbcc8767faf7cbfc3abe24365b130aad505",
+    "wire/debug/0/wire/warm.json.gz": "9956a98c74fdbe4d8487847577d59823ec824a567b081b1da4105e8466a4f52d",
+    "wire/debug/1/clock.txt": "ba08fd47a625ba2feeaaecbcf36d21487c0731147412a593e517ba0cd95bcdf3",
+    "wire/debug/1/server.json": "4c639fdc80384d3c92855f382c39e00e042c904301ff2d5f1383680a12bdd8b4",
+    "wire/debug/1/wire/ami-IN1001-A.json.gz": "29ade1b7d225814fa16917f7c62f83f20bb1a2b6f3eef00d022ee42860a6859b",
+    "wire/debug/1/wire/plan.json": "4f0115f1150aa5fc6f37b9575f5537a84b3c4d69f6a5c8b39676c0fefd5cc411",
+    "wire/debug/1/wire/receipt.json": "cd2b698b77278095611d4cf560f681002dd0999f1ec68e5697b483e9c352f0b4",
+    "wire/debug/1/wire/warm.json.gz": "1766751dc211e44aa757956d706ae8658891fd1a758a154c275d059ccd73cbc5"
+  }
+}
