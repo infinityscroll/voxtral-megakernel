@@ -176,6 +176,20 @@ class Native:
         self.graphs[mode]=graph
         self.position=None
 
+    def planes(self,storage=None):
+        """Logical [layer, slot, tile, column] views, no transpose kernel."""
+        s=self.kv if storage is None else storage
+        keys=s[:,0].view(L,W,K//8,8)
+        if self.plan.info().get('stripe',0):
+            values=s[:,1].view(L,K//8,W,8).transpose(1,2)
+        else:
+            values=s[:,1].view(L,W,K//8,8)
+        return keys,values
+
+    def kv_row(self,slot):
+        # Validation only. Never invoked by the step or in a timing range.
+        return torch.stack([a[:,slot].reshape(L,K) for a in self.planes()],dim=1)
+
     def start(self,cache,token,p):
         if not 0<=p<REAL.max_position or not 0<=token<V or cache.get_seq_length()!=p:
             raise ValueError('invalid prefix')
@@ -187,12 +201,14 @@ class Native:
             n=min(W-first,length)
             slices=[(first,n,0)]
             if n<length:slices.append((0,length-n,n))
+        planes=self.planes()
         for i,layer in enumerate(cache.layers):
             for j,value in enumerate((layer.keys,layer.values)):
                 if value.shape!=(1,8,length,R): raise ValueError(f'cache tensor {value.shape} at {p}')
                 src=value[0].transpose(0,1)
                 for first,n,left in slices:
-                    self.kv[i,j,first:first+n].view(n,8,R).copy_(src[left:left+n])
+                    dst=planes[j][i,first:first+n].view(n,8,R//8,8)
+                    dst.copy_(src[left:left+n].unflatten(-1,(R//8,8)))
         self.set_cursor(token,p)
 
     def set_cursor(self,token,p):

@@ -43,7 +43,7 @@ def measure(p,ref,tap,kv,engine,mode):
     if int(engine.ctrl[1])!=p+1: raise AssertionError('device position failed to advance')
     top=ref.logits.float().topk(2).values
     stats=dict(p=p,mode=mode,logits=error(engine.logits,ref.logits),hidden=error(engine.tap,tap),
-               kv=error(engine.kv[:,:,p%W,:],kv),selected=int(engine.ctrl[0]),
+               kv=error(engine.kv_row(p%W),kv),selected=int(engine.ctrl[0]),
                teacher=int(ref.logits.argmax()),margin=(top[0]-top[1]).item())
     if stats['selected']!=int(engine.logits.argmax()): raise AssertionError('wrong device greedy ID')
     failures=[k for k in ['hidden','kv','logits'] if stats[k]['rel_l2']>0.02]
@@ -68,10 +68,11 @@ def check_state(p,token,audio,stock,tc,tapped_engine,release,weights,out):
         tap.set_cursor(token,p)
         tap.step(mode,p)
         slot=p%W
-        for sl in (slice(None,slot),slice(slot+1,None)):
-            if not bitwise(tap.kv[:,:,sl],saved[:,:,sl]): raise AssertionError(f'changed an old/future row: {mode} {p}')
+        for actual,wanted in zip(tap.planes(),tap.planes(saved)):
+            for sl in (slice(None,slot),slice(slot+1,None)):
+                if not bitwise(actual[:,sl],wanted[:,sl]): raise AssertionError(f'changed an old/future row: {mode} {p}')
         stats=measure(p,expected,hidden,kv,tap,mode)
-        current=(tap.logits,tap.tap,tap.kv[:,:,slot])
+        current=(tap.logits,tap.tap,tap.kv_row(slot))
         if baseline is None: baseline=[v.clone() for v in current]
         elif not all(bitwise(a,b) for a,b in zip(baseline,current)):
             raise AssertionError(f'partition mismatch {p} {mode}')

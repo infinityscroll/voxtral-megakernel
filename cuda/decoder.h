@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_STRIPE
+#define VOX_STRIPE 0
+#endif
 #ifndef VOX_DOT_UNROLL
 #define VOX_DOT_UNROLL 3
 #endif

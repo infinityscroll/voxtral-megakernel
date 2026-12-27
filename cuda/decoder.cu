@@ -92,6 +92,16 @@ __device__ __forceinline__ void embedding(Args a){
         a.scratch[j]=(token>=0 && token<V)?bf(fp(a.head[int64_t(token)*D+j])+fp(a.audio[j])):bf(CUDART_NAN_F);
 }
 
+// Tile V into eight-column stripes: consecutive groups in one warp then
+// fetch consecutive rows of the same stripe rather than four 2-KiB strides.
+__device__ __forceinline__ int value_offset(int time,int col){
+#if VOX_STRIPE
+    return ((col/8)*W+time)*8+(col%8);
+#else
+    return time*K+col;
+#endif
+}
+
 __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
     constexpr int pairs=(Q+K)/2, jobs=pairs+K;
     if(blockIdx.x*Warps>=jobs) return;
@@ -113,7 +123,7 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
         }else{
             int idx=r-pairs;
             float v=dot<D>(w.qkv+(Q+K+idx)*D,s.tmp);
-            if(!lane()) w.values[slot+idx]=bf(v);
+            if(!lane()) w.values[value_offset(p&(W-1),idx)]=bf(v);
         }
     }
 }
@@ -171,7 +181,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
                 #pragma unroll
                 for(int j=0;j<4;++j){
                     int u=t+j*groups;
-                    sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[((first+u)&(W-1))*K+col]),sum[j]);
+                    sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),sum[j]);
                 }
             }
 #endif
@@ -179,7 +189,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
                 #pragma unroll
                 for(int j=0;j<4;++j){
                     int u=t+j*groups;
-                    if(u<length)sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[((first+u)&(W-1))*K+col]),sum[j]);
+                    if(u<length)sum[j]=fmaf(fp(s.tmp[u]),fp(w.values[value_offset((first+u)&(W-1),col)]),sum[j]);
                 }
             }
             acc=(sum[0]+sum[1])+(sum[2]+sum[3]);
@@ -194,7 +204,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             #pragma unroll 8
             for(int t=group;t<length;t+=groups){
                 int r=(first+t)&(W-1);
-                acc=fmaf(fp(s.tmp[t]),fp(w.values[r*K+col]),acc);
+                acc=fmaf(fp(s.tmp[t]),fp(w.values[value_offset(r,col)]),acc);
             }
             s.red[i]=acc;
             __syncthreads();

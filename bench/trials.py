@@ -18,6 +18,7 @@ from .validate import fill,cyclic_source
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--name',required=True)
+    ap.add_argument('--also-graphs',action='store_true')
     ap.add_argument('variants',nargs='+',help='trial name followed by colon and factor')
     args=ap.parse_args()
     out=RUN/(args.name+'.json')
@@ -42,6 +43,9 @@ def main():
         obj.graphs={}
         specs[spec]=dict(sha256=sha,capacity=obj.plan.info())
         engines[spec]=(obj,'full')
+        if args.also_graphs and name!='base':
+            obj.capture('graph')
+            engines['graph-'+spec]=(obj,'graph')
     engines['graph']=(study.native,'graph')
     engines['graph-layer']=(study.native,'graph-layer')
     rng=random.Random(2602)

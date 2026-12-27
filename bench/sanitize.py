@@ -17,7 +17,7 @@ def main():
         engine.step('full',p)
         torch.cuda.synchronize()
         assert engine.logits.isfinite().all() and int(engine.ctrl[1])==p+1
-        assert engine.kv[:,:,p%8192].count_nonzero()
+        assert engine.kv_row(p%8192).count_nonzero()
         print('synthetic production shape',p,int(engine.ctrl[0]),flush=True)
 
 

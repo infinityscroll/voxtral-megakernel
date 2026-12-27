@@ -45,7 +45,7 @@ def main():
     if opt.capture:torch.cuda.profiler.stop()
     values=[]
     for layer in range(L):
-        a=stat(e.tap[layer],hidden[layer]);k=stat(e.kv[layer,0,p%8192],kv[layer,0]);v=stat(e.kv[layer,1,p%8192],kv[layer,1]);
+        a=stat(e.tap[layer],hidden[layer]);k=stat(e.kv_row(p%8192)[layer,0],kv[layer,0]);v=stat(e.kv_row(p%8192)[layer,1],kv[layer,1]);
         values.append(dict(layer=layer,k=k,v=v,hidden=a))
         print(layer,f"hidden {a['rel_l2']:.6f} ({a['count']}) K {k['rel_l2']:.6f} ({k['count']}) V {v['rel_l2']:.6f} ({v['count']})")
     save(RUN/opt.out,dict(**identity(),clip=row['id'],position=p,token=token,forced=True,layers=values,logits=stat(e.logits,teacher.logits)))
