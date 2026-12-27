@@ -13,6 +13,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--tag',required=True)
     ap.add_argument('--skip-dense',action='store_true')
+    ap.add_argument('--all-lengths',action='store_true',help='one synthetic case per valid history length')
     opt=ap.parse_args()
     configure(); torch.manual_seed(2602)
     lib=RUN/(opt.tag+'.so')
@@ -42,11 +43,12 @@ def main():
     v=kv[1].view(K//8,W,8).transpose(0,1).reshape(W,K)
     arg=(buf.data_ptr(),kv.data_ptr(),scores.data_ptr())
     out=buf[D+Q+2*K:D+2*Q+2*K]
-    for length in (1,38,39,40,48,59,60,61,64,68,69,71,128,129,500,1024,4096,8191,8192):
+    samples=(1,38,39,40,48,59,60,61,64,68,69,71,128,129,500,1024,4096,8191,8192)
+    for length in (range(1,W+1) if opt.all_lengths else samples):
         keys=kv[0,:length].view(length,8,R).transpose(0,1).repeat_interleave(4,0).unsqueeze(0)
         values=v[:length].view(length,8,R).transpose(0,1).repeat_interleave(4,0).unsqueeze(0)
         test=[[],[],[]];ref=[[],[],[]]
-        for _ in range(32 if length<=128 else 5):
+        for _ in range(1 if opt.all_lengths else 32 if length<=128 else 5):
             q=rnd(1,H,1,R)
             s=(q@keys.transpose(2,3))*(R**-.5)
             p=nn.softmax(s,dim=-1,dtype=torch.float32).to(B)
@@ -61,7 +63,14 @@ def main():
         row=dict(length=length)
         for key,a,b in zip(('scores','attention','context_on_reference_scores'),test,ref):row[key]=summary(torch.cat(a),torch.cat(b))
         log['attention'].append(row)
-        print(length,*(row[k]['different'] for k in list(row)[1:]),flush=True)
+        if not opt.all_lengths or not length%1024:
+            print(length,*(row[k]['different'] for k in list(row)[1:]),flush=True)
+    log['totals']={key:dict(elements=sum(a[key]['elements'] for a in log['attention']),
+                          mismatches=sum(a[key]['different'] for a in log['attention']),
+                          lengths_with_mismatch=sum(a[key]['different']!=0 for a in log['attention']),
+                          worst_abs=max(a[key]['max_abs'] for a in log['attention']))
+                   for key in ('scores','attention','context_on_reference_scores')}
+    print(log['totals'],flush=True)
     save(RUN/(opt.tag+'.json'),log)
 
 
