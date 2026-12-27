@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 
-from bench.evidence import ARMS, activity, choose, decoder, lines, online, qualification
+from bench.evidence import ARMS, activity, choose, decoder, files, lines, online, qualification, streams
 from vox.assets import ROOT, load
 
 
@@ -57,6 +57,30 @@ class Evidence(unittest.TestCase):
         self.assertEqual(set(data["block_wins"]), set(ARMS) - {"full"})
         self.assertTrue(all(v == 60 for v in data["block_wins"].values()))
         self.assertLess(data["paired"][data["selected"]]["paired_percentile_95"][1], 1)
+
+    def test_quality_and_short_tape_reversal(self):
+        from bench.positions import summarize
+
+        result = files(PRO, self.meta)
+        self.assertEqual((result["timed_files"], result["files"], result["errors"]), (480, 32, []))
+        for r in result["arms"].values():
+            self.assertEqual((r["word_errors"], r["reference_words"], r["decisions"]), (21, 727, 3543))
+        timing = summarize(PRO)
+        self.assertEqual((timing["blocks_won_on_median"], timing["blocks_won_on_total"]), (20, 0))
+        self.assertEqual(timing["positions_won"], 54)
+
+    def test_all_streams_from_raw_frames(self):
+        selected = choose(load(PRO / "decoder/calibration.json"))
+        result = streams(PRO, self.meta, selected)
+        self.assertTrue(result["all_streams_match"])
+        self.assertEqual(result["decisions"], 11251)
+        self.assertTrue({"full", "layerwise", "stock", selected} <= set(result["arms"]))
+        for arm in result["arms"].values():
+            self.assertEqual(arm["ticks"], 11250)
+            self.assertEqual(sum(t["missed"] for t in arm["by_audio_minute"]), arm["missed"])
+            self.assertEqual(arm["max_age_ms"] > 80, arm["missed"] > 0)
+            self.assertIsNone(arm["total_active_gpu_s_per_audio_hour"])
+            self.assertEqual(arm["dropped"], 0)
 
     def test_bad_raw_events_are_not_averaged_away(self):
         with tempfile.TemporaryDirectory() as d:

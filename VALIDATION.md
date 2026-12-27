@@ -4,7 +4,7 @@ The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b6256
 
 | Check | Status | Command and evidence |
 |---|---|---|
-| CPU correctness and evidence replay | PASS | `scripts/cpu.sh`, `python3 -B -m vox.oracle`, `python3 -B -m bench.report --partial --check`; no GPU or downloads required. |
+| CPU correctness and evidence replay | PASS | `scripts/cpu.sh`, `python3 -B -m vox.oracle`, `python3 -B -m bench.report --check`; no GPU or downloads required. |
 | Public model and audio | PASS | `python -m vox.assets model` and `python -m vox.assets audio`. SHA-256 checked before model load. [711 tensors](results/index.json), [35 FLACs](manifests/audio.json). |
 | Build, memory and synchronization | PASS | `scripts/qualify.sh` includes `scripts/build.sh`, `bench.device_smoke`, `scripts/check.sh` and `scripts/sanitize.sh`. Native SM 120, memcheck and synccheck on both sizes, [stream and input checks](results/pro/device-smoke.json). |
 | Synthetic primitives | PASS | `scripts/ops.sh`: [all 8192 lengths, RMS, SiLU, five matrix shapes](results/pro/ops.json). This is a primitive probe; short CTA-private fusion is also tested separately on real weights. |
@@ -13,8 +13,8 @@ The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b6256
 | Real API and short online checks | PASS | `python -m bench.online_smoke --factor 3`; [full logs](results/pro/online-check.json). All-eager high-level audio generation separately **failed** with a cuBLAS error. The verified high-level path uses SDPA in the audio encoder only. |
 | Frozen decoder timing | PASS | `scripts/evaluate.sh decoder`: [30,000 event samples](results/pro/decoder/events.jsonl); [ratio interval](results/pro/decoder/comparison.json) below one. |
 | File experiment and quality | PASS; file-speed target MISSED | `scripts/evaluate.sh files`: [480 completed rows](results/pro/files/timings.jsonl), 21 edits / 727 reference words, identical sequences. The 159-node graph is faster on median files, not `full`. |
-| Long service | RUNNING | `scripts/evaluate.sh stream` equivalent per-arm commands, 11,250 paced ticks each. Separate wall-time measurements; no extrapolation from short diagnostics. |
-| Independent file follow-up | NOT RUN | Separate protocol and disjoint dev-other cohort. First study remains unchanged. |
+| Long service | PASS (five arms) | `scripts/evaluate.sh stream` equivalent per-arm commands, 11,250 paced ticks each. All 56,250 scheduled ticks on time, zero drops, identical text and all 11,251 decisions per engine. One run per arm, not a serving superiority test. [Timelines](results/pro/stream/). |
+| Independent file follow-up | RUNNING | Separate preregistration `16cd904`, implementation and independent cohort `7f9c9db`. The original tables and first binary remain unchanged. |
 | RTX 5090 | NOT RUN | Requires independent hardware validation. No desktop claim. |
 
 Earlier scalar and partial arithmetic failures are under `results/failed/`. Results on a separate Whisper model do not establish anything about this experiment. The launch and performance claims apply only to the measured hardware and workload.

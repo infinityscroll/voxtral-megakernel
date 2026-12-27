@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="627" viewBox="0 0 1120 627" role="img" aria-labelledby="title caption">
+<title id="title">Continuous audio: service latency and the 80 ms deadline</title><desc id="caption">Per-minute p99 scheduled tick to greedy ID, including the streaming frontend and encoder. One continuous replay per arm. No smoothing.</desc>
+<rect height="627" width="1120" fill="#fcfbf7"/>
+<g font-family="Helvetica Neue,Arial,sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="42.00" y="36.00" font-size="16" fill="#485650" font-weight="600" text-anchor="start">VOXTRAL MINI 4B REALTIME 2602     /     BF16     /     BATCH ONE     /     RTX PRO 6000 BLACKWELL SERVER EDITION</text>
+<text x="42.00" y="85.00" font-size="34" fill="#202922" font-weight="400" text-anchor="start" font-family="Georgia,serif">Continuous audio: service latency and the 80 ms deadline</text>
+<text x="42.00" y="119.00" font-size="17" fill="#485650" font-weight="400" text-anchor="start">One 15-minute replay per arm. Each minute contains 750 consecutive speech ticks. The x-axis follows audio, not GPU time.</text>
+<line x1="42.00" y1="139.00" x2="1078.00" y2="139.00" stroke="#202922" stroke-width="1.3"/>
+<text x="42.00" y="173.00" font-size="19" fill="#202922" font-weight="600" text-anchor="start">Scheduled tick to greedy ID, p99 (ms)</text>
+<line x1="86.00" y1="460.00" x2="746.00" y2="460.00" stroke="#d2d8d3" stroke-width="1.5"/>
+<text x="70.00" y="466.00" font-size="16" fill="#485650" font-weight="400" text-anchor="end">0</text>
+<line x1="86.00" y1="411.20" x2="746.00" y2="411.20" stroke="#d2d8d3" stroke-width="1.5"/>
+<text x="70.00" y="417.20" font-size="16" fill="#485650" font-weight="400" text-anchor="end">20</text>
+<line x1="86.00" y1="362.40" x2="746.00" y2="362.40" stroke="#d2d8d3" stroke-width="1.5"/>
+<text x="70.00" y="368.40" font-size="16" fill="#485650" font-weight="400" text-anchor="end">40</text>
+<line x1="86.00" y1="313.60" x2="746.00" y2="313.60" stroke="#d2d8d3" stroke-width="1.5"/>
+<text x="70.00" y="319.60" font-size="16" fill="#485650" font-weight="400" text-anchor="end">60</text>
+<line x1="86.00" y1="264.80" x2="746.00" y2="264.80" stroke="#485650" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="70.00" y="270.80" font-size="16" fill="#485650" font-weight="400" text-anchor="end">80</text>
+<line x1="86.00" y1="216.00" x2="746.00" y2="216.00" stroke="#d2d8d3" stroke-width="1.5"/>
+<text x="70.00" y="222.00" font-size="16" fill="#485650" font-weight="400" text-anchor="end">100</text>
+<text x="742.00" y="255.80" font-size="16" fill="#485650" font-weight="400" text-anchor="end">80 ms deadline</text>
+<text x="86.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">1</text>
+<text x="180.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">3</text>
+<text x="274.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">5</text>
+<text x="368.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">7</text>
+<text x="462.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">9</text>
+<text x="556.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">11</text>
+<text x="650.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">13</text>
+<text x="744.00" y="485.00" font-size="17" fill="#485650" font-weight="400" text-anchor="middle">15</text>
+<text x="420.00" y="516.00" font-size="17" fill="#202922" font-weight="600" text-anchor="middle">Audio minute (no smoothing)</text>
+<text x="790.00" y="208.00" font-size="17" fill="#202922" font-weight="600" text-anchor="start">Engine</text>
+<text x="1075.00" y="208.00" font-size="17" fill="#202922" font-weight="600" text-anchor="end">Missed ticks</text>
+<circle cx="86.00" cy="393.62" r="4.2" fill="#a44122"/>
+<line x1="86.00" y1="393.62" x2="133.00" y2="394.42" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="133.00" cy="394.42" r="4.2" fill="#a44122"/>
+<line x1="133.00" y1="394.42" x2="180.00" y2="386.92" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="180.00" cy="386.92" r="4.2" fill="#a44122"/>
+<line x1="180.00" y1="386.92" x2="227.00" y2="392.97" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="227.00" cy="392.97" r="4.2" fill="#a44122"/>
+<line x1="227.00" y1="392.97" x2="274.00" y2="394.33" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="274.00" cy="394.33" r="4.2" fill="#a44122"/>
+<line x1="274.00" y1="394.33" x2="321.00" y2="391.30" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="321.00" cy="391.30" r="4.2" fill="#a44122"/>
+<line x1="321.00" y1="391.30" x2="368.00" y2="393.41" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="368.00" cy="393.41" r="4.2" fill="#a44122"/>
+<line x1="368.00" y1="393.41" x2="415.00" y2="393.21" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="415.00" cy="393.21" r="4.2" fill="#a44122"/>
+<line x1="415.00" y1="393.21" x2="462.00" y2="390.30" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="462.00" cy="390.30" r="4.2" fill="#a44122"/>
+<line x1="462.00" y1="390.30" x2="509.00" y2="387.43" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="509.00" cy="387.43" r="4.2" fill="#a44122"/>
+<line x1="509.00" y1="387.43" x2="556.00" y2="387.60" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="556.00" cy="387.60" r="4.2" fill="#a44122"/>
+<line x1="556.00" y1="387.60" x2="603.00" y2="381.98" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="603.00" cy="381.98" r="4.2" fill="#a44122"/>
+<line x1="603.00" y1="381.98" x2="650.00" y2="382.42" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="650.00" cy="382.42" r="4.2" fill="#a44122"/>
+<line x1="650.00" y1="382.42" x2="697.00" y2="386.05" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="697.00" cy="386.05" r="4.2" fill="#a44122"/>
+<line x1="697.00" y1="386.05" x2="744.00" y2="382.07" stroke="#a44122" stroke-width="2.5"/>
+<circle cx="744.00" cy="382.07" r="4.2" fill="#a44122"/>
+<line x1="790.00" y1="259.00" x2="1077.00" y2="259.00" stroke="#d2d8d3" stroke-width="1"/>
+<circle cx="798.00" cy="241.00" r="5" fill="#a44122"/>
+<text x="812.00" y="247.00" font-size="17" fill="#a44122" font-weight="600" text-anchor="start">Stock eager</text>
+<text x="1075.00" y="247.00" font-size="16" fill="#202922" font-weight="400" text-anchor="end">0 / 11,250</text>
+<circle cx="86.00" cy="404.83" r="4.2" fill="#415da1"/>
+<line x1="86.00" y1="404.83" x2="133.00" y2="411.42" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="133.00" cy="411.42" r="4.2" fill="#415da1"/>
+<line x1="133.00" y1="411.42" x2="180.00" y2="408.28" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="180.00" cy="408.28" r="4.2" fill="#415da1"/>
+<line x1="180.00" y1="408.28" x2="227.00" y2="407.91" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="227.00" cy="407.91" r="4.2" fill="#415da1"/>
+<line x1="227.00" y1="407.91" x2="274.00" y2="410.29" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="274.00" cy="410.29" r="4.2" fill="#415da1"/>
+<line x1="274.00" y1="410.29" x2="321.00" y2="410.38" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="321.00" cy="410.38" r="4.2" fill="#415da1"/>
+<line x1="321.00" y1="410.38" x2="368.00" y2="409.40" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="368.00" cy="409.40" r="4.2" fill="#415da1"/>
+<line x1="368.00" y1="409.40" x2="415.00" y2="408.21" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="415.00" cy="408.21" r="4.2" fill="#415da1"/>
+<line x1="415.00" y1="408.21" x2="462.00" y2="407.65" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="462.00" cy="407.65" r="4.2" fill="#415da1"/>
+<line x1="462.00" y1="407.65" x2="509.00" y2="406.67" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="509.00" cy="406.67" r="4.2" fill="#415da1"/>
+<line x1="509.00" y1="406.67" x2="556.00" y2="404.04" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="556.00" cy="404.04" r="4.2" fill="#415da1"/>
+<line x1="556.00" y1="404.04" x2="603.00" y2="409.71" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="603.00" cy="409.71" r="4.2" fill="#415da1"/>
+<line x1="603.00" y1="409.71" x2="650.00" y2="406.85" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="650.00" cy="406.85" r="4.2" fill="#415da1"/>
+<line x1="650.00" y1="406.85" x2="697.00" y2="406.91" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="697.00" cy="406.91" r="4.2" fill="#415da1"/>
+<line x1="697.00" y1="406.91" x2="744.00" y2="408.63" stroke="#415da1" stroke-width="2.5"/>
+<circle cx="744.00" cy="408.63" r="4.2" fill="#415da1"/>
+<line x1="790.00" y1="314.00" x2="1077.00" y2="314.00" stroke="#d2d8d3" stroke-width="1"/>
+<circle cx="798.00" cy="296.00" r="5" fill="#415da1"/>
+<text x="812.00" y="302.00" font-size="17" fill="#415da1" font-weight="600" text-anchor="start">26-node graph</text>
+<text x="1075.00" y="302.00" font-size="16" fill="#202922" font-weight="400" text-anchor="end">0 / 11,250</text>
+<circle cx="86.00" cy="408.89" r="4.2" fill="#7b6a42"/>
+<line x1="86.00" y1="408.89" x2="133.00" y2="408.44" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="133.00" cy="408.44" r="4.2" fill="#7b6a42"/>
+<line x1="133.00" y1="408.44" x2="180.00" y2="409.31" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="180.00" cy="409.31" r="4.2" fill="#7b6a42"/>
+<line x1="180.00" y1="409.31" x2="227.00" y2="405.96" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="227.00" cy="405.96" r="4.2" fill="#7b6a42"/>
+<line x1="227.00" y1="405.96" x2="274.00" y2="406.66" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="274.00" cy="406.66" r="4.2" fill="#7b6a42"/>
+<line x1="274.00" y1="406.66" x2="321.00" y2="405.63" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="321.00" cy="405.63" r="4.2" fill="#7b6a42"/>
+<line x1="321.00" y1="405.63" x2="368.00" y2="407.55" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="368.00" cy="407.55" r="4.2" fill="#7b6a42"/>
+<line x1="368.00" y1="407.55" x2="415.00" y2="407.08" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="415.00" cy="407.08" r="4.2" fill="#7b6a42"/>
+<line x1="415.00" y1="407.08" x2="462.00" y2="406.78" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="462.00" cy="406.78" r="4.2" fill="#7b6a42"/>
+<line x1="462.00" y1="406.78" x2="509.00" y2="404.87" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="509.00" cy="404.87" r="4.2" fill="#7b6a42"/>
+<line x1="509.00" y1="404.87" x2="556.00" y2="401.47" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="556.00" cy="401.47" r="4.2" fill="#7b6a42"/>
+<line x1="556.00" y1="401.47" x2="603.00" y2="403.90" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="603.00" cy="403.90" r="4.2" fill="#7b6a42"/>
+<line x1="603.00" y1="403.90" x2="650.00" y2="406.06" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="650.00" cy="406.06" r="4.2" fill="#7b6a42"/>
+<line x1="650.00" y1="406.06" x2="697.00" y2="406.74" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="697.00" cy="406.74" r="4.2" fill="#7b6a42"/>
+<line x1="697.00" y1="406.74" x2="744.00" y2="409.21" stroke="#7b6a42" stroke-width="2.5" stroke-dasharray="7 3"/>
+<circle cx="744.00" cy="409.21" r="4.2" fill="#7b6a42"/>
+<line x1="790.00" y1="369.00" x2="1077.00" y2="369.00" stroke="#d2d8d3" stroke-width="1"/>
+<circle cx="798.00" cy="351.00" r="5" fill="#7b6a42"/>
+<text x="812.00" y="357.00" font-size="17" fill="#7b6a42" font-weight="600" text-anchor="start">26 launches</text>
+<text x="1075.00" y="357.00" font-size="16" fill="#202922" font-weight="400" text-anchor="end">0 / 11,250</text>
+<circle cx="86.00" cy="407.92" r="4.2" fill="#006d63"/>
+<line x1="86.00" y1="407.92" x2="133.00" y2="410.82" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="133.00" cy="410.82" r="4.2" fill="#006d63"/>
+<line x1="133.00" y1="410.82" x2="180.00" y2="410.35" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="180.00" cy="410.35" r="4.2" fill="#006d63"/>
+<line x1="180.00" y1="410.35" x2="227.00" y2="410.10" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="227.00" cy="410.10" r="4.2" fill="#006d63"/>
+<line x1="227.00" y1="410.10" x2="274.00" y2="408.72" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="274.00" cy="408.72" r="4.2" fill="#006d63"/>
+<line x1="274.00" y1="408.72" x2="321.00" y2="410.34" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="321.00" cy="410.34" r="4.2" fill="#006d63"/>
+<line x1="321.00" y1="410.34" x2="368.00" y2="410.33" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="368.00" cy="410.33" r="4.2" fill="#006d63"/>
+<line x1="368.00" y1="410.33" x2="415.00" y2="398.93" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="415.00" cy="398.93" r="4.2" fill="#006d63"/>
+<line x1="415.00" y1="398.93" x2="462.00" y2="406.88" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="462.00" cy="406.88" r="4.2" fill="#006d63"/>
+<line x1="462.00" y1="406.88" x2="509.00" y2="406.63" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="509.00" cy="406.63" r="4.2" fill="#006d63"/>
+<line x1="509.00" y1="406.63" x2="556.00" y2="406.33" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="556.00" cy="406.33" r="4.2" fill="#006d63"/>
+<line x1="556.00" y1="406.33" x2="603.00" y2="409.63" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="603.00" cy="409.63" r="4.2" fill="#006d63"/>
+<line x1="603.00" y1="409.63" x2="650.00" y2="406.17" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="650.00" cy="406.17" r="4.2" fill="#006d63"/>
+<line x1="650.00" y1="406.17" x2="697.00" y2="409.05" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="697.00" cy="409.05" r="4.2" fill="#006d63"/>
+<line x1="697.00" y1="409.05" x2="744.00" y2="408.45" stroke="#006d63" stroke-width="2.5"/>
+<circle cx="744.00" cy="408.45" r="4.2" fill="#006d63"/>
+<line x1="790.00" y1="424.00" x2="1077.00" y2="424.00" stroke="#d2d8d3" stroke-width="1"/>
+<circle cx="798.00" cy="406.00" r="5" fill="#006d63"/>
+<text x="812.00" y="412.00" font-size="17" fill="#006d63" font-weight="600" text-anchor="start">Single launch</text>
+<text x="1075.00" y="412.00" font-size="16" fill="#202922" font-weight="400" text-anchor="end">0 / 11,250</text>
+<line x1="42.00" y1="544.00" x2="1078.00" y2="544.00" stroke="#d2d8d3" stroke-width="1"/>
+<text x="42.00" y="572.00" font-size="16" fill="#485650" font-weight="400" text-anchor="start">A miss means an ID arrived more than 80 ms after scheduled audio availability, including any queue delay. No reset at repeats.</text>
+<text x="42.00" y="601.00" font-size="16" fill="#485650" font-weight="400" text-anchor="start">Live encoder state, looped public speech, local serial process. Excludes the configured 480 ms model delay and network transport.</text>
+</g>
+</svg>

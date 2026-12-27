@@ -95,7 +95,29 @@ The 159-node graph used slightly less GPU-active time than `full` in this separa
 
 ## Sustained online service
 
-Not measured in this snapshot. No sustained claim from a short burst.
+One serial, wall-paced 15-minute replay per arm on the same device. Each has 11,250 successive 80 ms deadlines. The two public development utterances repeat as PCM, **not** as precomputed features. The real processor, convolution state, encoder cache, text KV and absolute clock continue through repeats and the 8,192-position wrap. No queue reset, silence removal, skipped ticks or client-side transport. The scheduled arrival of the first cached row is zero. An ID available later than nominal arrival + 80 ms is a miss. The first 39-token prefill, the 480 ms configured model delay and final detokenization are outside steady tick-to-ID latency. This is not time to a visible word.
+
+![Per-minute p99 tick-to-ID latency](stream.svg)
+
+| Engine | Tick-to-ID p50 / p95 / p99 ms | Decoder p50 / p95 / p99 ms | Missed / 11,250 | Drops | Peak backlog | Event s/h | Useful GB/s | IDs vs stock |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Single launch | 18.97 / 20.86 / 22.01 | 5.83 / 7.00 / 7.16 | 0 (0.000%) | 0 | 0 | 260.8 | 1,279.8 | Same |
+| 26-kernel graph | 18.99 / 20.72 / 21.56 | 5.83 / 6.96 / 7.12 | 0 (0.000%) | 0 | 0 | 260.8 | 1,279.5 | Same |
+| Stock HF eager | 25.66 / 29.52 / 30.35 | 12.13 / 15.37 / 15.46 | 0 (0.000%) | 0 | 0 | 582.4 | 573.0 | Same |
+| 26 direct launches | 19.14 / 21.15 / 22.63 | 5.90 / 7.04 / 7.20 | 0 (0.000%) | 0 | 0 | 264.3 | 1,262.6 | Same |
+| 159-node graph | 19.19 / 21.24 / 21.99 | 5.86 / 6.77 / 6.98 | 0 (0.000%) | 0 | 0 | 260.8 | 1,279.5 | Same |
+
+All 11,251 decisions and text matched stock in every completed arm, without drops.
+
+| Engine | Tick-to-ID p50: min 1 → 9 → 13 → 15 (ms) | Worst tick ms | Queue p99 ms | Host start-to-submit p50 ms | Initial work ms |
+|---|---:|---:|---:|---:|---:|
+| Single launch | 18.15 → 19.71 → 19.21 → 18.94 | 37.25 | 1.071 | 12.61 | 28.64 |
+| 26-kernel graph | 18.45 → 19.63 → 19.33 → 19.23 | 34.06 | 1.075 | 12.56 | 28.12 |
+| Stock HF eager | 24.55 → 25.35 → 28.59 → 28.60 | 43.32 | 1.066 | 23.47 | 25.93 |
+| 26 direct launches | 18.63 → 19.84 → 19.40 → 18.83 | 27.56 | 1.075 | 12.74 | 27.90 |
+| 159-node graph | 17.75 → 19.49 → 19.49 → 19.69 | 28.41 | 1.072 | 12.75 | 27.99 |
+
+The PCM feed is available on schedule by construction; this cannot measure live input starvation. Host start-to-submit includes preprocessing and launch work, not just a scheduler. CUDA events are elapsed decoder spans. No GPU activity subscriber was running during these paced measurements. [Time series](../results/pro/stream/) use nearest-rank quantiles without smoothing. The figure compares the four planned arms; an additional replay, if present, is listed in the table. With one run per arm, these are observations, not confidence intervals or a general serving win. This local test does not exercise the [vLLM issue](https://github.com/vllm-project/vllm/issues/58324).
 
 ## Qualification and limits
 

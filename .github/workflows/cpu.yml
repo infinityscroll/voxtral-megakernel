@@ -13,4 +13,4 @@ jobs:
           python-version: '3.12'
       - run: scripts/cpu.sh
       - run: python -B -m vox.oracle
-      - run: python -B -m bench.report --partial --check
+      - run: python -B -m bench.report --check

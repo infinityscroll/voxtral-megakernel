@@ -23,7 +23,7 @@ Voxtral Mini 4B Realtime 2602, batch one, greedy, BF16, one six-token delay, one
 
 ![The savings associated with one cooperative launch](docs/decoder.svg)
 
-The result is specific to this board, version stack and workload. It is not an RTX 5090 measurement, a first-in-the-world claim, or evidence that a single launch always beats graphs. A continuous-stream experiment and an independently declared follow-up file study are tracked in [VALIDATION.md](VALIDATION.md); they do not change this comparison.
+The result is specific to this board, version stack and workload. It is not an RTX 5090 measurement, a first-in-the-world claim, or evidence that a single launch always beats graphs. All five 15-minute paced runs met all 56,250 scheduled deadlines with no drops and identical decisions. One launch and the selected graph had similar tick-to-ID medians (18.97 and 18.99 ms), with p99 of 22.01 and 21.56 ms. These runs do not establish a serving win. [Timeline and methods](docs/report.md#sustained-online-service). A separate, [preregistered control experiment](docs/file-retest-design.md) addresses the file loss without altering this comparison.
 
 ## Run it
 
@@ -32,7 +32,7 @@ The result is specific to this board, version stack and workload. It is not an R
 ```bash
 scripts/cpu.sh
 python3 -B -m vox.oracle
-python3 -B -m bench.report --partial --check
+python3 -B -m bench.report --check
 ```
 
 **On a prepared Linux NVIDIA host** (SM 120, native CUDA 13.2.2, PyTorch 2.15.0+cu132, Python 3.12, profiling permissions):
