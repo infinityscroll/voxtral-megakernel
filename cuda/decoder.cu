@@ -52,7 +52,8 @@ template<bool Max=false> __device__ __forceinline__ float block_reduce(float val
 
 // BF16 input -> FP32 reduction -> BF16 normalized value, gain and optional
 // time modulation separately rounded, exactly as the eager expression orders them.
-__device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Local &s){
+__device__ __forceinline__ int physical(int col);
+template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Local &s){
 #if VOX_RMS
     // Mirror the observed 512-thread, four-wide mean kernel using 256
     // workers. Fold the two virtual halves before the shared-memory tree.
@@ -75,7 +76,7 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
     for(int j=0;j<12;++j){
         int i=(j/4)*1024+4*threadIdx.x+j%4;
         B a=bf(round_b(z[j]*inv)*fp(gain[i]));
-        s.tmp[i]=scale?bf(fp(a)*fp(scale[i])):a;
+        s.tmp[Dense?physical(i):i]=scale?bf(fp(a)*fp(scale[i])):a;
     }
     __syncthreads();
 #else
@@ -89,7 +90,7 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
     for(int j=0;j<D/T;++j){
         int i=threadIdx.x+T*j;
         B a=bf(round_b(z[j]*inv)*fp(gain[i]));
-        s.tmp[i]=scale?bf(fp(a)*fp(scale[i])):a;
+        s.tmp[Dense?physical(i):i]=scale?bf(fp(a)*fp(scale[i])):a;
     }
     __syncthreads();
 #endif
@@ -102,6 +103,7 @@ __device__ __forceinline__ void mma16(float (&v)[4],unsigned x0,unsigned x1,unsi
         : "+f"(v[0]),"+f"(v[1]),"+f"(v[2]),"+f"(v[3])
         : "r"(x0),"r"(x1),"r"(x2),"r"(x3),"r"(y0),"r"(y1));
 }
+#include "packet.cuh"
 template<int N> __device__ __forceinline__ float tensor_dot(const B* row,const B* x){
     // Eight simultaneous partials. Diagonal entries correspond to matching
     // contiguous 16-wide segments; all other entries are discarded.
@@ -290,7 +292,7 @@ __device__ __forceinline__ int value_offset(int time,int col){
 }
 
 __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
-    constexpr int pairs=(Q+K)/2, jobs=pairs+K;
+    constexpr int pairs=(Q+K)/2, jobs=pairs+(VOX_PACKET?K/2:K);
     if(blockIdx.x*Warps>=jobs) return;
     norm(w.x,w.pre,nullptr,s);
     const B* angles=a.rope+int64_t(p & 131071)*R;
@@ -298,8 +300,15 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
     for(int r=warp();r<jobs;r+=stride()){
         if(r<pairs){
             int j=r%(R/2), first=(r/(R/2))*R+j;
+#if VOX_PACKET
+            const B *m=w.qkv+first*D;
+            float2 out=first<Q?packets<D,6>(m,m+(R/2)*D,s.tmp,first,first+R/2)
+                              :packets<D,16>(m,m+(R/2)*D,s.tmp,0,0);
+            float x=out.x,y=out.y;
+#else
             float x=first<Q?dot<D>(w.qkv+first*D,s.tmp,first):dot<D,16>(w.qkv+first*D,s.tmp);
             float y=first<Q?dot<D>(w.qkv+(first+R/2)*D,s.tmp,first+R/2):dot<D,16>(w.qkv+(first+R/2)*D,s.tmp);
+#endif
             if(!lane()){
                 x=round_b(x); y=round_b(y);
                 float c=fp(angles[j]),t=fp(angles[R/2+j]);
@@ -308,9 +317,19 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
                 dest[R/2]=bf(round_b(y*c)+round_b(x*t));
             }
         }else{
+#if VOX_PACKET
+            int idx=2*(r-pairs);
+            const B *m=w.qkv+(Q+K+idx)*D;
+            float2 out=packets<D,16>(m,m+D,s.tmp,0,0);
+            if(!lane()){
+                w.values[value_offset(p&(W-1),idx)]=bf(out.x);
+                w.values[value_offset(p&(W-1),idx+1)]=bf(out.y);
+            }
+#else
             int idx=r-pairs;
             float v=dot<D,16>(w.qkv+(Q+K+idx)*D,s.tmp);
             if(!lane()) w.values[value_offset(p&(W-1),idx)]=bf(v);
+#endif
         }
     }
 }
@@ -531,7 +550,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
                 if(i<delta)s.red[i]+=s.red[i+delta];
                 __syncthreads();
             }
-            if(!group)w.att[d]=bf(s.red[i]);
+            if(!group)w.att[physical(d)]=bf(s.red[i]);
         }else{
             #pragma unroll 8
             for(int t=group;t<length;t+=groups){
@@ -543,7 +562,7 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
             if(!group){
                 #pragma unroll
                 for(int j=1;j<groups;++j)acc+=s.red[cols*j+i];
-                w.att[d]=bf(acc);
+                w.att[physical(d)]=bf(acc);
             }
         }
         __syncthreads();
@@ -554,14 +573,25 @@ template<int N,bool Ordinary=false> __device__ __forceinline__ void residual(con
     // Independent ordinary kernels are faster reading this activation
     // directly. Do not make the graph inherit a cooperative-only tradeoff.
     if constexpr (VOX_SHARED && (!Ordinary || VOX_SHARED==1)) {
-    if(int(blockIdx.x)*Warps>=D)return;
+    if(int(blockIdx.x)*Warps>=(VOX_PACKET==2?D/2:D))return;
     for(int j=threadIdx.x;j<N/8;j+=T)
         reinterpret_cast<uint4*>(s.tmp)[j]=reinterpret_cast<const uint4*>(u)[j];
     __syncthreads();
     u=s.tmp;
     }
-    for(int r=warp();r<D;r+=stride()){
+    for(int r=warp();r<(VOX_PACKET==2?D/2:D);r+=stride()){
+#if VOX_PACKET==2
+        float2 v2=packets<N,(N==F?8:6)>(m+r*N,m+(r+D/2)*N,u,r,r+D/2);
+        if(!lane()){
+            B z=bf(fp(x[r+D/2])+round_b(v2.y)); x[r+D/2]=z;
+            if(tap)tap[r+D/2]=z;
+        }
+        float v=v2.x;
+#elif VOX_PACKET==1
+        float v=packets<N,(N==F?8:6),false,false>(m+r*N,nullptr,u,r,0).x;
+#else
         float v=dot<N>(m+r*N,u,r);
+#endif
         if(!lane()){
             B z=bf(fp(x[r])+round_b(v)); x[r]=z;
             if(tap)tap[r]=z;
@@ -576,7 +606,10 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
     constexpr bool stripe=VOX_WARP_ROUND && (!Ordinary || VOX_WARP_ROUND==1);
     int worker=stripe?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
     for(int r=worker;r<F;r+=stride()){
-#if VOX_DOT_TREE==8 || VOX_DOT_TREE==9
+#if VOX_PACKET
+        float2 pair=packets<D,6,true>(w.gu+r*D,w.gu+(r+F)*D,s.tmp,0,0);
+        float gate=pair.x,up=pair.y;
+#elif VOX_DOT_TREE==8 || VOX_DOT_TREE==9
         float gate=gate_dot(w.gu+r*D,s.tmp);
         float up=gate_dot(w.gu+(r+F)*D,s.tmp);
 #elif VOX_DOT_TREE==7
@@ -588,12 +621,12 @@ template<bool Ordinary=false> __device__ __forceinline__ void feedforward(Layer 
 #endif
         if(!lane()){
             float g=round_b(gate);
-            w.act[r]=bf(round_b(g/(1.f+expf(-g)))*round_b(up));
+            w.act[physical(r)]=bf(round_b(g/(1.f+expf(-g)))*round_b(up));
         }
     }
 }
 template<bool Partial=false> __device__ __forceinline__ void vocabulary(Args a,Local &s){
-    norm(a.scratch,a.gain+3*D*L,nullptr,s);
+    norm<false>(a.scratch,a.gain+3*D*L,nullptr,s);
     int best=V; float hi=-CUDART_INF_F;
     for(int r=warp();r<V;r+=stride()){
         B v=bf(dot<D,6,false>(a.head+int64_t(r)*D,s.tmp));
@@ -773,12 +806,12 @@ void invoke(Args a,int mode,int blocks,cudaStream_t stream){
     if(mode==2){
         node<0><<<D/T,T,0,stream>>>(a,0);
         for(int l=0;l<L;++l){
-            node<1><<<((Q+K)/2+K)/Warps,T,0,stream>>>(a,l);
+            node<1><<<((Q+K)/2+(VOX_PACKET?K/2:K))/Warps,T,0,stream>>>(a,l);
             node<2><<<blocks,T,0,stream>>>(a,l);
             node<3><<<Q/(T/VOX_VALUE_GROUPS),T,0,stream>>>(a,l);
-            node<4><<<D/Warps,T,0,stream>>>(a,l);
+            node<4><<<(VOX_PACKET==2?D/2:D)/Warps,T,0,stream>>>(a,l);
             node<5><<<F/Warps,T,0,stream>>>(a,l);
-            node<6><<<D/Warps,T,0,stream>>>(a,l);
+            node<6><<<(VOX_PACKET==2?D/2:D)/Warps,T,0,stream>>>(a,l);
         }
         node<7><<<V/Warps,T,0,stream>>>(a,0);
         node<8><<<1,T,0,stream>>>(a,0);

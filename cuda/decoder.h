@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_PACKET
+#define VOX_PACKET 0
+#endif
 #ifndef VOX_PROB_TREE
 #define VOX_PROB_TREE 0
 #endif
