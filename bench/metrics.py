@@ -20,13 +20,13 @@ def validate_gate(folder,meta):
         r=load(folder/(label+'.json'))
         if any(r.get(k)!=v for k,v in meta.items()): raise ValueError('unbound evidence: '+label)
         if label=='correctness':
-            if r['status']!='PASS' or r['failures'] or len(r['chain'])!=32 or len(r['greedy'])<2:
+            if r['status']!='PASS' or r.get('position_guard')!='PASS' or r['failures'] or len(r['chain'])!=32 or len(r['greedy'])<2:
                 raise ValueError('incomplete correctness gate')
             if any(d['failed'] for d in r['chain']+r['records']): raise ValueError('numeric gate')
             for delay in (6,30):
                 for mode in ('full','layerwise','graph','graph-layer'):
                     observed={d['p'] for d in r['records'] if d.get('delay')==delay and d['mode']==mode}
-                    if not {0,127,1023,4095,8191,8192,8193,16384}<=observed:
+                    if not {0,127,1023,4095,8190,8191,8192,8193,16383,16384,16385,131070,131071}<=observed:
                         raise ValueError('missing wraparound coverage')
         elif label=='trace-full':
             if r['status']!='PASS' or r['kernels']!=r['steps'] or not r['direct'] or r['steps']<2:

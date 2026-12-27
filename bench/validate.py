@@ -42,11 +42,12 @@ def tapped(model,audio,token,tc,cache):
 def measure(p,ref,tap,kv,engine,mode):
     if int(engine.ctrl[1])!=p+1: raise AssertionError('device position failed to advance')
     top=ref.logits.float().topk(2).values
+    row=engine.kv_row(p%W)
     stats=dict(p=p,mode=mode,logits=error(engine.logits,ref.logits),hidden=error(engine.tap,tap),
-               kv=error(engine.kv_row(p%W),kv),selected=int(engine.ctrl[0]),
+               kv=error(row,kv),key=error(row[:,0],kv[:,0]),value=error(row[:,1],kv[:,1]),selected=int(engine.ctrl[0]),
                teacher=int(ref.logits.argmax()),margin=(top[0]-top[1]).item())
     if stats['selected']!=int(engine.logits.argmax()): raise AssertionError('wrong device greedy ID')
-    failures=[k for k in ['hidden','kv','logits'] if stats[k]['rel_l2']>0.02]
+    failures=[k for k in ['hidden','kv','key','value','logits'] if stats[k]['rel_l2']>0.02]
     if stats['logits']['max_abs']>0.5: failures.append('logit max')
     if stats['selected']!=stats['teacher']: failures.append('argmax')
     stats['failed']=failures
@@ -131,6 +132,7 @@ def main():
     file=RUN/('smoke.json' if args.smoke else 'correctness.json')
     if file.exists(): raise FileExistsError(file)
     study=Study(args.factor)
+    if study.native.plan.info().get('phases'): raise RuntimeError('diagnostic binary is not eligible')
     pack_check(study)
     study.capture()
     details(study)
@@ -188,7 +190,7 @@ def main():
                 study.weights[2].copy_(gain)
             start=0
             state=None
-            for p in sorted({0,len(prompt(delay))-1,len(prompt(delay)),127,1023,4095,8190,8191,8192,8193,16383,16384,16385}):
+            for p in sorted({0,len(prompt(delay))-1,len(prompt(delay)),127,1023,4095,8190,8191,8192,8193,16383,16384,16385,REAL.max_position-2,REAL.max_position-1}):
                 state=fill(study.model,x,ids,p,tc,delay,start,state)
                 tokens,features=cyclic_source(x,ids,p,1,delay)
                 records=[]
@@ -201,6 +203,12 @@ def main():
                 start=p+1
                 save(file,out)
                 print('forced',delay,p,records[0]['failed'],flush=True)
+        for mode in NATIVE:
+            for p in (-1, REAL.max_position, 0):
+                try: study.native.step(mode,p)
+                except ValueError: pass
+                else: raise AssertionError('accepted out-of-order or exhausted position')
+        out['position_guard']='PASS'
     out['status']='FAIL' if out['failures'] else 'PASS'
     save(file,out)
     if out['failures']: raise SystemExit(f"{len(out['failures'])} real checks failed; see {file}")

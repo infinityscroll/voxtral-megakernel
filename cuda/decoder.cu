@@ -18,7 +18,7 @@ __device__ __forceinline__ int warp(){return int(blockIdx.x)*Warps+int(threadIdx
 __device__ __forceinline__ int stride(){return int(gridDim.x)*Warps;}
 __device__ __forceinline__ int lane(){return threadIdx.x&31;}
 struct Local {
-    alignas(16) B tmp[W]; // affine-normalized input or rounded probabilities
+    alignas(16) B tmp[VOX_SHARED?F:W]; // affine-normalized input or rounded probabilities
     float red[T];
     int ids[T];
 };
@@ -133,14 +133,31 @@ __device__ __forceinline__ void project(Args a,Layer w,Local &s,int p){
 __device__ __forceinline__ void scores(Args a,Layer w,int p){
     constexpr float scale=0.08838834764831844f;
     int length=min(p+1,W), first=p+1-length;
+#if VOX_HOIST
+    // With G warps/CTA a warp owns one four-query group throughout. Hoist
+    // the four query packets rather than reloading them for every key.
+    static_assert(Warps==G);
+    if(blockIdx.x>=length)return;
+    int g=threadIdx.x/32;
+    uint2 queries[4];
+    #pragma unroll
+    for(int j=0;j<4;++j)queries[j]=reinterpret_cast<const uint2*>(w.q+(4*g+j)*R)[lane()];
+    for(int t=blockIdx.x;t<length;t+=gridDim.x){
+        int phys=(first+t)&(W-1);
+#else
     for(int i=warp();i<G*length;i+=stride()){
         int g=i%G, t=i/G, phys=(first+t)&(W-1);
+#endif
         uint2 k=reinterpret_cast<const uint2*>(w.keys+phys*K+g*R)[lane()];
         float kv[4]={low(k.x),high(k.x),low(k.y),high(k.y)};
         #pragma unroll
         for(int j=0;j<4;++j){
             int h=4*g+j;
+#if VOX_HOIST
+            uint2 q=queries[j];
+#else
             uint2 q=reinterpret_cast<const uint2*>(w.q+h*R)[lane()];
+#endif
             float v=fmaf(kv[0],low(q.x),0.f);
             v=fmaf(kv[1],high(q.x),v); v=fmaf(kv[2],low(q.y),v); v=fmaf(kv[3],high(q.y),v);
             v=wr(v);
@@ -218,7 +235,14 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
     }
 }
 
-template<int N> __device__ __forceinline__ void residual(const B *m,const B *u,B *x,B *tap){
+template<int N> __device__ __forceinline__ void residual(const B *m,const B *u,B *x,B *tap,Local& s){
+#if VOX_SHARED
+    if(int(blockIdx.x)*Warps>=D)return;
+    for(int j=threadIdx.x;j<N/8;j+=T)
+        reinterpret_cast<uint4*>(s.tmp)[j]=reinterpret_cast<const uint4*>(u)[j];
+    __syncthreads();
+    u=s.tmp;
+#endif
     for(int r=warp();r<D;r+=stride()){
         float v=dot<N>(m+r*N,u);
         if(!lane()){
@@ -329,9 +353,9 @@ void vox_step(Args a,int first,int count){
         context(a,w,s,p); publish(grid,w.out,D*Q);
 #endif
         stamp(a,l,3);
-        residual<Q>(w.out,w.att,w.x,nullptr); publish(grid,w.gu,2*F*D); stamp(a,l,4);
+        residual<Q>(w.out,w.att,w.x,nullptr,s); publish(grid,w.gu,2*F*D); stamp(a,l,4);
         feedforward(w,s); publish(grid,w.down,D*F); stamp(a,l,5);
-        residual<F>(w.down,w.act,w.x,a.capture && !VOX_PHASES?a.capture+l*D:nullptr);
+        residual<F>(w.down,w.act,w.x,a.capture && !VOX_PHASES?a.capture+l*D:nullptr,s);
         if(l+1<first+count || l+1==L) {
 #if VOX_PREFETCH >= 3
             publish(grid,l+1<L?w.qkv+matrices:a.head,(Q+2*K)*D);
@@ -353,9 +377,9 @@ template<int Phase> __global__ void node(Args a,int l){
     if constexpr (Phase==1) project(a,w,s,a.control[1]);
     if constexpr (Phase==2) scores(a,w,a.control[1]);
     if constexpr (Phase==3) context(a,w,s,a.control[1]);
-    if constexpr (Phase==4) residual<Q>(w.out,w.att,w.x,nullptr);
+    if constexpr (Phase==4) residual<Q>(w.out,w.att,w.x,nullptr,s);
     if constexpr (Phase==5) feedforward(w,s);
-    if constexpr (Phase==6) residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr);
+    if constexpr (Phase==6) residual<F>(w.down,w.act,w.x,a.capture?a.capture+l*D:nullptr,s);
     if constexpr (Phase==7) vocabulary(a,s);
     if constexpr (Phase==8) select(a,s);
 }

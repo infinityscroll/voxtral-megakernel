@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_HOIST
+#define VOX_HOIST 0
+#endif
+#ifndef VOX_SHARED
+#define VOX_SHARED 0
+#endif
 #ifndef VOX_PHASES
 #define VOX_PHASES 0
 #endif
