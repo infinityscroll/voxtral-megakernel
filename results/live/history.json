@@ -1,0 +1,60 @@
+{
+  "status": "HISTORICAL",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "7f9c9db3be98c0c1d314f98d4ac9db659faddddd",
+  "binary_sha256": "5e69bce15e9140f2a41fed4301d23a2e7389c27a90fdcb8e06bde5947356986c",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "sha256": {
+    "online-check.json": "c3998d55c340e62f2ec9b779aede4b026834276036b6795bbb78a0383edb3757",
+    "active.json": "023deae4f72bda34535b354f96de0d49c568eab6b49035422ef9dbda2ecd0615",
+    "files/timings.jsonl": "3f9d754303df140ea2306f2efafbef4231aeaf35c42da46047c9c0c97a1adba8"
+  },
+  "scope": "200-tick unpaced PCM to host ID. Activity is a separate instrumented run. Residual is not encoder compute.",
+  "arms": {
+    "stock": {
+      "mean_service_ms": 23.019285240000023,
+      "mean_decoder_event_ms": 11.291045441627503,
+      "residual_ms": 11.72823979837252,
+      "mean_kernels": 3354,
+      "active_union_ms": 13.280708795,
+      "active_s_per_audio_hour": 597.631895775
+    },
+    "graph": {
+      "mean_service_ms": 16.650322815000013,
+      "mean_decoder_event_ms": 4.9813347339630125,
+      "residual_ms": 11.668988081037,
+      "mean_kernels": 1916,
+      "active_union_ms": 11.05940785,
+      "active_s_per_audio_hour": 497.67335325
+    },
+    "graph-layer": {
+      "mean_service_ms": 16.570781955000008,
+      "mean_decoder_event_ms": 4.9783838272094725,
+      "residual_ms": 11.592398127790535,
+      "mean_kernels": 1783,
+      "active_union_ms": 11.053121580000001,
+      "active_s_per_audio_hour": 497.3904711
+    },
+    "layerwise": {
+      "mean_service_ms": 16.613934665000016,
+      "mean_decoder_event_ms": 5.016688640117645,
+      "residual_ms": 11.59724602488237,
+      "mean_kernels": 1783,
+      "active_union_ms": 11.05547807,
+      "active_s_per_audio_hour": 497.49651315
+    },
+    "full": {
+      "mean_service_ms": 16.667655810000007,
+      "mean_decoder_event_ms": 4.938222386837006,
+      "residual_ms": 11.729433423163002,
+      "mean_kernels": 1758,
+      "active_union_ms": 11.01356481,
+      "active_s_per_audio_hour": 495.61041645
+    }
+  },
+  "full_predecessor_within_pass": {
+    "incumbent": 138,
+    "first_in_pass": 22
+  }
+}
