@@ -30,7 +30,7 @@ def encoded(model,batch,previous=None):
     return out
 
 
-def run(study,mode,source,ticks,pace):
+def run(study,mode,source,ticks,pace,*,activity=None):
     # The raw PCM is prepared ahead of time. No projected row or encoder output
     # after prefill is produced until its independent 80 ms due time.
     processor=study.processor
@@ -41,6 +41,7 @@ def run(study,mode,source,ticks,pace):
     ids=[int(state.logits.argmax())]
     if mode!='stock': study.native.start(state.cache,ids[0],CACHED)
     torch.cuda.synchronize()
+    if activity is not None:activity()
     first=(time.monotonic_ns()-start)/1e6
     events=[(torch.cuda.Event(enable_timing=True),torch.cuda.Event(enable_timing=True)) for _ in range(ticks)]
     origin=time.monotonic_ns()
@@ -67,7 +68,8 @@ def run(study,mode,source,ticks,pace):
         b.record();submitted=now()
         ids.append(int(next_id.item()))
         emit=now()
-        rows.append(Frame(i,due,begin,submitted,emit,a.elapsed_time(b),None))
+        active=activity() if activity is not None else None
+        rows.append(Frame(i,due,begin,submitted,emit,a.elapsed_time(b),active))
         if pace and (i+1)%750==0:
             print('completed audio minute',(i+1)//750,'last position',CACHED+i,'elapsed ms',round(emit,2),flush=True)
     if not rows:raise RuntimeError('no cached tick')
