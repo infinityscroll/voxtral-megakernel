@@ -43,6 +43,13 @@ def verify(base, name, include_results):
         )
         require(re.fullmatch("[0-9a-f]{64}", r["sha256"]), "invalid digest")
         archives[name][r["path"]] = r["sha256"]
+    # The archive hashes bind the original bytes. Only the portable copies of
+    # these two inventories omit the physical device UUID after validation.
+    sanitized = {}
+    inventories = {
+        "repo/.runs/release/control-inventory.json",
+        "retest/.runs/file-retest/control-inventory.json",
+    }
     parts = []
     for arc, wanted in sorted(archives.items()):
         path = base / arc
@@ -68,7 +75,18 @@ def verify(base, name, include_results):
                 require(m.isfile() and m.name not in seen, "unexpected tar member or duplicate")
                 seen.add(m.name)
                 with tar.extractfile(m) as stream:
-                    require(hashlib.file_digest(stream, "sha256").hexdigest() == wanted[m.name], m.name)
+                    if m.name in inventories:
+                        original = stream.read()
+                        require(hashlib.sha256(original).hexdigest() == wanted[m.name], m.name)
+                        record = json.loads(original)
+                        if "uuid" in record["hardware"]:
+                            del record["hardware"]["uuid"]
+                            public = (json.dumps(record, indent=2, allow_nan=False) + "\n").encode()
+                            sanitized[m.name] = hashlib.sha256(public).hexdigest()
+                    else:
+                        require(
+                            hashlib.file_digest(stream, "sha256").hexdigest() == wanted[m.name], m.name
+                        )
         require(seen == set(wanted), "missing members: " + str(set(wanted) - seen))
     matches = Counter()
     if include_results:
@@ -87,7 +105,10 @@ def verify(base, name, include_results):
                         local = hashlib.file_digest(stream, "sha256").hexdigest()
                 else:
                     local = sha(p)
-                require(by_path.get(key) == local, "public record differs from original: " + key)
+                require(
+                    sanitized.get(key, by_path.get(key)) == local,
+                    "public record differs from original: " + key,
+                )
                 matches[label] += 1
             identity = json.loads((folder / "environment.json").read_text())
             require(

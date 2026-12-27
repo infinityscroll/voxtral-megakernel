@@ -21,7 +21,7 @@ Use the [same Linux SM 120 environment](reproduction.md) for both. Use a fresh b
 
 ### Run the new kernel without the original binary
 
-The follow-up implementation and cohort were fixed at `7f9c9db3be98c0c1d314f98d4ac9db659faddddd`. The current tree also contains that CUDA source. Use a clean, separate Linux worktree and output directory, not the first study’s directory. The following commands reproduce **calibration, qualification and one full-launch demo** without needing any private binary or test-cohort recordings. A new calibration can legitimately choose a different schedule.
+The follow-up implementation and cohort were fixed at `7f9c9db3be98c0c1d314f98d4ac9db659faddddd`. Check out `9e7adab5accd2596de669c04cb08e30653a9db59` for that [public revision](source-map.md). The current tree also contains that CUDA source. Use a clean, separate Linux worktree and output directory, not the first study’s directory. The following commands reproduce **calibration, qualification and one full-launch demo** without needing any private binary or test-cohort recordings. A new calibration can legitimately choose a different schedule.
 
 ```bash
 export VOX_RUN="$PWD/.runs/new-qualification"

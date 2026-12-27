@@ -727,6 +727,10 @@ def inventory(directory, binary=None):
             any(sha(p.read_bytes()) == shared["binary_sha256"] for p in binaries),
             "binary SHA-256 mismatch",
         )
+    # read_mode verified the device UUID in both activity tables, and the
+    # identity comparison above requires the same board for every mode. Do
+    # not publish a persistent hardware identifier in the portable inventory.
+    del shared["hardware"]["uuid"]
     summary = "; ".join(
         f"{m}: {r['kernels_per_step']} " + ("via one replay" if r["graph_replays"] else "direct")
         for m, r in modes.items()

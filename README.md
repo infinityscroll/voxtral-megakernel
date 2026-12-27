@@ -4,7 +4,7 @@
 
 The kernel runs all 26 Voxtral Mini 4B Realtime 2602 text layers in BF16, updates the KV cache, writes all 131,072 logits and selects the next token on device. The launch is for a **single cached step**, not for an entire recording. The comparison is local, batch one and greedy, not an inference server benchmark.
 
-[File retest](docs/file-retest.md) · [Explore 32 speakers](docs/file-retest.html) · [First study](docs/report.md) · [Explore streaming](docs/explorer.html) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Status](VALIDATION.md)
+[File retest](docs/file-retest.md) · [Explore 32 speakers](docs/file-retest.html) · [First study](docs/report.md) · [Explore streaming](docs/explorer.html) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Source revisions](docs/source-map.md) · [Status](VALIDATION.md)
 
 ## Independent file retest
 

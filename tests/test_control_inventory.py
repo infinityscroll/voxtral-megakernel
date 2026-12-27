@@ -272,6 +272,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(ci.main([str(root), "--binary", str(binary)]), 0)
             result = json.loads(output.getvalue())
             self.assertEqual(result["status"], "PASS")
+            self.assertNotIn("uuid", result["hardware"])
             self.assertTrue(result["binary_verified"])
             self.assertEqual(original, {p: p.read_bytes() for p in root.iterdir()})
             for mode in ci.MODES:

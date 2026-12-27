@@ -34,4 +34,4 @@ python3 -B -m bench.control_inventory "$VOX_RUN/traces" --binary .build/current/
 python3 -B -m unittest tests.test_trace tests.test_control_inventory
 ```
 
-`bench.trace_result.summarize(stem)` recomputes each direct gate, including the expected negative controls. The exported SQLite files, reports and binary are **not** in Git. The lab copy is archived separately with SHA-256 digests; use a new run for independent hardware reproduction. Raw Nsight reports may contain environment metadata and should not be redistributed without review.
+`bench.trace_result.summarize(stem)` recomputes each direct gate, including the expected negative controls. The exporter checks the physical GPU UUID across device tables and traces, then omits it from the portable inventory. `session_uuid` identifies an Nsight capture, not a GPU or user account. The exported SQLite files, reports and binary are **not** in Git. The lab copy is archived separately with SHA-256 digests; use a new run for independent hardware reproduction. Raw Nsight reports may contain environment metadata and should not be redistributed without review.
