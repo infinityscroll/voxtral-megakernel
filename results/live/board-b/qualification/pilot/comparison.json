@@ -1,0 +1,35 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "55e6da59e3574533a2860ede054a357b64390757",
+  "binary_sha256": "27e8e52940a054bd94597be045ce35aa60cb0f769ac66d71b826e1afc738c04c",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "clip_id": "1673-143396-0006",
+  "clip_sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72",
+  "study": "43c04b50657006c158fadb4f4ca77d1ef65670b96cc82ee32995bcd8463c53e5",
+  "graph_control": "graph-layer",
+  "blocks": 2,
+  "steps": 8,
+  "diagnostic": true,
+  "paired": {
+    "manifest_sha256": "087be9f6586f4aaff4dbe0cfbcc1c795f21fd15f055ca146a7306af09352be12",
+    "blocks_per_context": 2,
+    "events_per_arm_per_block": 8,
+    "seed": 1759,
+    "draws": 10000,
+    "full_over_graph_median": 0.9916723001059063,
+    "paired_percentile_95": [
+      0.990856269764197,
+      0.9917849259880237
+    ],
+    "per_context_median": {
+      "short": 0.9904524711876638,
+      "medium": 0.9937249639926973,
+      "full-window": 0.991207971993993
+    },
+    "interpretation": "lower latency",
+    "scope": "decoder timing only; verify trace, correctness, precision and streaming separately"
+  },
+  "peak_allocated_bytes": 18542722560,
+  "peak_reserved_bytes": 25304236032
+}

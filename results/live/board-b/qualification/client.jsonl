@@ -1,0 +1,23 @@
+{"kind": "ready", "setup_and_warmup_ms": 608.67679, "delay_ms": 480, "decoder": "full", "audio": "eager"}
+{"kind": "partial", "text": " We", "index": 8, "audio_samples": 19400, "id_ns": 574978363340, "draining": false, "receipt_ms": 1236.575801}
+{"kind": "commit", "text": " We", "index": 11, "audio_samples": 23240, "id_ns": 575217315665, "draining": false, "receipt_ms": 1475.505162}
+{"kind": "partial", "text": " never", "index": 12, "audio_samples": 24520, "id_ns": 575298289060, "draining": false, "receipt_ms": 1556.486349}
+{"kind": "commit", "text": " never", "index": 16, "audio_samples": 29640, "id_ns": 575619947300, "draining": false, "receipt_ms": 1878.137338}
+{"kind": "partial", "text": " planned", "index": 17, "audio_samples": 30920, "id_ns": 575697871668, "draining": false, "receipt_ms": 1956.068466}
+{"kind": "commit", "text": " planned", "index": 18, "audio_samples": 32200, "id_ns": 575779219459, "draining": false, "receipt_ms": 2037.424979}
+{"kind": "partial", "text": " to", "index": 18, "audio_samples": 32200, "id_ns": 575779219459, "draining": false, "receipt_ms": 2037.503005}
+{"kind": "commit", "text": " to", "index": 21, "audio_samples": 36040, "id_ns": 576020012053, "draining": false, "receipt_ms": 2278.205135}
+{"kind": "partial", "text": " meet", "index": 22, "audio_samples": 37320, "id_ns": 576097944783, "draining": false, "receipt_ms": 2356.14089}
+{"kind": "partial", "text": " meet,", "index": 23, "audio_samples": 38600, "id_ns": 576180716333, "draining": false, "receipt_ms": 2438.927212}
+{"kind": "commit", "text": " meet,", "index": 27, "audio_samples": 43720, "id_ns": 576499247540, "draining": false, "receipt_ms": 2757.43919}
+{"kind": "partial", "text": " and", "index": 28, "audio_samples": 45000, "id_ns": 576577987246, "draining": false, "receipt_ms": 2836.184314}
+{"kind": "commit", "text": " and", "index": 30, "audio_samples": 47560, "id_ns": 576741368502, "draining": false, "receipt_ms": 2999.577759}
+{"kind": "partial", "text": " when", "index": 31, "audio_samples": 48840, "id_ns": 576820666596, "draining": false, "receipt_ms": 3078.900679}
+{"kind": "commit", "text": " when", "index": 32, "audio_samples": 49600, "id_ns": 576859224275, "draining": true, "receipt_ms": 3117.426171}
+{"kind": "partial", "text": " we", "index": 32, "audio_samples": 49600, "id_ns": 576859224275, "draining": true, "receipt_ms": 3117.506009}
+{"kind": "commit", "text": " we", "index": 35, "audio_samples": 49600, "id_ns": 576903825860, "draining": true, "receipt_ms": 3162.004721}
+{"kind": "partial", "text": " met", "index": 36, "audio_samples": 49600, "id_ns": 576918922308, "draining": true, "receipt_ms": 3177.110573}
+{"kind": "partial", "text": " met,", "index": 37, "audio_samples": 49600, "id_ns": 576936793577, "draining": true, "receipt_ms": 3195.030935}
+{"kind": "commit", "text": " met,", "index": 48, "audio_samples": 49600, "id_ns": 577123793268, "draining": true, "receipt_ms": 3382.01315}
+{"kind": "final", "text": "We never planned to meet, and when we met,", "index": 48, "audio_samples": 49600, "id_ns": 577123793268, "draining": true, "receipt_ms": 3382.135001}
+{"kind": "complete", "samples": 49600, "source_sha256": "3cb0969c9a99f0124d8f9a7eacfaedbc3ed641dfbffc29a176e039caa680d086", "commits_before_source_end": 6, "decisions": 49, "stop": "audio-cap"}

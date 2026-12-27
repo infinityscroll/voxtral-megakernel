@@ -2,6 +2,8 @@
 
 Ship **source**, not a prebuilt wheel. Build on the target host. The client keeps `vox/`, the CUDA sources, required manifests, build scripts and notices together. `scripts/dist.py` reads a literal allowlist of regular Git blobs at one `HEAD`, not your working files. It adds `.revision`; no Git history, model, recording, credentials, environment, benchmark results or binaries travel with it. Do not move the installation **after** setup: the venv, build link and library paths are host-local.
 
+[Measured outside-checkout Linux installation and first transcripts](live.md) · The receipts identify the exact archives tested, not every subsequent commit.
+
 ## Make the archive
 
 From the desired committed revision, in Bash:

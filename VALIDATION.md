@@ -1,5 +1,11 @@
 # Validation ledger
 
+## Resident application follow-up
+
+[Measurements, commands, failures and limits](docs/live.md) · [Board A](results/live/board-a/index.json) · [Board B](results/live/board-b/index.json). Two physical RTX PRO 6000 Blackwell Server Edition GPUs used **sequentially**. Keep the visits separate. Neither is an RTX 5090. A completed application smoke is not a release pass.
+
+## Historical studies
+
 The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b62565a` and [this environment](results/pro/environment.json). Native extension SHA-256 `55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896`. Run dates: 2026-12-27. One NVIDIA RTX PRO 6000 Blackwell Server Edition. No consumer GPU was measured. Commands below assume the repository root and the [pinned preparation](docs/reproduction.md).
 
 | Check | Status | Command and evidence |

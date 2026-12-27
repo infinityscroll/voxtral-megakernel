@@ -1,0 +1,23 @@
+{
+  "board": "B: NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "private_manifest_sha256": "f12ede7dd50e5d9aa1a9ae024690a78f190b6f8661d8ce387a2932cfe10a4860",
+  "scope": "Development. Not pooled with board A.",
+  "sha256": {
+    "cells-matrix/bursts.jsonl": "cc336dad9e9127379a647c0d813794700ea4003be82e482a97ef314c72ada1e7",
+    "cells-matrix/plan.json": "781a4600347bf448d663f2aecf7732b4bac74e938c825e5e5f4b7e2211d5b9b2",
+    "cells-matrix/summary.json": "8cc58687c353aa0fffd81d38c0535bb451c89221aab19e30a9501764c10a9bc9",
+    "cells-pilot/bursts.jsonl": "e94047753d658fa195750d218c5549f7862d69d2ecacf314ca4b5c0c97a83fa0",
+    "cells-pilot/plan.json": "193ddc96d67afb93bf57da50ba816cd0a87265326eb6b7bb6f996d5cb4591c70",
+    "cells-pilot/summary.json": "14aca43df0e61a741364baca4534c3afa3b6134c94e904a56e69ea9d292f2826",
+    "exact/audio-graph-profiled.json": "2b471fa334cf2a635fa4122c79038fd8ccded7217c130d1613c6133ef8dda41c",
+    "exact/audio-graph-trace.json": "b73558cc89c1fefcb4f5071ee3445f541ed52ff9cc3325f5c1b2894780fc0cb0",
+    "exact/audio-graph.json": "1e4a2e979b7954605370e06790614b063fc00e2d215d9334b8dc37f3fb069e9d",
+    "fused-eval/audio-ops-memcheck/audio-ops.json": "baf329b0197e7584240c68618e1e0e9b06cd3184e4ec64584cb1126fbc391afa",
+    "fused-eval/audio-ops-racecheck/audio-ops.json": "baf329b0197e7584240c68618e1e0e9b06cd3184e4ec64584cb1126fbc391afa",
+    "fused-eval/audio-ops-synccheck/audio-ops.json": "baf329b0197e7584240c68618e1e0e9b06cd3184e4ec64584cb1126fbc391afa",
+    "fused-eval/audio-ops.json": "a8addd41b8f495b5f769ffe5666382f6fd3d9c434d6b8162543e1dae6562b19f",
+    "fused-start/audio-ops.json": "775062ad31fa4f58563c281dee813aea438908aac6053497f5f24b6b545dc480",
+    "retained-pilot/features.json": "1b14f22af212b23f39348f8e0cb66589a8e6c060770aa5f1ca00b023f395bdb5"
+  },
+  "source_date": "2026-12-27"
+}

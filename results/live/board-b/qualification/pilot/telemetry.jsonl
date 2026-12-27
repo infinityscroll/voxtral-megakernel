@@ -1,0 +1,6 @@
+{"bucket": "short", "block": 0, "sample": {"sm_mhz": 2347.0, "memory_mhz": 12481.0, "power_w": 257.35, "temperature_c": 44.61, "memory_mib": 24977.0}}
+{"bucket": "short", "block": 1, "sample": {"sm_mhz": 2362.0, "memory_mhz": 12481.0, "power_w": 273.5, "temperature_c": 44.7, "memory_mib": 24977.0}}
+{"bucket": "medium", "block": 0, "sample": {"sm_mhz": 2400.0, "memory_mhz": 12481.0, "power_w": 311.76, "temperature_c": 43.45, "memory_mib": 24977.0}}
+{"bucket": "medium", "block": 1, "sample": {"sm_mhz": 2400.0, "memory_mhz": 12481.0, "power_w": 315.95, "temperature_c": 44.19, "memory_mib": 24977.0}}
+{"bucket": "full-window", "block": 0, "sample": {"sm_mhz": 2415.0, "memory_mhz": 12481.0, "power_w": 373.52, "temperature_c": 45.35, "memory_mib": 24977.0}}
+{"bucket": "full-window", "block": 1, "sample": {"sm_mhz": 2407.0, "memory_mhz": 12481.0, "power_w": 353.2, "temperature_c": 45.26, "memory_mib": 24977.0}}

@@ -1,0 +1,32 @@
+{
+  "status": "FAIL",
+  "variant": "padded",
+  "scope": "audio only, cyclic debug PCM, no pacing/EOF/decoder; not timing",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "role": "development",
+  "protocol_sha256": "1b94ec8f2ce7c6d5560f8b315ddf26af8142292dcd314f4121384e2438b210dc",
+  "revision": "63e0f7fe0aa8fca2487c7536cf03d17cf07f7efd",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "checkpoint_sha256": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "transformers": "5.27.1",
+  "source_sha256": {
+    "transformers.models.voxtral_realtime.modeling_voxtral_realtime": "d26e2f3761a34623500474cefef2b8220614a69fc7169061fd63fe80157577c4",
+    "transformers.cache_utils": "ecba41a19b244632e40e74569747deaa3128ea3ac16c1271dd07da6e0dfb6a2f",
+    "transformers.masking_utils": "895d12a9c84700b7b1b9c85808630e412f3b4cd30421cd67d5c44d2dc591604a",
+    "vox.audio_graph": "b9988af5f819d4540133d6828e30d2aac4449de7baab9b705aa208ad4e1fb851"
+  },
+  "clips": [
+    {
+      "id": "174-84280-0009",
+      "sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c"
+    },
+    {
+      "id": "1673-143396-0006",
+      "sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72"
+    }
+  ],
+  "checked_through_encoder_rows": 156,
+  "error": "AssertionError: at 160 encoder rows: encoder hidden differs or is nonfinite"
+}

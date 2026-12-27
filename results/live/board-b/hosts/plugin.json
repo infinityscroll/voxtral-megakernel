@@ -1,0 +1,10 @@
+{
+  "voxtral-plugin.log": {
+    "output": [
+      "CPU conversion 16000 -> 16000 Hz: 3cb0969c9a99f0124d8f9a7eacfaedbc3ed641dfbffc29a176e039caa680d086",
+      "CPU conversion 8000 -> 16000 Hz: 8131677c1ed078e09c4fec4673379e6b263b8434cd038db1e64b4f5be56fe024",
+      "voxtral (plugin == file): We never planned to meet, and when we met,"
+    ],
+    "log_sha256": "a91f46ebaac4930f11422b230d05343baabc146214338bb92d15e0a93dc0e3db"
+  }
+}

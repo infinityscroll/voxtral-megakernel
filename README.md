@@ -1,5 +1,15 @@
 # Voxtral Megakernel
 
+## Get committed words during speech
+
+[Install on Linux](docs/install.md) · [Run the live client](docs/live.md) · [Four-cell comparison](docs/live.md#where-the-milliseconds-went) · [Raw records](results/live/) · [Host integrations](docs/clients.md)
+
+`vox.online.LiveTranscriber` keeps weights and session state resident and delivers `partial`, `commit` and `final` callbacks. The [paced replay](examples/live_pcm.py) received six commits before the end of real 3.1 s speech on a warmed RTX PRO 6000. The [cold run](results/live/board-a/application/live.json) missed the live boundary. The 480 ms model delay is not service latency. The original completed-file API remains available.
+
+**Hardware:** measured on RTX PRO 6000 Blackwell Server Edition, **not** desktop RTX 5090. GPU nodes in the audio graph and host delivery are counted separately from the one-kernel text decoder. Neither a timed burst nor a file result establishes a live latency win.
+
+## Earlier file and decoder study
+
 **One direct CUDA launch per cached speech tick. Lowest median file latency of seven measured engines on a fresh 32-speaker test.** On one NVIDIA RTX PRO 6000 Blackwell Server Edition, the new kernel transcribed a file in **312.86 ms** at the median, versus **313.98 ms** for the fastest CUDA Graph and **684.72 ms** for stock HF eager text. All seven engines made identical decisions and produced identical text. The gain over the closest graph was **0.36%**, much smaller than the **54.31%** reduction versus stock.
 
 The kernel runs all 26 Voxtral Mini 4B Realtime 2602 text layers in BF16, updates the KV cache, writes all 131,072 logits and selects the next token on device. The launch is for a **single cached step**, not for an entire recording. The comparison is local, batch one and greedy, not an inference server benchmark.

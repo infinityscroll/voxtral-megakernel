@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "variant": "exact",
+  "scope": "audio only, cyclic debug PCM, no pacing/EOF/decoder; not timing",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "role": "development",
+  "protocol_sha256": "1b94ec8f2ce7c6d5560f8b315ddf26af8142292dcd314f4121384e2438b210dc",
+  "revision": "55e6da59e3574533a2860ede054a357b64390757",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "checkpoint_sha256": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "transformers": "5.27.1",
+  "source_sha256": {
+    "transformers.models.voxtral_realtime.modeling_voxtral_realtime": "d26e2f3761a34623500474cefef2b8220614a69fc7169061fd63fe80157577c4",
+    "transformers.cache_utils": "ecba41a19b244632e40e74569747deaa3128ea3ac16c1271dd07da6e0dfb6a2f",
+    "transformers.masking_utils": "895d12a9c84700b7b1b9c85808630e412f3b4cd30421cd67d5c44d2dc591604a",
+    "vox.audio_graph": "b9988af5f819d4540133d6828e30d2aac4449de7baab9b705aa208ad4e1fb851"
+  },
+  "clips": [
+    {
+      "id": "174-84280-0009",
+      "sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c"
+    },
+    {
+      "id": "1673-143396-0006",
+      "sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72"
+    }
+  ],
+  "checked_through_encoder_rows": 1564,
+  "encoder": {
+    "kind": "exact",
+    "region": "one graph per exact fill shape plus full-window graph",
+    "captures": 150,
+    "setup_ms": 5899.237559,
+    "capture_ms": 5341.382311,
+    "warmup_forwards": 152,
+    "setup_replays": 150,
+    "setup_device_cursor_check": true,
+    "replays": 352,
+    "eager_prefills": 1,
+    "prefix_positions": 156,
+    "eager_fill_ticks": 0,
+    "encoder_positions": 1564,
+    "staged_continuations": 352,
+    "blocking_h2d_continuations": 352,
+    "cuda_cast_continuations": 0,
+    "ring_bytes": 197394432,
+    "chronological_scratch_bytes": 6168576,
+    "failed": false,
+    "uncaptured": [
+      "frontend, first H2D, HF prefix and KV/conv seed",
+      "per tick: BF16 host staging + blocking H2D or same-device CUDA cast",
+      "host accounting, decoder staging, decoder and delivery"
+    ],
+    "unverified": [
+      "live numerical parity",
+      "independent graph node and copy counts",
+      "speed"
+    ],
+    "fill_replays": 149
+  },
+  "checked_continuations": 352,
+  "first_replay_position": 156,
+  "checked": "finite BF16 bit equality: final encoder, adapter, conv tails, every retained K and V; host + device positions, ring order, stable workspace and replay output pointers",
+  "peak_allocated_bytes_with_reference": 9297693184
+}

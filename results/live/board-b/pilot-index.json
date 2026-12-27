@@ -1,0 +1,14 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "source_date": "2026-12-27",
+  "scope": "Voxtral: vLLM single-request loopback and untimed encoder proof. Whisper: correctness pilots only; concurrent external compilation during these pilots. Do not use for performance.",
+  "sha256": {
+    "vllm/combined/slice.json": "d20e52ec231ecda4d99ba35bba57ac683b57f1ff54c4f1d38d7b0497ccb91261",
+    "vllm/combined/smoke.json": "e16bdad8d03e16395912ee089d2101ab45b7231d5671392572a60d9371faf1a5",
+    "vllm/combined/vllm-server.json": "9f088627379aae546355489fe2c7e0de7c52921d262e9e9a7054ebb92d1c7631",
+    "vllm/combined/warm.json": "838c3741d762ccf27f4376d12a27199d6554a0ece0c2167038dc9f1c1285e3f8",
+    "fused-encoder/audio-graph-profiled.json": "7b1396acfe34c3297c657f3ed01c1aaea728cc9602c562009c7690fe951c95dc",
+    "fused-encoder/audio-graph-trace.json": "9358d7a23929f73ee4074f80f1390cfcd8306340ea973fa23b6f57015df5faad",
+    "fused-encoder/audio-graph.json": "fbf628732a45f9b7024f46a9d64ba8662e2f404be5b421a3592ceb6a89178c11"
+  }
+}

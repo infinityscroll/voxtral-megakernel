@@ -54,3 +54,24 @@ python -B -S -m bench.live_speakers check "${common[@]}" --out "$D/paired"
 - `summary.json` → `by_delay` → `480` etc. contains `arms`, `vs_stock` at equal delay and `vs_480` for each arm's own shorter delay. Four passes yield one median per exact timed word, then a pooled nearest-rank p95 and 10,000 paired speaker draws. Inspect `stock_mismatches`, omissions, coverage and missing telemetry. `speaker_gate` uses all normalized reference words for the 80% timed fraction, no WER or deletion increase, complete input and <0.1% late scheduled-to-ID ticks. Scheduled-to-delivery tails and late counts are reported separately. A failed full primary gate blocks the shorter sweep. `delay_gate` also requires no late ticks, at least 10 ms saving, no more deletions than 480 and upper 95% WER change ≤0.005. Both gates are `null` or absent for diagnostics. Neither is a release verdict.
 
 **CPU evidence only:** `python3 -B -S -m unittest -v tests.test_live_speakers` exercises synthetic timing ledgers, order and lock rejection, a mocked serial delay sweep and timeout preservation. No real transcription, protected recordings or GPU measurements are involved.
+
+
+## Resident banks and continuous speech
+
+`VOX_CALIBRATION=resident` selects the retained-bank comparison directory rather than the initial four cells. Arm names are evaluated in declared complexity order. Move from the incumbent only for ≥1% lower median block mean and a strictly positive paired 95% lower limit. The frozen lock binds the backend, frontend, decoder, proof, feature and source hashes. Exact and fused arms reset their own already-warmed bank before each speaker. The initial setup and capture cost is in `setup.json`; per-speaker setup is the cost to reset. The 480 ms sweep gate still applies; no automatic admission of a lower delay.
+
+```bash
+# Continue the completed study folder in docs/live.md. Inspect the lock before proceeding.
+export VOX_CALIBRATION=resident
+python3 -B -m bench.live_corpus --prepare "$VOX_CORPUS"
+scripts/live-study.sh lock
+scripts/live-study.sh smoke --out "$VOX_STUDY/dev"
+scripts/live-study.sh check --out "$VOX_STUDY/dev"
+VOX_SOAK="$VOX_STUDY/soak-dev" scripts/live-study.sh soak --short
+# Protected audio: only after BOTH engines are frozen and smoke accepted.
+scripts/live-study.sh soak
+scripts/live-study.sh run --sweep --out "$VOX_STUDY/speakers"
+scripts/live-study.sh check --out "$VOX_STUDY/speakers"
+```
+
+`soak` uses the entire 900 s AMI meeting channel, two arms twice in fresh processes in seeded ABBA or BAAB order. Audit allocator samples every 750 decisions and the text cursor past wrap. It is one session, not a population confidence interval. The separate `--short` uses only the 16 s development slice. Four full speaker passes at just one delay cost at least 54 min 34 s in wall pacing; all four require ≥3 h 38 min, plus initialization and drain. The full soak requires another hour. Do not reclassify incomplete work or timeouts as successful sessions.

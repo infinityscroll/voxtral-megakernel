@@ -23,6 +23,8 @@ export PYTHONPATH="$src:$work/rt"
 
 This uses the host's actual RealtimeSTT classes, not a microphone. The model stays in a separate process: BF16, 480 ms, processor frontend, eager incremental audio, direct full decoder. Watch JSON lines as the host supplies 20 ms chunks. `partial` replaces the **uncommitted tail**; append `commit` deltas once, preserving spaces. `final` contains the complete string. `summary` reports completion, stop reason, unread samples and the SHA-256 of submitted little-endian float32 PCM. `--require-commit` fails without a nonempty commit before the last input chunk; omit it for silence or short clips. `--burst` disables pacing.
 
+The demonstration now warms on synthetic silence, resets, and checks paced commits against the last scheduled sample, not just the number of samples fed. `--cold` omits that warmup. This synchronous integration demonstration is not the independent-sender benchmark.
+
 ## Attach a streaming lane
 
 In a full recorder environment, pass `realtime_transcription_executor=engine`, `enable_realtime_transcription=True`, `use_main_model_for_realtime=False`, `sample_rate=16000` and `language=""` to `AudioToTextRecorder`. Keep the recorder inside the executor's lifetime. This lane does not supply the separate final model. The [recorder loop](https://github.com/infinityscroll/RealtimeSTT/blob/7228262e97f30063027695345395497ea49e8013/RealtimeSTT/core/realtime.py#L672-L850) polls snapshots and may stabilize text itself. Use `on_text` for Voxtral's own commits, including drain events.

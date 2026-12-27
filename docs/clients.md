@@ -47,7 +47,7 @@ These examples point to the exact proposed changes. Check each PR for upstream s
 | UltraEval-Audio | [Evaluate `voxtral-mini-4b-realtime-2602-megakernel` with a local JSONL file and `VOX_ROOT`](https://github.com/infinityscroll/UltraEval-Audio/blob/af08c094711f2bf2f01a58fedf37c27e792ee528/docs/megakernel-asr.md) | [PR 75](https://github.com/OpenBMB/UltraEval-Audio/pull/75) |
 | SpeechRecognition | [Install the shared project-owned PCM plug-in](https://github.com/infinityscroll/whisper-megakernel/blob/main/docs/host-integrations.md#speechrecognition) | [Upstream requested external distribution](https://github.com/Uberi/speech_recognition/pull/939#issuecomment-8123686924) |
 
-The integrations have CPU tests with device inference substituted. They have not been separately validated on a GPU. The measured decoder and its original hardware evidence are independent of those tests.
+The [isolated GPU checks](../results/live/board-b/hosts/) exercise the two pinned PRs and the separately installed plugin. These upstream proposals are not proof of adoption. Earlier CPU checks used substitute inference. See [application validation](live.md) for separately labeled CUDA results.
 
 ## Worker lifetime
 
