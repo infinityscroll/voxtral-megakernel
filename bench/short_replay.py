@@ -160,7 +160,7 @@ Each run paired the two schedules in 20 blocks of 100 advancing steps, starting 
         )
     out.append(
         """
-For those keys, the original schedule passed 16 partials through 16 ordered shuffles per score. The retest writes partials to **17-float shared rows** and assigns one thread per key to read and add the 16 terms in the same order. The padding separates bank addresses. This uses spare space above the live scores and one CTA barrier, not a second launch. Contiguous dots read eight BF16 elements per 128-bit transaction. The [CUDA source](../cuda/attention.cuh) preserves the observed association and rounding. The two runs had different binaries and were not interleaved. These data cannot separate the effects of compiler code generation, frequency, the transpose or the packed reads.
+For those keys, the original schedule passed 16 partials through 16 ordered shuffles per score. The retest writes partials to **17-float shared rows** and assigns one thread per key to read and add the 16 terms in the same order. The padding separates bank addresses. This uses spare space above the live scores and one CTA barrier, not a second launch. Contiguous dots request eight BF16 elements per 128-bit vector load. The [CUDA source](../cuda/attention.cuh) preserves the observed association and rounding. The two runs had different binaries and were not interleaved. These data cannot separate the effects of compiler code generation, frequency, the transpose or the packed reads.
 
 ## What about CPU submission?
 

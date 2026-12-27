@@ -59,6 +59,21 @@ class FollowupProof(unittest.TestCase):
         self.assertEqual(r["effects"]["graph-layer"]["full_faster_clips"], 31)
         self.assertEqual(min(r["effects"], key=lambda k: r["effects"][k]["reduction"]), "graph-layer")
 
+    def test_supplementary_decoder_and_short_sum(self):
+        from bench.evidence import decoder
+        from bench.positions import summarize
+
+        result = decoder(self.retest, self.current)
+        self.assertEqual((result["selected"], result["measured_events"]), ("graph", 30000))
+        self.assertEqual(
+            result["block_wins"], {"stock": 60, "graph": 60, "graph-layer": 60, "layerwise": 60}
+        )
+        self.assertEqual(summarize(self.retest)["blocks_won_on_total"], 20)
+        self.assertEqual(summarize(self.retest)["positions_won"], 94)
+        # The 159-node graph retains a small short p99 advantage. Keep it visible.
+        short = result["contexts"]["short"]
+        self.assertGreater(short["full"]["p99"], short["graph"]["p99"])
+
     def test_omitting_one_compact_probe_fails(self):
         with TemporaryDirectory() as d:
             copy = Path(d) / "retest"

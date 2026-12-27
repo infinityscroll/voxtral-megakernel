@@ -24,7 +24,11 @@ with tarfile.open(archive,mode='r:gz') as t:
         if set(p.parts)&{'.build','.data','.venv','.artifacts','.env','.runs','.git'} or p.suffix in {'.so','.wav','.flac','.bin','.o','.safetensors','.pt','.sqlite','.nsys-rep','.ncu-rep','.tgz'}:
             raise SystemExit('excluded member: '+m.name)
     if t.extractfile(prefix+'/.revision').read().decode().strip()!=sys.argv[2]:raise SystemExit('wrong source revision')
-    for name in ['README.md','LICENSE','VALIDATION.md','cuda/decoder.cu','docs/report.md','results/pro/decoder/comparison.json']:
+    for name in ['README.md','LICENSE','VALIDATION.md','cuda/decoder.cu','cuda/attention.cuh',
+                 'docs/report.md','docs/explorer.html','docs/file-retest.md','docs/file-retest.html',
+                 'docs/short-attention.svg','results/retest/decoder/comparison.json',
+                 'results/pro/decoder/comparison.json','results/retest/files/timings.jsonl',
+                 'results/archives.json','results/retest/production-memcheck.log']:
         if prefix+'/'+name not in names:raise SystemExit('missing '+name)
 with archive.open('rb') as f:value=hashlib.file_digest(f,'sha256').hexdigest()
 archive.with_suffix(archive.suffix+'.sha256').write_text(value+'  '+archive.name+'\n')

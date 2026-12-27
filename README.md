@@ -1,12 +1,42 @@
 # Voxtral Megakernel
 
-**One launch won the decoder test. A CUDA Graph won the file test.** On one NVIDIA RTX PRO 6000 Blackwell Server Edition, the BF16 kernel ran all 26 Voxtral Realtime text layers, updated the KV cache, wrote all 131,072 logits and selected the next token in one direct cooperative launch. At matched output it reduced paired decoder latency **0.70%** versus the graph selected before evaluation (95% interval **0.66–0.72%**). Most of the much larger improvement over stock came from changing the implementation, not removing layer boundaries.
+**One direct CUDA launch per cached speech tick. Lowest median file latency of seven measured engines on a fresh 32-speaker test.** On one NVIDIA RTX PRO 6000 Blackwell Server Edition, the new kernel transcribed a file in **312.86 ms** at the median, versus **313.98 ms** for the fastest CUDA Graph and **684.72 ms** for stock HF eager text. All seven engines made identical decisions and produced identical text. The gain over the closest graph was **0.36%**, much smaller than the **54.31%** reduction versus stock.
 
-[Interactive results](docs/explorer.html) · [Full report](docs/report.md) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Reproduce](docs/reproduction.md) · [Status](VALIDATION.md)
+The kernel runs all 26 Voxtral Mini 4B Realtime 2602 text layers in BF16, updates the KV cache, writes all 131,072 logits and selects the next token on device. The launch is for a **single cached step**, not for an entire recording. The comparison is local, batch one and greedy, not an inference server benchmark.
+
+[File retest](docs/file-retest.md) · [Explore 32 speakers](docs/file-retest.html) · [First study](docs/report.md) · [Explore streaming](docs/explorer.html) · [Launch proof](docs/trace.md) · [How it works](docs/native.md) · [Optimization log](docs/optimization.md) · [Status](VALIDATION.md)
+
+## Independent file retest
+
+The first kernel won the isolated decoder test but **lost on files by 2.57 ms**. After that result, we registered a [separate test](docs/file-retest-design.md), optimized short attention and host tensor checks, and selected the binary on the original calibration speaker. The new test used 32 disjoint LibriSpeech dev-other speakers. We reloaded the actual first binary alongside the new one. No engine was chosen using these files.
+
+| Engine | Median file to text | New kernel’s reduction | New kernel faster on |
+|---|---:|---:|---:|
+| **New single launch** | **312.86 ms** | — | — |
+| Captured 26 kernels | 313.98 ms | 0.36% | 31/32 |
+| 26 direct launches | 316.56 ms | 1.17% | 32/32 |
+| Original single launch | 318.71 ms | 1.84% | 32/32 |
+| Compact 133/159-node graph | 319.40 ms | 2.05% | 32/32 |
+| 159-node graph (primary control) | 320.31 ms | 2.33% | 32/32 |
+| Stock HF eager text | 684.72 ms | 54.31% | 32/32 |
+
+- **Predeclared test:** versus the 159-node graph that won the first file study, the paired 95% speaker-bootstrap interval for the median latency reduction was **1.98–2.55%**. The closest control was the captured layer implementation (secondary interval 0.05–1.04%). This is not a simultaneous significance claim about every control. The one exception was `6841-88294-0033` (2.235 s of speech): the captured graph’s five-pass median was 0.48 ms lower.
+- **Quality:** 210.15 s of audio, one warmup then five timed rotated passes per arm and file. All **1,120** timed requests matched token IDs, stops and text. Each arm had 26 edits in 548 reference words (**4.74% WER**). Medians are across the 32 within-file medians. The clock includes reading audio through final text, not model load, packing or graph capture.
+- **Evidence:** [raw timings](results/retest/files/timings.jsonl), [replay and cache checks](results/retest/correctness.json), [physical launch counts](results/retest/control-inventory.json) and [independent CUPTI repeat](results/retest/cupti.json). Both runs recorded one direct kernel on each of 48 speech steps. The new build matched the reference at every logged hidden, key, value and logit check. The original long streams below are **not** new-build measurements.
+
+### What changed on the same decoder inputs?
+
+The first build used 16 ordered shuffles to sum partial dot products at certain odd key counts. The new schedule transposes the partials into padded shared rows, lets one thread sum each row in the same order, and uses vector loads for contiguous dots. It also reads PyTorch tensor metadata natively instead of issuing Python attribute calls. The binding still checks every input. This is a combined change, not a causal estimate for any one instruction.
+
+After the files, the new build won **60/60 randomized block medians** against each of the four original controls in a separate 30,000-event replay. Its pooled decoder medians were **4.775, 4.975 and 5.777 ms** for short, medium and full-window prefixes. Its paired advantage was **2.24%** against the separately calibrated 159-node graph, **0.87%** against the captured layers, and **1.62%** against the otherwise identical 26 direct launches. The much larger gap to stock cannot be credited to removing layer boundaries.
+
+![The original and retested single launches versus the 159-node graph on the same short tape](docs/short-attention.svg)
+
+The first binary won **0/20** short-block sums against the 159-node graph; the new one won **20/20**. It did not win every tail: short p99 still favored that graph, 4.928 vs 4.934 ms. [Same-tape analysis](docs/short-attention.md) · [Replay numbers, scope and counters](docs/file-retest.md#secondary-five-arm-replay).
 
 ## First frozen experiment
 
-Voxtral Mini 4B Realtime 2602, batch one, greedy, BF16, one six-token delay, one device. Lower is better. The first three columns are pooled CUDA-event medians in milliseconds per cached step. The last column is the median across 32 warm per-file medians in milliseconds.
+The original build reduced paired median decoder latency by **0.70%** versus the graph selected before evaluation (95% interval **0.66–0.72%**). The first three columns are pooled CUDA-event medians in milliseconds per cached step. The last column is the median across 32 warm per-file medians in milliseconds. Same model, precision and six-token delay, but different file speakers, clip lengths and difficulty. Do not compare absolute times or WER across the two studies.
 
 | Engine | Positions 39–138 | 1,023–1,122 | 8,192–8,291 | File to text |
 |---|---:|---:|---:|---:|
@@ -33,9 +63,29 @@ The result is specific to this board, version stack and workload. It is not an R
 scripts/cpu.sh
 python3 -B -m vox.oracle
 python3 -B -m bench.report --check
+python3 -B -m bench.retest_metrics
+python3 -B -m bench.file_report --check
+python3 -B -m bench.retest_explorer --check
+python3 -B -m bench.short_replay --check
 ```
 
-**On a prepared Linux NVIDIA host** (SM 120, native CUDA 13.2.2, PyTorch 2.15.0+cu132, Python 3.12, profiling permissions):
+**Try the new vectorized kernel on an existing Linux NVIDIA host** (SM 120, native CUDA 13.2.2, PyTorch 2.15.0+cu132, Python 3.12, C++20 and `uv`). Use a clean checkout and a fresh result path:
+
+```bash
+export VOX_RUN="$PWD/.runs/vector-demo"
+scripts/setup.sh
+source scripts/env.sh
+source scripts/selected.sh
+python -m vox.assets model
+python -m vox.assets audio
+VOX_FILE_POLICY=3 scripts/build.sh
+python -m bench.device_smoke
+python -m bench.demo --mode full --factor "$VOX_FACTOR"
+```
+
+This is a demo, not the full suite. For calibration, requalification and the independent comparison including the original binary, follow [the second study’s commands](docs/file-retest-reproduction.md). Do not reuse a live build directory across studies.
+
+**Reproduce the first study** on a separate prepared GPU checkout with profiling permissions:
 
 ```bash
 export VOX_RUN="$PWD/.runs/independent"

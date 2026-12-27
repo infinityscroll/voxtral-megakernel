@@ -1,0 +1,131 @@
+{
+  "scope": "Private, off-machine device archives. Only aggregate counts and digests are included here, not the underlying machine manifest or profiler exports.",
+  "manifest_sha256": "634d2a88e91e97f2ac587857de7eac74e40373a46ffe4602280c36de1072b9a6",
+  "verified_files": 1662,
+  "matched_results": {
+    "pro": 38,
+    "retest": 37
+  },
+  "archives": [
+    {
+      "file": "calibration.tgz",
+      "sha256": "21d102842abeaeba60e277ea9e891299e4815732b2e004969ae8cce5f801a729",
+      "bytes": 94453847,
+      "verified_members": 680
+    },
+    {
+      "file": "failed-numeric.tgz",
+      "sha256": "f32f2dbc0d9f026d8d24fada7b9a47bc405caf109563fb398e1d2fa9660a098a",
+      "bytes": 238918,
+      "verified_members": 14
+    },
+    {
+      "file": "final.tgz",
+      "sha256": "a6f7f204c38075c77e5f5989babe6d4d78de739d100d0dddef12833368608d2d",
+      "bytes": 25254067,
+      "verified_members": 214
+    },
+    {
+      "file": "first-real.tgz",
+      "sha256": "54af56f9790bdf46893954e20016e4a80d26bf80551b052eed8d0394a697deb9",
+      "bytes": 72607,
+      "verified_members": 10
+    },
+    {
+      "file": "initial.tgz",
+      "sha256": "7fd8c58d0d6aec95b25f10be5af3916e51cb9645a24191d8d6f65a229b495177",
+      "bytes": 1521065,
+      "verified_members": 23
+    },
+    {
+      "file": "pre-eval.tgz",
+      "sha256": "f833ddb0f6ef4cb96de474616595be3554d28405c4ae5b60ae1d2a09262e53f8",
+      "bytes": 71954250,
+      "verified_members": 513
+    },
+    {
+      "file": "release-decoder.tgz",
+      "sha256": "4e50b9bf399b23a33eb5b125bcc5bea148c0930b3345db5c23581bd359a559e5",
+      "bytes": 338047,
+      "verified_members": 6
+    },
+    {
+      "file": "release-files.tgz",
+      "sha256": "a7d6309af5b5118dd04c95fe307accb0aaf9921dc700c7424b11c56ccab1c821",
+      "bytes": 49113,
+      "verified_members": 4
+    },
+    {
+      "file": "release-paced-full.tgz",
+      "sha256": "18a9cb0bd4763c212734b2d95cda6acd0863db6b6f721daa2ff8d8fd44b5bc19",
+      "bytes": 546822,
+      "verified_members": 1
+    },
+    {
+      "file": "release-paced-graph-layer.tgz",
+      "sha256": "e9a813f9eb66e012c139f09cefc68b2ac96cdb6b88fd3745e363942996157fd1",
+      "bytes": 546914,
+      "verified_members": 1
+    },
+    {
+      "file": "release-paced-graph.tgz",
+      "sha256": "90d84da639e559f9bc595547fd288869cb8e625f1009d44b5a153aa7f5de781e",
+      "bytes": 547283,
+      "verified_members": 1
+    },
+    {
+      "file": "release-paced-layerwise.tgz",
+      "sha256": "60c6c7bd9b37a602986ecd80e4ee8622e9f2138712902a943d24019fa2a82921",
+      "bytes": 547988,
+      "verified_members": 1
+    },
+    {
+      "file": "release-paced-stock.tgz",
+      "sha256": "bea2f6b053938f609a2ac988d118d115c80d889a5a1dc53cf049e27910f72d50",
+      "bytes": 546348,
+      "verified_members": 1
+    },
+    {
+      "file": "release-qualification.tgz",
+      "sha256": "7f149e0c776b966f334a9e8a4ad99e0d51bff5ecf81fb3874776f5e53e7dc935",
+      "bytes": 2785806,
+      "verified_members": 38
+    },
+    {
+      "file": "release-short.tgz",
+      "sha256": "f73e48feb27d6bff8c7e4ed0825fd42f4d3cda83b47725987ecc5784b99b9a50",
+      "bytes": 440649,
+      "verified_members": 11
+    },
+    {
+      "file": "retest-decoder.tgz",
+      "sha256": "20f9acb8bdbaed577c0288c80c01347a1003edcb9de57c1d1eb200af295e673f",
+      "bytes": 335190,
+      "verified_members": 6
+    },
+    {
+      "file": "retest-files.tgz",
+      "sha256": "d72fffbc2ff4a7f0c2d74c88e04f77374d2a4c73b008f0148402675c4509a0b5",
+      "bytes": 101821,
+      "verified_members": 5
+    },
+    {
+      "file": "retest-proof.tgz",
+      "sha256": "3dad9639c894f6db450daf37281a6c650839d7bcefa47a5dfc9c8f04d21a5b59",
+      "bytes": 3890414,
+      "verified_members": 54
+    },
+    {
+      "file": "v32-after.tgz",
+      "sha256": "cdcac63df0d9798935fbc1139efc449d00d778016df4ffba7788625839432b40",
+      "bytes": 334199,
+      "verified_members": 31
+    },
+    {
+      "file": "v32-gates.tgz",
+      "sha256": "83289c6aaa2200878abe46d4e149ceae569f632cac39d15e057912747d1a46ef",
+      "bytes": 2395233,
+      "verified_members": 48
+    }
+  ]
+}

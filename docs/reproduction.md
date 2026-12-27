@@ -13,9 +13,13 @@ python3 -B -m vox.oracle
 python3 -B -m bench.report --check
 ```
 
+For the [follow-up](file-retest-reproduction.md) use `python3 -B -m bench.retest_metrics`, `python3 -B -m bench.file_report --check`, `python3 -B -m bench.retest_explorer --check` and `python3 -B -m bench.short_replay --check`. These use only the read-only result records in this checkout. Run the report commands from the current evidence tree, not a historical CUDA checkout.
+
 `bench.report` with no `--check` rewrites the Markdown, SVG and JSON summaries in `docs/`. It checks recorded identities, numerical gates, event counts and block order, graph selection, paired arrays, file passes, transcripts and per-tick accounting. This is not hardware validation. Re-parsing actual profiler exports requires the separate raw capture bundle, as described in [trace.md](trace.md).
 
 ## Clean GPU path
+
+The first experiment ran at `e40d57a20d716ab6bf08d4491f5f0abe2b62565a`; the follow-up ran at `7f9c9db3be98c0c1d314f98d4ac9db659faddddd`. Use a clean worktree at the corresponding revision for the historical source. The current tree ships both schedules and additional reporting tools. A rebuilt module is a new binary, even on the same hardware, unless its SHA-256 matches. A plain source tarball does not include Git history.
 
 One visible SM 120 NVIDIA GPU. The tested machine was **one RTX PRO 6000 Blackwell Server Edition**, Linux x86-64, driver 620.70.10. Use the study’s image `docker.io/pytorch/pytorch:2.15.0-cuda13.2-cudnn9-devel` with CUDA 13.2.2, PyTorch 2.15.0+cu132 and Python 3.12.3. The tag alone is not a guarantee against upstream image drift; compare the [observed environment](../results/pro/environment.json). Provide `uv` (tested 0.13.6), `nvcc`, `cuobjdump`, a C++17 host compiler, CUDA headers, CUPTI, Compute Sanitizer, Nsight Systems and Compute with access to performance counters. The loader uses the image’s PyTorch and [version-pinned additional packages](../manifests/linux.lock). `uv` installs them into an isolated project virtual environment with access to the base image. No runtime downloads of vendor model code or third-party replacement kernels.
 

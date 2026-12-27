@@ -14,3 +14,7 @@ jobs:
       - run: scripts/cpu.sh
       - run: python -B -m vox.oracle
       - run: python -B -m bench.report --check
+      - run: python -B -m bench.retest_metrics
+      - run: python -B -m bench.file_report --check
+      - run: python -B -m bench.retest_explorer --check
+      - run: python -B -m bench.short_replay --check
