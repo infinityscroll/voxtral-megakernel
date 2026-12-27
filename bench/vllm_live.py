@@ -61,6 +61,8 @@ def server_args(record):
         '--served-model-name', record['alias'], '--config-format', 'mistral', '--load-format', 'mistral',
         '--tokenizer-mode', 'mistral', '--dtype', 'bfloat16', '--kv-cache-dtype', 'auto',
         '--max-model-len', str(MAX_LEN), '--max-num-seqs', '1', '--no-enable-prefix-caching',
+        # Do not allocate a fraction of a 96 GiB development card for one speaker.
+        '--kv-cache-memory-bytes', str(8 * 2**30), '--max-num-batched-tokens', '2048',
         '--performance-mode', record['performance_mode'], '--compilation-config',
         json.dumps({'cudagraph_mode': record['graph_request']}),
     ] + (['--cudagraph-metrics'] if record['metrics'] else [])
