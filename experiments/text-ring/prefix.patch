@@ -1,0 +1,135 @@
+diff --git a/vox/runtime.py b/vox/runtime.py
+--- a/vox/runtime.py
++++ b/vox/runtime.py
+@@ -319,22 +319,37 @@
+         )
+
+     def start(self, cache, token, p):
+-        if not 0 <= p < REAL.max_position or not 0 <= token < V or cache.get_seq_length() != p:
++        if type(p) is not int or not 0 <= p < REAL.max_position or type(token) is not int or not 0 <= token < V:
++            raise ValueError("invalid cursor")
++        if cache.get_seq_length() != p:
+             raise ValueError("invalid prefix")
+         length = min(p, W - 1)
++        # Validate every source before writing into a possibly live workspace.
++        pairs = [(getattr(layer, "keys", None), getattr(layer, "values", None)) for layer in cache.layers]
++        if len(pairs) != L and not (p == 0 and not pairs):
++            raise ValueError("invalid prefix layer count")
++        for i, pair in enumerate(pairs):
++            if p == 0 and pair[0] is None and pair[1] is None:
++                continue  # Uninitialized cache: no history to import.
++            for value in pair:
++                if (
++                    not isinstance(value, torch.Tensor)
++                    or value.layout != torch.strided
++                    or value.is_meta
++                    or value.shape != (1, REAL.kv_heads, length, R)
++                ):
++                    raise ValueError(f"invalid cache tensor in layer {i} at {p}")
++        if not p:
++            return self.set_cursor(token, p)
+         offset = p - length
+-        slices = []
+-        if length:
+-            first = offset % W
+-            n = min(W - first, length)
+-            slices = [(first, n, 0)]
+-            if n < length:
+-                slices.append((0, length - n, n))
++        first = offset % W
++        n = min(W - first, length)
++        slices = [(first, n, 0)]
++        if n < length:
++            slices.append((0, length - n, n))
+         planes = self.planes()
+-        for i, layer in enumerate(cache.layers):
+-            for j, value in enumerate((layer.keys, layer.values)):
+-                if value.shape != (1, 8, length, R):
+-                    raise ValueError(f"cache tensor {value.shape} at {p}")
++        for i, pair in enumerate(pairs):
++            for j, value in enumerate(pair):
+                 src = value[0].transpose(0, 1)
+                 for first, n, left in slices:
+                     step = 4 if j and self.plan.info().get("stripe") == 2 else 1
+diff --git a/tests/test_native_prefix.py b/tests/test_native_prefix.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_native_prefix.py
+@@ -0,0 +1,77 @@
++"""Exercise the real Native.start copy path on a small CPU ring; no model or extension."""
++
++from importlib.metadata import PackageNotFoundError, version
++from importlib.util import find_spec
++from types import SimpleNamespace as NS
++import unittest
++from unittest.mock import patch
++
++try:
++    PINNED = version('transformers') == '5.27.1' and all(find_spec(x) for x in ('torch', 'soundfile'))
++except PackageNotFoundError:
++    PINNED = False
++
++
++@unittest.skipUnless(PINNED, 'optional CPU prefix tests need the pinned runtime dependencies')
++class PrefixTests(unittest.TestCase):
++    def setUp(self):
++        from vox import runtime as rt
++
++        self.rt = rt
++        self.enterContext(patch.object(rt, 'W', 8))
++        native = self.native = rt.Native.__new__(rt.Native)
++        native.plan = NS(info=lambda: {'stripe': 1})
++        native.kv = rt.torch.full((rt.L, 2, rt.W, rt.K), -1, dtype=rt.B)
++        native.ctrl = rt.torch.tensor([7, 5], dtype=rt.torch.int32)
++        native.position = 5
++
++    def prefix(self, p):
++        rt = self.rt
++        rows = rt.torch.arange(max(0, p - rt.W + 1), p, dtype=rt.B).view(1, 1, -1, 1)
++        keys = rows.expand(1, 8, rows.size(2), rt.R)
++        return NS(get_seq_length=lambda: p, layers=[NS(keys=keys, values=keys + 16) for _ in range(rt.L)])
++
++    def test_invalid_is_atomic(self):
++        for fault in ('short', 'extra', 'keys', 'values', 'missing', 'meta', 'position', 'token', 'length'):
++            with self.subTest(fault=fault):
++                self.native.kv.fill_(-1)
++                self.native.set_cursor(7, 5)
++                cache = self.prefix(10)
++                if fault == 'short':
++                    cache.layers.pop()
++                elif fault == 'extra':
++                    cache.layers.append(cache.layers[-1])
++                elif fault == 'keys':
++                    cache.layers[-1].keys = cache.layers[-1].keys[:, :-1]
++                elif fault == 'values':
++                    cache.layers[-1].values = cache.layers[-1].values[:, :, :-1]
++                elif fault == 'missing':
++                    del cache.layers[-1].values
++                elif fault == 'meta':
++                    cache.layers[-1].values = cache.layers[-1].values.to('meta')
++                elif fault == 'length':
++                    cache.get_seq_length = lambda: 9
++                with self.assertRaises(ValueError):
++                    self.native.start(cache, 1.5 if fault == 'token' else 1, 10.0 if fault == 'position' else 10)
++                self.assertTrue((self.native.kv == -1).all())
++                self.assertEqual(self.native.ctrl.tolist(), [7, 5])
++                self.assertEqual(self.native.position, 5)
++
++    def test_complete_and_wrapped(self):
++        for p in (4, 10):
++            self.native.kv.fill_(-1)
++            self.native.start(self.prefix(p), 11, p)
++            for j, plane in enumerate(self.native.planes()):
++                expected = [-1] * self.rt.W
++                for t in range(max(0, p - self.rt.W + 1), p):
++                    expected[t % self.rt.W] = t + 16 * j
++                self.assertTrue((plane == self.rt.torch.tensor(expected)[None, :, None, None]).all())
++            self.assertEqual(self.native.ctrl.tolist(), [11, p])
++            self.assertEqual(self.native.position, p)
++
++    def test_empty(self):
++        for layers in ([], [NS(keys=None, values=None)] * self.rt.L, self.prefix(0).layers):
++            self.native.start(NS(get_seq_length=lambda: 0, layers=layers), 1, 0)
++            self.assertTrue((self.native.kv == -1).all())
++            self.assertEqual(self.native.ctrl.tolist(), [1, 0])
++            self.assertEqual(self.native.position, 0)

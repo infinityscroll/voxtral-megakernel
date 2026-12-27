@@ -1,0 +1,35 @@
+resident/summary.json 59a659d56625e1d7df2f4992b71316b6048fafdca59f3ea98fcaaaae07d0cfc4
+fill gather read+write B 35622223872 append read+write B 312475648 gather MiB/tick 228.0
+full gather read+write B 20134232064 append read+write B 106954752 gather MiB/tick 376.5
+Per-tick means ms: encoder GPU union, encoder kernels time, encoder memset time, encoder host, decoder GPU union, phase wall per tick. Counts = encoder kernels:frequency.
+trace/live-exact-full-cached.profile.json 266ad2c9654b85777b6340f6bf368d3b2410fff8e1114f156c0777b9cab16a4d
+trace/live-exact-full-cached.json fd3a1cabacf0c921e52cdb9d446f3ebb4f6cc3a558fd462d8a71927a6e039bda
+exact/audio-graph-trace.json 84f2f067cd181e4402d9244a1bcf13e1be3db4e937bfd60ef7d382e3c1051e4f
+resident median block means (ms), fill/full 10.612909231543625 11.344145588235294
+exact filling 5.153763 5.124512 0.02889 0.39291 4.865828 10.776018 {1737: 74, 1801: 74, 1739: 1}
+exact full 5.753838 5.730805 0.022676 0.459097 4.980075 11.773467 {1802: 51}
+0 38 4.751371 {1737: 19, 1801: 19}
+1 38 4.987173 {1737: 19, 1801: 19}
+2 38 5.292504 {1737: 19, 1801: 19}
+3 35 5.620882 {1737: 17, 1801: 17, 1739: 1}
+8n 74 5.109827 {1737: 74}
+8n+4 74 5.190321 {1801: 74}
+752 1 5.699751 {1739: 1}
+753 51 5.753838 {1802: 51}
+trace/live-fused-full-cached.profile.json 298e481f94947f5c2ded5deffd85a349e89e6563deb9cf95215f260315da403e
+trace/live-fused-full-cached.json e7b3c436bc847129d8a5dc5c65c0ff329f50c73847be01701552fa7fc6fca5e7
+fused/audio-graph-trace.json c7114c1c57d77b1d722c1e8a1d0cd81dc65351087ba3561cd46e4d1e5f7be602
+resident median block means (ms), fill/full 9.190931845637584 9.86416462745098
+fused filling 3.948532 3.926468 0.021681 0.29368 4.881628 9.413865 {865: 148, 867: 1}
+fused full 4.529264 4.507293 0.021586 0.225189 4.996611 10.100012 {867: 51}
+0 38 3.533927 {865: 38}
+1 38 3.789601 {865: 38}
+2 38 4.091164 {865: 38}
+3 35 4.41637 {865: 34, 867: 1}
+8n 74 3.938516 {865: 74}
+8n+4 74 3.950723 {865: 74}
+752 1 4.527588 {867: 1}
+753 51 4.529264 {867: 51}
+audio_graph.py SHA256 29579d3a6375a0572cd36bca35d9dd47020dfeb1e97b64ad76b7fe77dffe7425
+PASS CPU BF16 raw bits; one layer; prefix 156; ticks 200 including 149 fills and wrapped full windows
+PASS CPU BF16 raw bits; one layer; prefix 156; ticks 217 including 149 fills and wrapped full windows

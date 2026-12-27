@@ -76,3 +76,8 @@ The local 15 ms p99 goal was **missed** on these packets. The nominal continuati
 [Matched 320- and 40-sample captures](../results/live/board-b/cadence/) were run separately on the same 16 s development excerpt. Holding the selected model, all IDs, 480 ms delay and stop fixed, the p99 scheduled-to-ID was 19.25 ms for 20 ms packets and 11.59 ms for 2.5 ms packets, with zero late ticks in either visit. The p95 committed-word latency moved only from 1161.02 to 1153.56 ms. This is a scheduling diagnostic, not a replacement for the primary 320-sample clock or evidence of a faster GPU kernel.
 
 **Published build recheck** on B: [outside-checkout receipts](../results/live/board-b/package/) for `d6dbb708a17232048d2476b2d3917b0732c4cb13`. A fresh installation took 50.05 s from setup start through the first file check, with local model caches. The separate audio-op build, standalone streaming demo and unpaced checks completed from outside the installed tree. These are different binary hashes from the research screen.
+
+
+## Further work, outside this comparison
+
+A [separate time and traffic analysis](../experiments/direct-fill/README.md) checks a fill-only chronological view on CPU. A [text ring audit](../experiments/text-ring/README.md) checks host-side rollover and provides a patch to reject incomplete low-level prefixes. Neither changes the benchmark or establishes a speedup. The [gated scheduler](capacity.md) is for future authorized runs only; failed single-stream quality or tail latency stops admission.

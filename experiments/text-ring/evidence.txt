@@ -1,0 +1,45 @@
+cuda/decoder.h ad1f81ac7a740fe23d1c873337fbeda15fe204ee958360cf14d1980674df2c2e
+cuda/decoder.cu 7b888f905fbb1839b13b036394833a53f940e699069116b0118f6343e4b526b7
+cuda/bindings.cpp a39b7323dab0e588a7a0a769bf4c56b1cef8b979dd3e508bd39ac99daea7d982
+cuda/attention.cuh 592b49fc39d5d9b3f175fc50325ccb046757ab29499f88d826269196bb0d70bf
+cuda/packet.cuh 7d715a9b2e9c30defa9a8945b9533212d500e6e757068f9cb305b90ed87304b4
+vox/runtime.py 68f3eddd784a670f4c2f7f09b3ffd510b7a31abb67d5e193f05e38956d3a199f
+vox/stream.py 643381bb82fd918d97369d5b0003bdc6a5353269688b5d6c9f5a7050f6c6c89e
+vox/contract.py de02b4717d3e8f7a35cdc0e6350ffabf6556358d8a5c95ebc210dcbbc5dc5cc7
+gap: Native.start accepted synthetic 25-layer prefix; layer 25 untouched
+full host dispatch and exhaustion OK
+layerwise host dispatch and exhaustion OK
+layer-pair host dispatch and exhaustion OK
+graph-layer host dispatch and exhaustion OK
+graph-pair host dispatch and exhaustion OK
+graph host dispatch and exhaustion OK
+graph-compact host dispatch and exhaustion OK
+rejected host stale
+rejected host future
+rejected device stale (external invariant, not host guard)
+p 0 slot 0 visible 0 0 den workers 32 PV groups 2
+p 38 slot 38 visible 0 38 den workers 32 PV groups 32
+p 39 slot 39 visible 0 39 den workers 32 PV groups 2
+p 127 slot 127 visible 0 127 den workers 32 PV groups 32
+p 128 slot 128 visible 0 128 den workers 32 PV groups 32
+p 2047 slot 2047 visible 0 2047 den workers 32 PV groups 16
+p 2048 slot 2048 visible 0 2048 den workers 1024 PV groups 16
+p 8190 slot 8190 visible 0 8190 den workers 1024 PV groups 16
+p 8191 slot 8191 visible 0 8191 den workers 1024 PV groups 32
+p 8192 slot 0 visible 1 8192 den workers 1024 PV groups 32
+rejected K stale
+rejected K future
+rejected V stale
+rejected V future
+rejected RoPE modulo W
+rejected missing denominator split
+rejected duplicated PV split
+p 8193 slot 1 visible 2 8193 den workers 1024 PV groups 32
+p 16383 slot 8191 visible 8192 16383 den workers 1024 PV groups 32
+p 16384 slot 0 visible 8193 16384 den workers 1024 PV groups 32
+p 16385 slot 1 visible 8194 16385 den workers 1024 PV groups 32
+p 65537 slot 1 visible 57346 65537 den workers 1024 PV groups 32
+p 131070 slot 8190 visible 122879 131070 den workers 1024 PV groups 32
+p 131071 slot 8191 visible 122880 131071 den workers 1024 PV groups 32
+full ring BF16 bytes: useful KV 872415232 append 106496 source KV 2181038080 pair-sharing KV 1308622848
+PASS CPU model only
