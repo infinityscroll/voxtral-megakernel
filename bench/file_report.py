@@ -6,7 +6,7 @@ import json
 
 from vox.assets import ROOT, load
 from .cohort import DESIGN
-from .evidence import qualification, decoder, telemetry
+from .evidence import STUDY, activity, decoder, online, profile, qualification, telemetry
 from .retest_metrics import verify
 from .report import NAMES, delta
 
@@ -26,7 +26,11 @@ POLICIES = {
 
 def analyze(folder, first):
     score, checks, selection = verify(folder, first)
+    identity, _ = qualification(folder)
     data = dict(
+        active=activity(folder, identity),
+        online=online(folder, identity),
+        profile=profile(folder, identity),
         score=score,
         checks=checks,
         choice=selection["selected"],
@@ -39,8 +43,10 @@ def analyze(folder, first):
     )
     data["decoder"] = None
     if (folder / "decoder/comparison.json").is_file():
-        identity, _ = qualification(folder)
         data["decoder"] = decoder(folder, identity)
+        data["decoder"]["telemetry"] = telemetry(
+            folder, "decoder", STUDY["blocks"] * len(STUDY["buckets"])
+        )
     return data
 
 
@@ -113,6 +119,26 @@ Full-vs-incumbent reduction on these same new files: **{100*first['reduction']:+
     )
     for key, val in data["checks"]["controls"].items():
         out.append(f"| {LABELS[key]} | {val['per_tick']} | {val['total']:,} | {val['ticks']} |")
+    m = data["memory"]
+    cap = data["checks"]["capacity"]
+    counters = data["profile"]
+    out.append(
+        f"""
+The retest used {cap['grid']} resident CTAs of {cap['threads']} threads, {cap['registers']} registers per thread, {cap['shared_bytes']:,} bytes static shared memory per CTA and {cap['local_bytes']} local bytes per thread. The first binary used eight local bytes per thread. A separate [Nsight Compute profile at position 39](../results/retest/profile/counters.csv) measured {counters['dram_reads']:,.0f} bytes read and {counters['dram_writes']:,.0f} bytes written at DRAM, {counters['dram_peak']:.2f}% of peak sustained throughput. This profile is not a latency sample.
+
+File-process PyTorch high-water marks: {m['peak_allocated_bytes']/2**30:.2f} GiB allocated, {m['peak_reserved_bytes']/2**30:.2f} GiB reserved. They include shared setup and all arms, not per-engine peaks. [Between-clip telemetry](../results/retest/files/telemetry.jsonl) has {data['telemetry']['observed']} samples. Clocks were not locked.
+
+### Separate short online diagnostics
+
+The high-level API, stock text and the new single launch agreed on {data['online']['decisions']} demo IDs with SDPA for the incremental audio encoder only. A 200-tick unpaced burst and a **separate** instrumented 200-tick CUPTI run used the five original engine types. Active s/h is the union of device kernel, copy and clear intervals across the online pipeline, scaled from 16 seconds of steady audio. It is not a wall-clock hour or a decoder event total. [Online samples](../results/retest/online-check.json) · [Activity counts](../results/retest/active.json).
+
+| Engine | Burst decoder p50 ms | Burst service p50 ms | Active s/h |
+|---|---:|---:|---:|"""
+    )
+    for name, sample in data["online"]["samples"]["burst"].items():
+        out.append(
+            f"| {LABELS[name]} | {sample['decoder_ms']['p50']:.3f} | {sample['service_ms']['p50']:.3f} | {data['active'][name]:.2f} |"
+        )
     if data["decoder"]:
         d = data["decoder"]
         selected = d["selected"]
@@ -121,14 +147,29 @@ Full-vs-incumbent reduction on these same new files: **{100*first['reduction']:+
             f"""
 ## Secondary five-arm replay
 
-After completing the protected file comparison, we repeated the original three-context protocol for the new build. This supplementary test does **not** add the incumbent or compact graph to the five-arm tape. Paired reduction versus the separately selected {LABELS[selected]}: {e:+.2f}% [{l:+.2f}, {h:+.2f}]. Same 60 randomized blocks of 100 steps per arm, 30,000 timestamps in total. These are medians of event spans, not file timings.
+After completing the protected file comparison, we repeated the original three-context protocol for the new build. This supplementary test does **not** add the incumbent or compact graph to the five-arm tape. Paired reduction versus the separately selected {LABELS[selected]}: **{e:+.2f}%** [{l:+.2f}, {h:+.2f}]. Same 60 randomized blocks of 100 steps per arm, {d['measured_events']:,} timed steps in total. All controlled IDs matched. [Event records](../results/retest/decoder/events.jsonl) · [Control selection](../results/retest/decoder/calibration.json) · [Short-step sums and host submission times](short-attention.md).
 
-| Engine | Positions 39–138 ms | 1023–1122 ms | 8192–8291 ms |
-|---|---:|---:|---:|"""
+The interval above resamples paired blocks within each context, as in the [first protocol](report.md). These are **decoder CUDA events**, not file timings. The longer contexts use repeated teacher inputs. Each row pools 2,000 steps; p95 and p99 use nearest rank. Useful GB/s divides modeled BF16 traffic by event duration. Event seconds per audio hour scale the total event time to 45,000 nominal ticks, not a measured GPU busy time.
+
+| Text positions | Engine | Median ms | p95 ms | p99 ms | Useful GB/s | Event s/h |
+|---|---|---:|---:|---:|---:|---:|"""
         )
-        for arm in d["contexts"]["short"]:
-            vals = " | ".join(f"{x[arm]['median_ms']:.4f}" for x in d["contexts"].values())
-            out.append(f"| {LABELS[arm]} | {vals} |")
+        for bucket, table in d["contexts"].items():
+            start = STUDY["buckets"][bucket]
+            for arm, row in table.items():
+                out.append(
+                    f"| {start:,}–{start+99:,} | {LABELS[arm]} | {row['median_ms']:.4f} | {row['p95']:.4f} | {row['p99']:.4f} | {row['useful_GB_s']:,.1f} | {row['event_seconds_per_audio_hour']:.2f} |"
+                )
+        out.append(
+            """
+| Paired control | Block medians won by one launch | Latency reduction [95%] |
+|---|---:|---:|"""
+        )
+        for name, stat in d["paired"].items():
+            est, low, high = delta(stat)
+            out.append(
+                f"| {LABELS[name]} | {d['block_wins'][name]}/60 | {est:+.2f}% [{low:+.2f}, {high:+.2f}] |"
+            )
     else:
         out.append(
             "\nSecondary five-arm decoder replay: not run. No sustained latency inference for the new build."

@@ -74,7 +74,9 @@ class Evidence(unittest.TestCase):
         result = streams(PRO, self.meta, selected)
         self.assertTrue(result["all_streams_match"])
         self.assertEqual(result["decisions"], 11251)
-        self.assertTrue({"full", "layerwise", "stock", selected} <= set(result["arms"]))
+        self.assertEqual(set(result["arms"]), set(ARMS))
+        self.assertEqual(sum(r["ticks"] for r in result["arms"].values()), 56250)
+        self.assertTrue(result["all_deadlines_met"])
         for arm in result["arms"].values():
             self.assertEqual(arm["ticks"], 11250)
             self.assertEqual(sum(t["missed"] for t in arm["by_audio_minute"]), arm["missed"])

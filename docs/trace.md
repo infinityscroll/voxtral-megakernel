@@ -20,6 +20,10 @@ The same [token log](../results/pro/demo/full.json), build identity, clip hash a
 
 **Profiler caveat.** Nsight Systems 2025.6.3.541 exported schema 3.24.8. It warned that the installed driver exposes CUDA 13.5 while the tracing libraries support 13.2, and that not all CUDA/NVTX events might have been collected. The recorded event counts reconcile. We also repeated all 48 steps in each mode in a fresh process using the toolkit CUPTI activity API directly. Synchronized per-step drains reported zero dropped records, no uncorrelated kernels, no child launches, no copies or memsets within the step, and matching decisions. This is independent of the SQLite attribution and capture, **not** a second vendor implementation of the profiler. Neither diagnostic supplies the performance timings.
 
+## Follow-up binary
+
+The follow-up was qualified on the **same speech positions** with fresh [Nsight traces](../results/retest/control-inventory.json) and [CUPTI captures](../results/retest/cupti.json). Both reproduced all four counts above. A fifth graph, `graph-compact`, replayed **133** kernels per short tick (6,384 over 48 steps). It combines scoring and value aggregation in one node per layer while the history fits. Every traced demo position is in that short regime. The controller switches to the separately captured ordinary 159-node plan after 128 keys, tested by longer numerical replays. The compact trace alone does not demonstrate a 133-node plan for long contexts. Neither graph is counted as a single kernel.
+
 ## Recheck
 
 In a fresh run, `scripts/qualify.sh` calls the following operations. The summary verifier and control inventory run offline with Python only; the latter can inspect the extension as data without loading it:

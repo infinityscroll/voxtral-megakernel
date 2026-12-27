@@ -95,7 +95,7 @@ def verify(base, name, include_results):
                 "missing measured library: " + label,
             )
     return dict(
-        scope="Private, off-machine device archives. The hash manifest, not credentials or profiler exports, is public.",
+        scope="Private, off-machine device archives. Only aggregate counts and digests are included here, not the underlying machine manifest or profiler exports.",
         manifest_sha256=index["manifest_sha256"],
         verified_files=len(expected),
         matched_results=dict(matches),

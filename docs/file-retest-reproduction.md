@@ -19,7 +19,32 @@ Do not invoke the one-time `--freeze` command on an existing manifest. The lab v
 
 Use the [same Linux SM 120 environment](reproduction.md) for both. Use a fresh build directory for the follow-up. PyTorch’s native tensor metadata interface is version-specific and needs **C++20** for the host translation unit on this stack. `nvcc` still compiles the CUDA unit as C++17. The build reads the installed PyTorch ABI flag, uses the current stream and validates each input’s size, placement, stride, type, alignment and aliasing on every invocation. No code reads or modifies an authenticated user workspace.
 
-The archive path in the following example is the keeper's already verified, trusted original study. Do not load a shared library from an untrusted source.
+### Run the new kernel without the original binary
+
+The follow-up implementation and cohort were fixed at `7f9c9db3be98c0c1d314f98d4ac9db659faddddd`. The current tree also contains that CUDA source. Use a clean, separate Linux worktree and output directory, not the first study’s directory. The following commands reproduce **calibration, qualification and one full-launch demo** without needing any private binary or test-cohort recordings. A new calibration can legitimately choose a different schedule.
+
+```bash
+export VOX_RUN="$PWD/.runs/new-qualification"
+scripts/setup.sh
+source scripts/env.sh
+python -m vox.assets model
+python -m vox.assets audio
+for stage in build select qualify; do scripts/file-retest.sh "$stage"; done
+cat "$VOX_RUN/demo/full.json"
+```
+
+To try just the specific vectorized schedule measured here, use the following **instead of** the loop, after the same setup in a clean worktree. It does not claim a full study or substitute for the qualification suite.
+
+```bash
+source scripts/selected.sh
+VOX_FILE_POLICY=3 scripts/build.sh
+python -m bench.device_smoke
+python -m bench.demo --mode full --factor "$VOX_FACTOR"
+```
+
+### Run the full comparison
+
+For the first build, use `git worktree add --detach ../voxtral-first e40d57a20d716ab6bf08d4491f5f0abe2b62565a` from the Git repository and run the [original setup and qualification](reproduction.md) there. Keep that checkout intact. The archive path in the following example is the keeper's already verified, trusted original study. Do not load a shared library from an untrusted source.
 
 ```bash
 # The first binary and its successful run must be preserved before proceeding.

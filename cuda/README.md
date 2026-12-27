@@ -18,6 +18,8 @@ scripts/qualify.sh
 
 Use a new output directory for each run. The native compiler emits an SM 120 cubin, saves resource diagnostics and disassembles the extension. The requested three blocks per SM are not assumed to fit. The binding checks device properties and the loaded kernel’s cooperative occupancy. The RTX PRO 6000 was tested; this is not a 5090 validation. The tag in `manifests/study.json` fixes the PyTorch base image; the version lock supplies the remaining Python packages. No C++ library should be built or run on macOS for this test.
 
+The default build uses the original short-attention policy. `VOX_FILE_POLICY=3 scripts/build.sh` compiles the retested vectorized layout and PyTorch-native input checks, requiring a C++20 host compiler. Use a separate worktree for all follow-up stages. See [running the retested binary](../docs/file-retest-reproduction.md), including the frozen selection and additional 133-node graph. Only a requalified build should be used for comparisons.
+
 `VOX_PHASES=1 scripts/build.sh` is for a **separate, intrusive** timer build. Its `bench.phases` diagnostic overwrites the ends of the hidden-state tap rows. The validation program rejects such a binary. Rebuild normally before running tests.
 
 ## What each check establishes

@@ -9,7 +9,7 @@
 <section class="first"><figure><div class="frame"><div class="axis"><b>Median file-to-text latency, ms</b><span>Lower is faster</span></div><div id="times"></div></div>
 <figcaption>LibriSpeech dev-other. Each bar is the median across 32 per-speaker medians, five timed passes per file. Includes audio read, preprocessing, encoder, prefill, all cached ticks and detokenization.</figcaption></figure>
 <div class="col2"><div><h3>Accuracy and coverage</h3><p id="quality"></p></div><div><h3>The strongest alternative</h3><p id="other"></p></div></div></section>
-<section><h2>Did the gain generalize across clips?</h2><p>Compare the new one-launch decoder against any control, on the same files. The new test is harder speech than the first one. Do not compare absolute latency or error rates across cohorts.</p>
+<section><h2>Which files were faster?</h2><p>Compare the new one-launch decoder against any control on the same files. These speakers come from dev-other, not dev-clean. The clips differ in duration and difficulty, so compare latency and error rates within each cohort.</p>
 <div class="tweaks"><label>Compare with <select id="control"></select></label><span class="saved" id="margin"></span></div>
 <figure><h3>Control minus new file latency, milliseconds</h3><div class="legend"><span class="green">▲ Positive: new kernel faster</span><span class="rust">▼ Negative: control faster</span></div>
 <canvas id="pairs" role="img" aria-label="Paired file latency differences for 32 clips in order of increasing decoder ticks"></canvas>

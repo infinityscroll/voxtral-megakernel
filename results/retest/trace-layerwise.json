@@ -1,0 +1,18 @@
+{
+  "mode": "layerwise",
+  "binary_sha256": "5e69bce15e9140f2a41fed4301d23a2e7389c27a90fdcb8e06bde5947356986c",
+  "revision": "7f9c9db3be98c0c1d314f98d4ac9db659faddddd",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "clip_sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c",
+  "raw_sha256": "fc10787023d86281c4f6effafa27b7c924caa0e9688d48094a1380e121d10db5",
+  "sqlite_sha256": "cd28c34985efc11f963bf508f9abb4a39eeb0e5707095fe13d8db3e11cd846a8",
+  "token_sha256": "a42d82bc7401c90deb84358ae11290ca8953d623a91e8e40528b24479624c99a",
+  "steps": 48,
+  "schema": "3.24.8",
+  "nsys": "2025.6.3.541",
+  "status": "REJECTED_CONTROL",
+  "direct": false,
+  "reason": "expected exactly one direct runtime launch"
+}

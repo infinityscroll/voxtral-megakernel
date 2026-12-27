@@ -1,0 +1,18 @@
+{
+  "mode": "graph-compact",
+  "binary_sha256": "5e69bce15e9140f2a41fed4301d23a2e7389c27a90fdcb8e06bde5947356986c",
+  "revision": "7f9c9db3be98c0c1d314f98d4ac9db659faddddd",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "factor": 3,
+  "clip_sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c",
+  "raw_sha256": "1cc194407bcc09a5f7eab994bb81a1bf2a61e001319f4d0d6606a531a5889f88",
+  "sqlite_sha256": "d472045db26421fc233a81651137391cf8b734f42945ff37de21d21d956ed626",
+  "token_sha256": "ba19e8d823d6c0b3a2250fb5b2f9ce186a4a95ab221e4388a08ea56f063a854c",
+  "steps": 48,
+  "schema": "3.24.8",
+  "nsys": "2025.6.3.541",
+  "status": "REJECTED_CONTROL",
+  "direct": false,
+  "reason": "graph API in step"
+}

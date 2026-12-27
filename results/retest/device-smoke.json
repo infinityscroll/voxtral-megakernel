@@ -1,0 +1,173 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "7f9c9db3be98c0c1d314f98d4ac9db659faddddd",
+  "binary_sha256": "5e69bce15e9140f2a41fed4301d23a2e7389c27a90fdcb8e06bde5947356986c",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "scope": "synthetic BF16 dynamic-state test; not model latency",
+  "hardware": {
+    "file_policy": 3,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "sm": 120,
+    "sm_count": 188,
+    "l2_bytes": 134217728,
+    "global_bytes": 102038896640,
+    "cooperative": true,
+    "warp_size": 32,
+    "regs_per_sm": 65536,
+    "shared_bytes_per_sm": 102400,
+    "optin_limit": 101376,
+    "compiler_min_cta": 3,
+    "prefetch_lines_per_cta": 128,
+    "share_queries": 4,
+    "q_vec": 1,
+    "prefetch_divisor": 2,
+    "soft": 2,
+    "v_pipe": 4,
+    "short_limit": 128,
+    "matrix_packets": 1,
+    "prob_tree": 4,
+    "rms_tree": 2,
+    "mma_qk": 3,
+    "dot_tree": 9,
+    "partial_head": 2,
+    "warp_round": 2,
+    "weight_policy": 2,
+    "shared_residual": 2,
+    "phases": 0,
+    "stripe": 1,
+    "values_groups": 32,
+    "grid": 188,
+    "threads": 256,
+    "active_per_sm": 3,
+    "registers": 80,
+    "shared_bytes": 20480,
+    "local_bytes": 24,
+    "dynamic_shared": 0
+  },
+  "runs": [
+    {
+      "factor": 1,
+      "mode": "full",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 1,
+      "mode": "layerwise",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 1,
+      "mode": "graph",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 1,
+      "mode": "graph-layer",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 1,
+      "mode": "graph-compact",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 3,
+      "mode": "full",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 3,
+      "mode": "layerwise",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 3,
+      "mode": "graph",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 3,
+      "mode": "graph-layer",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    },
+    {
+      "factor": 3,
+      "mode": "graph-compact",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        8193
+      ]
+    }
+  ],
+  "status": "PASS",
+  "two_streams": true,
+  "reset": true,
+  "tied_id": 0,
+  "rejections": [
+    "host",
+    "dtype",
+    "stride",
+    "alias",
+    "bytes",
+    "width",
+    "position -1",
+    "position 131072"
+  ]
+}
