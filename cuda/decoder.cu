@@ -265,7 +265,10 @@ template<int N,bool Ordinary=false> __device__ __forceinline__ void residual(con
 __device__ __forceinline__ void feedforward(Layer w,Local &s){
     if(blockIdx.x*Warps>=F)return;
     norm(w.x,w.post,w.factor,s);
-    for(int r=warp();r<F;r+=stride()){
+    // Distribute the last partial tile rather than concentrating its rows
+    // in a handful of CTAs. Row ownership changes, arithmetic does not.
+    int worker=VOX_WARP_ROUND?blockIdx.x+(threadIdx.x/32)*gridDim.x:warp();
+    for(int r=worker;r<F;r+=stride()){
         float gate=dot<D>(w.gu+r*D,s.tmp);
         float up=dot<D>(w.gu+(r+F)*D,s.tmp);
         if(!lane()){
@@ -274,18 +277,36 @@ __device__ __forceinline__ void feedforward(Layer w,Local &s){
         }
     }
 }
-__device__ __forceinline__ void vocabulary(Args a,Local &s){
+template<bool Partial=false> __device__ __forceinline__ void vocabulary(Args a,Local &s){
     norm(a.scratch,a.gain+3*D*L,nullptr,s);
+    int best=V; float hi=-CUDART_INF_F;
     for(int r=warp();r<V;r+=stride()){
-        float v=dot<D>(a.head+int64_t(r)*D,s.tmp);
-        if(!lane())a.logits[r]=bf(v);
+        B v=bf(dot<D>(a.head+int64_t(r)*D,s.tmp));
+        if(!lane()){
+            a.logits[r]=v;
+            if constexpr (Partial){
+                if(fp(v)>hi || best==V){hi=fp(v);best=r;}
+            }
+        }
+    }
+    if constexpr (Partial){
+        // A resident warp visits multiple rows; retain one contender per warp
+        // while still materializing ALL logits. Scores are now dead.
+        if(!lane())reinterpret_cast<int*>(a.scores)[warp()]=best;
     }
 }
-__device__ __forceinline__ void select(Args a,Local &s){
+template<bool Partial=false> __device__ __forceinline__ void select(Args a,Local &s){
     if(blockIdx.x) return;
     int i=threadIdx.x, id=V;
     float m=-CUDART_INF_F;
-    for(int r=i;r<V;r+=T){float v=fp(a.logits[r]); if(v>m){id=r;m=v;}}
+    if constexpr (Partial){
+        for(int j=i;j<stride();j+=T){
+            int r=reinterpret_cast<const int*>(a.scores)[j];
+            if(r<V){float v=fp(a.logits[r]); if(v>m || (v==m && r<id)){id=r;m=v;}}
+        }
+    }else{
+        for(int r=i;r<V;r+=T){float v=fp(a.logits[r]); if(v>m){id=r;m=v;}}
+    }
     s.ids[i]=id; s.red[i]=m;
     __syncthreads();
     for(int n=T/2;n;n>>=1){
@@ -379,7 +400,7 @@ void vox_step(Args a,int first,int count){
         }
         stamp(a,l,6);
     }
-    if(first+count==L){vocabulary(a,s); grid.sync(); select(a,s);}
+    if(first+count==L){vocabulary<VOX_HEAD>(a,s); grid.sync(); select<VOX_HEAD>(a,s);}
 }
 
 // Independent graph control: ordinary kernels with per-phase grid sizing.
@@ -418,7 +439,7 @@ Capacity inspect(int factor){
         int loops=std::max(2,(rows+maxblocks-1)/maxblocks);
         v.grid=(rows+loops-1)/loops;
     }
-    if(v.grid<=0 || v.grid>v.gpu.multiProcessorCount*v.active) throw std::runtime_error("nonresident grid");
+    if(v.grid<=0 || v.grid>v.gpu.multiProcessorCount*v.active || (VOX_HEAD && v.grid*Warps>H*W/2)) throw std::runtime_error("nonresident grid");
     return v;
 }
 void invoke(Args a,int mode,int blocks,cudaStream_t stream){

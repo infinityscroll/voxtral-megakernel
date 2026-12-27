@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_WARP_ROUND
+#define VOX_WARP_ROUND 0
+#endif
+#ifndef VOX_HEAD
+#define VOX_HEAD 0
+#endif
 #ifndef VOX_SPILL
 #define VOX_SPILL 0
 #endif
