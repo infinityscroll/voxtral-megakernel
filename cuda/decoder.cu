@@ -164,7 +164,8 @@ __device__ __forceinline__ void context(Args a,Layer w,Local &s,int p){
 #if VOX_VALUE_UNROLL
             // No predicates on complete value tiles. Expose independent loads
             // across iterations; keep each FMA chain in chronological order.
-            #pragma unroll VOX_VALUE_UNROLL
+            constexpr int value_blocks=VOX_VALUE_UNROLL;
+            #pragma unroll value_blocks
             for(;t+3*groups<length;t+=groups*4){
                 #pragma unroll
                 for(int j=0;j<4;++j){
