@@ -73,6 +73,9 @@ __device__ __forceinline__ void norm(const B *x,const B *gain,const B *scale,Loc
 template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
     static_assert(N%256==0);
     float a=0,b=0,c=0,d=0;
+#if VOX_DOT_TREE==1
+    float e=0,f=0,g=0,h=0;
+#endif
     constexpr int unroll=VOX_DOT_UNROLL;
     #pragma unroll unroll
     for(int i=lane();i<N/8;i+=32){
@@ -87,12 +90,33 @@ template<int N> __device__ __forceinline__ float dot(const B *row,const B *x){
         const uint4 m=*packet;
 #endif
         const uint4 v=reinterpret_cast<const uint4*>(x)[i];
+#if VOX_DOT_TREE==2
+        // Contiguous two-product leaves. Products of BF16 inputs fit FP32.
+        a+=low(m.x)*low(v.x)+high(m.x)*high(v.x);
+        b+=low(m.y)*low(v.y)+high(m.y)*high(v.y);
+        c+=low(m.z)*low(v.z)+high(m.z)*high(v.z);
+        d+=low(m.w)*low(v.w)+high(m.w)*high(v.w);
+#elif VOX_DOT_TREE==3
+        // Contiguous four-BF16 groups before accumulation.
+        a+=(low(m.x)*low(v.x)+high(m.x)*high(v.x))+(low(m.y)*low(v.y)+high(m.y)*high(v.y));
+        b+=(low(m.z)*low(v.z)+high(m.z)*high(v.z))+(low(m.w)*low(v.w)+high(m.w)*high(v.w));
+#else
         a=fmaf(low(m.x),low(v.x),a); b=fmaf(high(m.x),high(v.x),b);
         c=fmaf(low(m.y),low(v.y),c); d=fmaf(high(m.y),high(v.y),d);
+#if VOX_DOT_TREE==1
+        e=fmaf(low(m.z),low(v.z),e); f=fmaf(high(m.z),high(v.z),f);
+        g=fmaf(low(m.w),low(v.w),g); h=fmaf(high(m.w),high(v.w),h);
+#else
         a=fmaf(low(m.z),low(v.z),a); b=fmaf(high(m.z),high(v.z),b);
         c=fmaf(low(m.w),low(v.w),c); d=fmaf(high(m.w),high(v.w),d);
+#endif
+#endif
     }
+#if VOX_DOT_TREE==1
+    return wr(((a+b)+(c+d))+((e+f)+(g+h)));
+#else
     return wr((a+b)+(c+d));
+#endif
 }
 
 __device__ __forceinline__ void embedding(Args a){

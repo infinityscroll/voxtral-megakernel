@@ -5,6 +5,9 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_DOT_TREE
+#define VOX_DOT_TREE 0
+#endif
 #ifndef VOX_WARP_ROUND
 #define VOX_WARP_ROUND 0
 #endif
