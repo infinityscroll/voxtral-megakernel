@@ -65,8 +65,16 @@ template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const 
     // Mirror the observed 512-thread, four-wide mean kernel using 256
     // workers. Fold the two virtual halves before the shared-memory tree.
     float z[12],ac=0.f,b=0.f;
+#if VOX_RMS==2
+    #pragma unroll
+    for(int j=0;j<12;j+=4){
+        uint2 t=reinterpret_cast<const uint2*>(x)[threadIdx.x+(j/4)*T];
+        z[j]=low(t.x);z[j+1]=high(t.x);z[j+2]=low(t.y);z[j+3]=high(t.y);
+    }
+#else
     #pragma unroll
     for(int j=0;j<12;++j)z[j]=fp(x[(j/4)*1024+4*threadIdx.x+j%4]);
+#endif
     #pragma unroll
     for(int j=0;j<4;++j){
         ac+=z[j]*z[j]+z[j+8]*z[j+8];
@@ -79,12 +87,29 @@ template<bool Dense=true> __device__ __forceinline__ void norm(const B *x,const 
     for(int r=0;r<4;++r)v[r]=s.red[lane()+32*r]+s.red[lane()+32*r+128];
     float sum=__shfl_sync(all,wr((v[0]+v[2])+(v[1]+v[3])),0);
     float inv=rsqrtf(__fmul_rn(sum,1.f/D)+1.e-5f);
+#if VOX_RMS==2
+    #pragma unroll
+    for(int j=0;j<12;j+=4){
+        int off=(j/4)*1024+4*threadIdx.x;
+        uint2 g=*reinterpret_cast<const uint2*>(gain+off);
+        uint2 m=scale?*reinterpret_cast<const uint2*>(scale+off):uint2{};
+        float gv[4]={low(g.x),high(g.x),low(g.y),high(g.y)};
+        float mv[4]={low(m.x),high(m.x),low(m.y),high(m.y)};
+        #pragma unroll
+        for(int u=0;u<4;++u){
+            int i=off+u;
+            B a=bf(round_b(z[j+u]*inv)*gv[u]);
+            s.tmp[Dense?physical(i):head_offset(i)]=scale?bf(fp(a)*mv[u]):a;
+        }
+    }
+#else
     #pragma unroll
     for(int j=0;j<12;++j){
         int i=(j/4)*1024+4*threadIdx.x+j%4;
         B a=bf(round_b(z[j]*inv)*fp(gain[i]));
         s.tmp[Dense?physical(i):head_offset(i)]=scale?bf(fp(a)*fp(scale[i])):a;
     }
+#endif
     __syncthreads();
 #else
     float z[D/T],sum=0.f;
