@@ -2,7 +2,7 @@
 
 Ship **source**, not a prebuilt wheel. Build on the target host. The client keeps `vox/`, the CUDA sources, required manifests, build scripts and notices together. `scripts/dist.py` reads a literal allowlist of regular Git blobs at one `HEAD`, not your working files. It adds `.revision`; no Git history, model, recording, credentials, environment, benchmark results or binaries travel with it. Do not move the installation **after** setup: the venv, build link and library paths are host-local.
 
-[Measured outside-checkout Linux installation and first transcripts](live.md) · The receipts identify the exact archives tested, not every subsequent commit.
+The full checkout's `docs/live.md` and `docs/live-candidate.md` contain the measured outside-checkout transcripts and benchmark evidence. Those reports and data are deliberately not bundled. Each receipt identifies the exact archive tested, not every subsequent revision.
 
 ## Make the archive
 
@@ -25,7 +25,7 @@ export VOX_DATA="$PWD/vox-cache" VOX_ROLE=release VOX_FILE_POLICY=3 VOX_FACTOR=3
 mkdir caller && cd caller
 ```
 
-**CPU import only**, in a disposable extraction: `python3.12 -m venv --without-pip "$app/.venv"` then `"$app/scripts/doctor.sh" --import-only`. This imports the resident and session APIs, reads manifests and prints their locations without torch, CUDA, downloads or model access. Do not reuse this venv for GPU setup.
+**CPU import only**, in a disposable extraction: `python3.12 -m venv --without-pip "$app/.venv"` then `"$app/scripts/doctor.sh" --import-only`. This imports the lightweight final-client and session contracts (not the torch-backed `vox.online` module), reads manifests and prints their locations without torch, CUDA, downloads or model access. Do not reuse this venv for GPU setup.
 
 **CPU evidence (2026-12-27):** the source layout imported from a separate caller directory in an empty Python 3.12.7 venv on macOS arm64. `python3.12 -B -m unittest tests.test_doctor` covers offline relocation and rejection cases. This is not Linux or CUDA evidence.
 
@@ -63,6 +63,18 @@ export VOX_ROLE=development  # retain absolute VOX_DATA, policy 3, factor 3, pha
 "$app/scripts/doctor.sh" --role development --transcribe | tee pro-file.json
 "$app/scripts/doctor.sh" --role development --stream | tee pro-stream.json
 ```
+
+## PRO resident speech path
+
+Keep the same `caller/` directory and absolute `$app`, role and cache variables. For the lower-latency development configuration, build the additional BF16 operators. The archive includes the isolated sanity test, not the full research suite. The `--stream` doctor check above uses the eager baseline; it does not silently switch to this path. The application factory checks the detected device, build, policy, dependency stack and selected extensions before loading the model.
+
+```bash
+"$app/scripts/audio-ops.sh" build
+VOX_RUN="$PWD/ops-check" "$app/scripts/audio-ops.sh" check --trials 32
+"$app/scripts/dist-python.sh" "$app/examples/live_pcm.py" --require-commit "$VOX_DATA/audio/174-84280-0009.flac"
+```
+
+In a worker launched with `"$app/scripts/dist-python.sh" /absolute/path/to/worker.py`, call `from vox.application import load_live; engine = load_live()`. For the verified PRO role with default 480 ms delay and direct decoder this chooses `fused` audio and `cached` features. The example prints both in its `ready` record. The untested GeForce role, other decoders and different delays start from the original eager audio and processor; supplying either audio or frontend explicitly also leaves the other at its original default. Reuse a warmed session with `reset()` between utterances. There is an upfront capture cost for the 150 exact widths. To reproduce the simpler baseline, explicitly select `audio="eager", frontend="processor"`. The fused path must fail if the auxiliary extension is missing or stale. It is not a 5090 qualification or an assurance of meeting-room accuracy.
 
 ## Run your own worker on the desktop build
 

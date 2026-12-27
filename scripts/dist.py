@@ -16,7 +16,7 @@ scripts/setup.sh scripts/env.sh scripts/build.sh scripts/dist-python.sh scripts/
 cuda/bindings.cpp cuda/check.cu cuda/decoder.cu cuda/decoder.h cuda/step.cuh cuda/packet.cuh cuda/attention.cuh
 manifests/audio.json manifests/study.json manifests/linux.lock
 vox/__init__.py vox/assets.py vox/contract.py vox/doctor.py vox/oracle.py vox/runtime.py vox/transcriber.py
-vox/live.py vox/online.py vox/incremental.py vox/live_features.py vox/audio_graph.py vox/fill_graph.py
+vox/application.py vox/live.py vox/online.py vox/incremental.py vox/live_features.py vox/audio_graph.py vox/fill_graph.py
 vox/pcm_source.py vox/live_worker.py examples/live_pcm.py examples/realtimestt_live.py
 vox/audio_ops.py vox/fused_graph.py cuda/audio_ops.cu scripts/audio-ops.sh bench/check_audio_ops.py bench/__init__.py
 '''.split())

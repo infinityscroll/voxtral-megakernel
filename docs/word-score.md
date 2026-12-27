@@ -51,3 +51,16 @@ The example has three normalized matches but only two timed endpoints. The commi
 The helper refuses unmatched keys or references, missing repeats, changed alignments within an arm, early receipts and untimed or incomplete sessions. It takes a median per timed word over repeats, then pools each arm's own exact endpoints; inspect `common_endpoints`, coverage and omissions alongside p95. Corpus WER counts each speaker once. `paired_95` contains percentile intervals for `p95_saving_ms` (baseline minus candidate) and `wer_delta` (candidate minus baseline, a fraction). `reduction` and `speedup` are only defined for positive p95s. No win is inferred.
 
 [CPU tests](../tests/test_word_score.py) use synthetic records only, including a 1,600-word alignment with all three edit types. They do not establish model accuracy, streaming performance or hardware qualification.
+
+
+## Explaining slow words (post-study, local records only)
+
+```bash
+python3 -BS -m bench.word_clock "$SOAK/0/attempt.json.gz" "$VOX_CORPUS/ami-EN2002d-C.json"
+```
+
+This **does not change the score**. It rechecks the original packet, tick and event clocks, then splits each original matched word at the nominal time of the last audio sample required by its commit decision. The first interval includes model delay, predictions, nonprinting tokens, the boundary rule and annotation error. The other includes packetization and scheduling, inference and the synchronous callback. A drain uses the real sample count. Signed times, incomplete words and the original edit path stay intact. The first interval is not a pure acoustic measurement; the second is not pure GPU time. Percentiles of these intervals cannot be added.
+
+Two diagnostic flags help explain unusually long waits. `ambiguous` asks whether any **equally good** lexical alignment (same minimum edits, then maximum exact matches) pairs that reference word differently. The suffix/forward passes consider all tied edges without looking at times; no word is reassigned or removed. `preview` records a prior partial only when its full text exactly matches the delivered delta. It counts intervening streaming padding IDs and records whether the following word marker triggered the commit. An identical preview in hindsight wasn't a guaranteed word at the time. The 1,200 ms diagnostic split is the existing capacity threshold, not an outlier filter. The additional one-second preview flag is descriptive, not a registration or selection rule.
+
+For separate rendering of the original results see [scorecards](scorecard.md); for the different network protocol see [wire checks](wire-audit.md).

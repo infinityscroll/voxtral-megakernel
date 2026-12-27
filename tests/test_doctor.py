@@ -100,6 +100,15 @@ class Doctor(unittest.TestCase):
             self.assertEqual(info['live'], str(app / 'vox/live.py'))
             self.assertEqual(info['revision'], 'layout-only')
             self.assertFalse(Path(info['data']).exists())
+            subprocess.check_call([app / 'scripts/dist-python.sh', '-c',
+                                   'from vox.application import load_live; assert callable(load_live)'],
+                                  env=env, cwd=caller)
+            help_text = subprocess.check_output(
+                [app / 'scripts/dist-python.sh', app / 'examples/live_pcm.py', '--help'],
+                env=env, cwd=caller, text=True,
+            )
+            self.assertIn('--require-commit', help_text)
+            self.assertIn('--frontend', help_text)
             self.assertEqual(subprocess.check_output([app / 'scripts/dist-python.sh', '-c',
                              'import os; print(os.getcwd())'], env=env, cwd=caller, text=True).strip(), str(caller))
             for cache in ('', 'relative'):

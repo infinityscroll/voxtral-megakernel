@@ -28,3 +28,5 @@ jobs:
       - run: python3 -B -m bench.live_history --check
       - run: python3 -B -m bench.live_matrix --check --out results/live/board-a/cells-matrix
       - run: python3 -B -m bench.live_matrix --check --out results/live/board-b/cells-matrix
+      - run: python3 -B -m bench.resident --check --out results/live/board-b/chosen/resident
+      - run: python3 -B -m bench.live_scorecard results/live/board-b/chosen/development/summary.json

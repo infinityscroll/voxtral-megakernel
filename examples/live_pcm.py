@@ -40,6 +40,7 @@ def play(engine, path, *, cold=False, packet=320, require_commit=False):
                     delay_ms=engine.layout.delay_ms,
                     decoder=engine.mode,
                     audio=engine.audio,
+                    frontend=engine.frontend,
                 )
             ),
             flush=True,
@@ -90,7 +91,7 @@ if __name__ == "__main__":
     p.add_argument("--packet", type=int, default=320)
     p.add_argument("--require-commit", action="store_true")
     p.add_argument("--delay-ms", type=int, default=480, choices=[480, 400, 320, 240])
-    p.add_argument("--audio", default="eager", choices=["eager", "graph", "exact", "fused"])
+    p.add_argument("--audio", choices=["eager", "graph", "exact", "fused"])
     p.add_argument(
         "--decoder",
         default="full",
@@ -105,12 +106,12 @@ if __name__ == "__main__":
             "stock",
         ],
     )
-    p.add_argument("--frontend", default="processor", choices=["processor", "cached"])
+    p.add_argument("--frontend", choices=["processor", "cached"])
     a = p.parse_args()
-    from vox.online import LiveTranscriber
+    from vox.application import load_live
 
     play(
-        LiveTranscriber(delay_ms=a.delay_ms, decoder=a.decoder, audio=a.audio, frontend=a.frontend),
+        load_live(delay_ms=a.delay_ms, decoder=a.decoder, audio=a.audio, frontend=a.frontend),
         a.path,
         cold=a.cold,
         packet=a.packet,

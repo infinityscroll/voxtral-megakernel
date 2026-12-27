@@ -2,7 +2,7 @@
 
 **Current development screen:** [9.366 ms mean service on the timed 200-tick tape](live-candidate.md). This is not a word-latency or 5090 claim.
 
-**Start with `LiveTranscriber` for words during speech.** Use `vox.transcriber.Transcriber` for [completed audio](clients.md). One live application tick includes the frontend, audio encoder, adapter, decoder and host delivery. Only the cached **text decoder** has the one-direct-launch property. Neither the audio path nor a graph launch is one GPU kernel.
+**Start with `vox.application.load_live()` for words during speech.** It returns the same resident `LiveTranscriber` after checking hardware and build. The factory chooses fused audio and cached features on the tested 480 ms direct PRO path. Raw constructors and the 5090 candidate still start with eager audio and processor features. Use `vox.transcriber.Transcriber` for [completed audio](clients.md). One live application tick includes the frontend, audio encoder, adapter, decoder and host delivery. Only the cached **text decoder** has the one-direct-launch property. Neither the audio path nor a graph launch is one GPU kernel.
 
 ## Reproduce the first visible words
 
@@ -15,6 +15,8 @@ scripts/setup.sh && scripts/build.sh
 scripts/dist-python.sh -m vox.assets model
 scripts/dist-python.sh -m vox.assets audio
 scripts/doctor.sh --role "$VOX_ROLE"
+scripts/audio-ops.sh build
+VOX_RUN="$PWD/.runs/check-ops" scripts/audio-ops.sh check --trials 32
 scripts/dist-python.sh examples/live_pcm.py --require-commit "$VOX_DATA/audio/174-84280-0009.flac"
 ```
 
@@ -22,9 +24,9 @@ The last command reads a packet at its scheduled end, not the whole recording at
 
 ```python
 from time import monotonic_ns
-from vox.online import LiveTranscriber
+from vox.application import load_live
 
-engine = LiveTranscriber(delay_ms=480, decoder="full", audio="eager")
+engine = load_live()
 
 def receive(event):
     at = monotonic_ns()                 # application receipt, including control-token gaps

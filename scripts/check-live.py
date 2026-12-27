@@ -1,5 +1,6 @@
 """Verify the recorded bytes without loading an extension, weights or credentials."""
 from hashlib import sha256
+import gzip
 import json
 from pathlib import Path
 
@@ -15,6 +16,9 @@ for name in ('board-a','board-b'):
             path = (folder/key).resolve()
             if folder not in path.parents or sha256(path.read_bytes()).hexdigest() != expected:
                 raise ValueError(f'bad result: {name}/{key}')
+            if key.endswith('.json.gz'):
+                with gzip.open(path, 'rt', encoding='utf-8') as raw:
+                    json.load(raw)
             if key.endswith('.json'):
                 json.loads(path.read_bytes())
             if key.endswith('.jsonl'):
