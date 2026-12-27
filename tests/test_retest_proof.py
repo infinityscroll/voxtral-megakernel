@@ -43,6 +43,22 @@ class FollowupProof(unittest.TestCase):
         self.assertEqual(online(self.retest, self.current)["decisions"], 49)
         self.assertGreater(profile(self.retest, self.current)["dram_reads"], 0)
 
+    def test_reconstruct_actual_blind_file_matrix(self):
+        from bench.retest_metrics import verify
+
+        r, _, _ = verify(self.retest, self.first)
+        self.assertEqual((r["timed_files"], r["status"], r["errors"]), (1120, "PASS", []))
+        self.assertEqual(set(r["arms"]), set(DESIGN["arms"]))
+        for row in r["arms"].values():
+            self.assertEqual(
+                (row["word_errors"], row["reference_words"], row["decisions"]), (26, 548, 2964)
+            )
+        self.assertTrue(r["primary_win"] and r["lowest_median"])
+        self.assertGreater(r["effects"]["graph"]["paired_95"][0], 0)
+        self.assertEqual(r["effects"]["graph"]["full_faster_clips"], 32)
+        self.assertEqual(r["effects"]["graph-layer"]["full_faster_clips"], 31)
+        self.assertEqual(min(r["effects"], key=lambda k: r["effects"][k]["reduction"]), "graph-layer")
+
     def test_omitting_one_compact_probe_fails(self):
         with TemporaryDirectory() as d:
             copy = Path(d) / "retest"
