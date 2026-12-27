@@ -178,9 +178,7 @@ class ProfileTests(unittest.TestCase):
             result["synchronization_records"], {"correlated": 2, "unlinked_after_last_range": 1}
         )
         steady = result["steady"]
-        self.assertEqual(
-            (steady["wall_ns"], steady["host_ns"], steady["host_gap_ns"]), (1570, 840, 730)
-        )
+        self.assertEqual((steady["wall_ns"], steady["host_ns"], steady["host_gap_ns"]), (1570, 840, 730))
         self.assertEqual((steady["between_decisions_ns"], steady["within_decision_gap_ns"]), (430, 300))
         self.assertEqual((steady["wall_gpu_covered_ns"], steady["wall_gpu_uncovered_ns"]), (380, 1190))
         self.assertEqual((steady["sync_api_ns"], steady["sync_gpu_overlap_ns"]), (90, 70))
@@ -201,6 +199,17 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(steady["phases"]["decoder"]["gpu"]["cooperative"], 2)
         self.assertEqual(result["outside"]["api"]["counts"], {"sync": 1, "profiler": 1})
         self.assertEqual(result["process_gpu"]["union_ns"], 500)
+
+    def test_cuda_event_marker_is_not_a_kernel(self):
+        sql = f"""CREATE TABLE {lp.PREFIX}CUDA_EVENT(globalPid,correlationId,deviceId,contextId,streamId,eventId);
+        INSERT INTO StringIds VALUES(15,'cudaEventRecord_v3020');
+        INSERT INTO {RUNTIME} VALUES (40,41,{TID},88,15,0,0);
+        INSERT INTO {lp.PREFIX}CUDA_EVENT VALUES ({PID},88,0,1,7,20);"""
+        result = run(sql)
+        self.assertEqual(result["synchronization_records"]["event_markers"], 1)
+        self.assertEqual(result["process_gpu"], run()["process_gpu"])
+        with self.assertRaisesRegex(ValueError, "event marker"):
+            run(sql + f"UPDATE {lp.PREFIX}CUDA_EVENT SET correlationId=11;")
 
     def test_async_tail_not_clipped_to_host(self):
         r = run(

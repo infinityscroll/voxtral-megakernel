@@ -104,7 +104,7 @@ def metadata(db):
     require({RUNTIME, KERNEL, "StringIds", "NVTX_EVENTS"} <= tables, "need CUDA and NVTX activities")
     kinds = {t for t in tables if t.upper().startswith(PREFIX)}
     require(
-        kinds <= {RUNTIME, DRIVER, KERNEL, COPY, SET, SYNC},
+        kinds <= {RUNTIME, DRIVER, KERNEL, COPY, SET, SYNC, PREFIX + "CUDA_EVENT"},
         "unsupported CUDA activity table; use node tracing",
     )
     export = unique(
@@ -250,10 +250,7 @@ def submissions(db, tables, ranges, outside, issues):
     previous = last_tid = None
     for start, end, thread, cid, raw, rc, origin in db.execute(query, (~TID_MASK, pid)):
         require(
-            type(start) is type(end) is int
-            and 0 <= start <= end
-            and positive(cid)
-            and origin in (0, 1),
+            type(start) is type(end) is int and 0 <= start <= end and positive(cid) and origin in (0, 1),
             "invalid API interval, class or correlation",
         )
         count += 1
@@ -384,6 +381,36 @@ def correlate(db, tables, ranges, owners, outside, issues):
                 issues["multiple_kernels_per_direct_launch"] += 1
     # These records can be nested in the CPU API. Never include them in GPU busy time.
     sync = Counter()
+    # In schema 3.24.8 a CUDA_EVENT record describes a cudaEventRecord API,
+    # not a device duration. Its timestamp may be zero. Validate ownership,
+    # report it, and don't count it twice in the CUDA event diagnostic.
+    event_table = PREFIX + "CUDA_EVENT"
+    if event_table in tables:
+        seen = set()
+        for cid, dev, context, stream, eid in db.execute(
+            f"SELECT correlationId,deviceId,contextId,streamId,eventId FROM {event_table} WHERE globalPid=?",
+            (pid,),
+        ):
+            call = owners.get(cid)
+            require(
+                call is not None
+                and call.name
+                in (
+                    "cudaEventRecord",
+                    "cudaEventRecordWithFlags",
+                    "cuEventRecord",
+                    "cuEventRecordWithFlags",
+                )
+                and not call.failed
+                and cid not in seen
+                and dev == 0
+                and positive(context)
+                and positive(stream)
+                and positive(eid),
+                "uncorrelated or invalid CUDA event marker",
+            )
+            seen.add(cid)
+            sync["event_markers"] += 1
     if SYNC in tables:
         for start, end, cid in db.execute(
             f"SELECT start,end,correlationId FROM {SYNC} WHERE globalPid=?", (pid,)
