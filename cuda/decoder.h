@@ -5,6 +5,12 @@
 #include <stdexcept>
 #include <string>
 
+#ifndef VOX_LOOK
+#define VOX_LOOK 0
+#endif
+#ifndef VOX_QVEC
+#define VOX_QVEC 0
+#endif
 #ifndef VOX_SOFT
 #define VOX_SOFT 0
 #endif

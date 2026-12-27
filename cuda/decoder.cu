@@ -365,10 +365,26 @@ __device__ __forceinline__ void score_gemv(Args a,Layer w,int length,int first){
         for(int h=g*4;h<g*4+4;++h){
             const B* q=w.q+h*R;
             float v=0.f;
-            #pragma unroll 8
-            for(int u=0;u<R/Width;++u){
-                int j=Strided?l+Width*u:l*(R/Width)+u;
-                v=fmaf(fp(k[j]),fp(q[j]),v);
+#if VOX_QVEC
+            if constexpr(!Strided){
+                #pragma unroll
+                for(int r=0;r<R/Width;r+=8){
+                    int idx=l*(R/Width)+r;
+                    uint4 m=*reinterpret_cast<const uint4*>(k+idx);
+                    uint4 x=*reinterpret_cast<const uint4*>(q+idx);
+                    v=fmaf(low(m.x),low(x.x),v);v=fmaf(high(m.x),high(x.x),v);
+                    v=fmaf(low(m.y),low(x.y),v);v=fmaf(high(m.y),high(x.y),v);
+                    v=fmaf(low(m.z),low(x.z),v);v=fmaf(high(m.z),high(x.z),v);
+                    v=fmaf(low(m.w),low(x.w),v);v=fmaf(high(m.w),high(x.w),v);
+                }
+            }else
+#endif
+            {
+                #pragma unroll 8
+                for(int u=0;u<R/Width;++u){
+                    int j=Strided?l+Width*u:l*(R/Width)+u;
+                    v=fmaf(fp(k[j]),fp(q[j]),v);
+                }
             }
             if constexpr(Strided && Width==16){
                 float t=0;
@@ -916,6 +932,10 @@ void vox_step(Args a,int first,int count){
         // Bring in disjoint portions of the output projection over three
         // releases, hiding read latency behind the score/softmax phases.
         int n=min(int(gridDim.x)*span,D*Q/3);
+#if VOX_LOOK
+        // During medium histories give the key/value stream more L2 room.
+        if(p>=128 && p<2048)n=n/VOX_LOOK/64*64;
+#endif
         project(a,w,s,p); publish(grid,w.out,n); stamp(a,l,1);
 #if VOX_SHORT
         if(p<VOX_SHORT){
