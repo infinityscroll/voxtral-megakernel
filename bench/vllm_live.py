@@ -65,7 +65,8 @@ def server_args(record):
         '--kv-cache-memory-bytes', str(8 * 2**30), '--max-num-batched-tokens', '2048',
         '--performance-mode', record['performance_mode'], '--compilation-config',
         json.dumps({'cudagraph_mode': record['graph_request']}),
-    ] + (['--cudagraph-metrics'] if record['metrics'] else [])
+    ] + (['--cudagraph-metrics'] if record['metrics'] else []) + (
+        ['--profiler-config', '{"profiler":"cuda"}'] if record.get('trace') else [])
 
 
 def serve(args):
@@ -88,7 +89,7 @@ def serve(args):
         wheel_pin_sha256=VLLM['distribution']['sha256'], script_sha256=digest(ROOT / 'scripts/vllm-live.sh'),
         catalog_sha256=digest(CATALOG), launcher_sha256=digest(__file__), executable_sha256=digest(executable),
         alias=f'voxtral-rt-{REV[:12]}-{uuid4().hex}', port=args.port, graph_request=args.graph_mode,
-        performance_mode=args.performance_mode, metrics=args.metrics, preflight_ms=(clock() - start) / 1e6,
+        performance_mode=args.performance_mode, metrics=args.metrics, trace=args.trace, preflight_ms=(clock() - start) / 1e6,
         native_libraries={p.name: digest(p) for p in sorted(dist.locate_file('vllm').glob('_C*.so'))},
     )
     record['argv'] = server_args(record)
@@ -391,6 +392,7 @@ def main():
     server.add_argument('--port', type=int, default=8000)
     server.add_argument('--graph-mode', choices=MODES, default=MODES[0])
     server.add_argument('--performance-mode', choices=('interactivity', 'balanced'), default='interactivity')
+    server.add_argument('--trace', action='store_true', help='enable loopback-only worker CUDA profiler control; diagnostic only')
     server.add_argument('--metrics', action='store_true', help='diagnostic only: log vLLM CUDA graph metrics')
     client.add_argument('--audio', type=Path, required=True)
     client.add_argument('--out', type=Path, required=True)

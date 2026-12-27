@@ -76,6 +76,12 @@ class ExactGraph(AudioGraph):
         start = perf_counter_ns()
         s = self._state
         prev = s.seen
+        # Only scratch *within* a captured forward may be reused. Mutable KV,
+        # conv tails, mask, input, cursors and output staging are allocations
+        # outside capture. No graph consumes another graph's temporary output:
+        # the decoder stages the borrowed row on this stream before reuse.
+        # This private handle is never shared with a second open session.
+        self._pool = torch.cuda.graph_pool_handle()
         side = torch.cuda.Stream(device=self._stream.device)
         side.wait_stream(self._stream)
         with torch.cuda.stream(side):
@@ -85,7 +91,7 @@ class ExactGraph(AudioGraph):
                 s.forward()
                 side.synchronize()
                 graph = torch.cuda.CUDAGraph()
-                graph.capture_begin()
+                graph.capture_begin(pool=self._pool)
                 try:
                     value = s.forward()
                 finally:
@@ -117,6 +123,7 @@ class ExactGraph(AudioGraph):
         s.update(
             kind="exact",
             region="one graph per exact fill shape plus full-window graph",
+            private_fill_pool=True,
             captures=1 + n,
             setup_replays=n + 1,
             warmup_forwards=n + 3,

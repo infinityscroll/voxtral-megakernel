@@ -188,6 +188,8 @@ class Controls(unittest.TestCase):
         live.check_launch(s)
         self.assertEqual(s['argv'][s['argv'].index('--host') + 1], '127.0.0.1')
         self.assertNotIn('--enforce-eager', s['argv'])
+        self.assertNotIn('--profiler-config', s['argv'])
+        self.assertIn('--profiler-config', live.server_args(dict(s,trace=True)))
         self.assertEqual(s['argv'][s['argv'].index('--kv-cache-memory-bytes') + 1], str(8*2**30))
         for mode in live.MODES:
             updated = dict(s, graph_request=mode, metrics=True)

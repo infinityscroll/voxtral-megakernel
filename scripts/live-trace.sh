@@ -2,10 +2,10 @@
 # Capture one diagnostic, never the headline timing sample. Requires an idle Linux GPU.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-encoder=${1:?eager or graph}
+encoder=${1:?eager, graph, exact or fused}
 decoder=${2:?full or graph-layer}
 frontend=${3:-processor}
-case $encoder in eager|graph) ;; *) exit 2;; esac
+case $encoder in eager|graph|exact|fused) ;; *) exit 2;; esac
 case $decoder in full|graph-layer) ;; *) exit 2;; esac
 case $frontend in processor|cached|cuda) ;; *) exit 2;; esac
 stem="$VOX_RUN/live-$encoder-$decoder-$frontend"

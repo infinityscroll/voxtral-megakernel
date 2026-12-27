@@ -77,6 +77,23 @@ class Client:
         self.data["session_setup_ms"] = (time.monotonic_ns() - start) / 1e6
         self._last = None
 
+    def reuse(self, clock="paced"):
+        """Reset a completed session without capturing the bank a second time."""
+        if clock not in ("burst", "paced") or not self.data.get("complete"):
+            raise RuntimeError("only a complete, idle client may be reused")
+        start = time.monotonic_ns()
+        self.session.reset()
+        self._last = None
+        self.data = dict(
+            clock=clock,
+            events=[],
+            ticks=[],
+            packets=[],
+            reused=True,
+            delay_ms=self.engine.layout.delay_ms,
+            session_setup_ms=(time.monotonic_ns() - start) / 1e6,
+        )
+
     def receive(self, event):
         # The first instruction at the local application boundary, NOT a CUDA completion timestamp.
         now = time.monotonic_ns()
@@ -223,6 +240,7 @@ def main():
         frontend=args.frontend,
         delay_ms=args.delay_ms,
         profile=args.profile,
+        diagnostic_features=args.frontend == "cuda",
     )
     init_ms = (time.monotonic_ns() - before) / 1e6
     if args.warmup or args.profile == "trace":

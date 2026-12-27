@@ -114,6 +114,52 @@ def fake_log(delay=480, n=11001, origin=10**11, encoder="eager"):
 
 
 class Checks(unittest.TestCase):
+    def test_soak_visits_order_drift_and_wrap(self):
+        from bench.live_soak import order, closeout
+
+        selected = "exact/full/cached"
+        visit = order(dict(arms=[s.STOCK, selected], selection=dict(selected=selected), seed=96))
+        self.assertEqual(visit, visit[::-1])
+        self.assertNotEqual(*visit[:2])
+        r = fake_log(n=900 * 16000)
+        r.update(
+            memory=[
+                dict(tick=i, allocated=1000 + i, reserved=20000) for i in range(0, len(r["ticks"]), 750)
+            ],
+            peak_allocated=14000,
+            peak_reserved=20000,
+            start_ns=1,
+            session_ready_ns=2,
+            end_ns=r["final_ns"] + 1,
+            telemetry=None,
+        )
+        clip = {k: r[k] for k in ("samples", "pcm_f32le_sha256")}
+        ref = [dict(word="test", end_sample=8000)]
+        report = closeout(r, clip, ref, short=False)
+        self.assertGreater(report["last_position"], 8192)
+        self.assertEqual(report["allocated_drift_bytes"], 11250)
+        r["memory"].pop(2)
+        with self.assertRaisesRegex(ValueError, "drift"):
+            closeout(r, clip, ref, short=False)
+
+    def test_replay_bank_must_include_every_short_width(self):
+        for delay in (480, 400, 320, 240):
+            r = fake_log(n=250001, delay=delay, encoder="graph")
+            a = r["audio"]
+            r["encoder"] = a["kind"] = "exact"
+            n = s.fill_ticks(delay)
+            a.update(
+                captures=n + 1,
+                setup_replays=n + 1,
+                eager_fill_ticks=0,
+                replays=len(r["ticks"]) - 1,
+                fill_replays=n,
+            )
+            s.timeline(r)
+            a["fill_replays"] -= 1
+            with self.assertRaisesRegex(ValueError, "replay"):
+                s.timeline(r)
+
     def test_williams_orders_cover_every_speaker_and_predecessor(self):
         rows = [dict(id=f"clip{i}", speaker=str(i)) for i in range(27)]
         for n in (2, 3, 4):
@@ -272,9 +318,9 @@ class Lock(unittest.TestCase):
             s.write(root / "summary.json", s.live_matrix.summary(root))
             out = root / "lock.json"
             args = ["lock", "--doctor", str(root / "doctor.json"), "--calibration", tmp, "--proof", tmp]
-            with patch.object(s, "qualification", return_value=(meta, dict(capacity=plan))), patch.object(
-                s.live_corpus, "corpus", side_effect=AssertionError("opened a recording")
-            ):
+            with patch.object(
+                s, "qualification", return_value=(meta, dict(capacity=plan))
+            ), patch.object(s.live_corpus, "corpus", side_effect=AssertionError("opened a recording")):
                 s.main(args + ["--out", str(out)])
                 self.assertEqual(s.load(out)["arms"], [s.STOCK, names[1]])
                 with self.assertRaises(FileExistsError):

@@ -90,11 +90,27 @@ if __name__ == "__main__":
     p.add_argument("--packet", type=int, default=320)
     p.add_argument("--require-commit", action="store_true")
     p.add_argument("--delay-ms", type=int, default=480, choices=[480, 400, 320, 240])
+    p.add_argument("--audio", default="eager", choices=["eager", "graph", "exact", "fused"])
+    p.add_argument(
+        "--decoder",
+        default="full",
+        choices=[
+            "full",
+            "graph-layer",
+            "graph-compact",
+            "graph",
+            "layerwise",
+            "layer-pair",
+            "graph-pair",
+            "stock",
+        ],
+    )
+    p.add_argument("--frontend", default="processor", choices=["processor", "cached"])
     a = p.parse_args()
     from vox.online import LiveTranscriber
 
     play(
-        LiveTranscriber(delay_ms=a.delay_ms),
+        LiveTranscriber(delay_ms=a.delay_ms, decoder=a.decoder, audio=a.audio, frontend=a.frontend),
         a.path,
         cold=a.cold,
         packet=a.packet,

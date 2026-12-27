@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from copy import copy
 import gc
 import gzip
 import hashlib
@@ -54,7 +55,7 @@ def arm(name):
         fields.append("processor")
     require(
         len(fields) == 3
-        and fields[0] in ("eager", "graph")
+        and fields[0] in ("eager", "graph", "exact", "fused")
         and fields[1] in ("stock", "full", "layerwise", "graph", "graph-layer", "graph-compact")
         and fields[2] in ("processor", "cached", "cuda")
         and (fields[1] != "stock" or name == STOCK),
@@ -98,6 +99,19 @@ def selection(cal):
     simple = "eager/full" if cal["plan"] == "cells" else names[0]
     require(simple != STOCK, "use a native comparator first in a development screen")
     times = {a: cal["timings"][a]["block_mean_ms"] for a in names}
+    if cal["plan"] == "resident":
+        # Listed in increasing implementation complexity. Each promotion must
+        # beat the retained simpler schedule by the frozen paired-block rule.
+        selected, comparisons = simple, []
+        for name in names[1:]:
+            change = live_matrix.effects(times, selected, name)
+            comparisons.append(change)
+            if (
+                change["reduction"] >= STUDY["minimum_effect_fraction_dev"]
+                and change["paired_95"][0] > 0
+            ):
+                selected = name
+        return dict(simple=simple, selected=selected, comparisons=comparisons)
     comparisons = [live_matrix.effects(times, simple, a) for a in names if a not in (simple, STOCK)]
     eligible = [simple] + [
         p["candidate"]
@@ -112,16 +126,21 @@ def freeze(opts, also):
     """CPU: reconstruct development measurements and qualification before any speech access."""
     doc = load(opts.doctor)
     require(
-        doc.get("verified_sha256") == FILES or doc.get("check") == "build-only", "need a GPU doctor report"
+        doc.get("verified_sha256") == FILES or doc.get("check") == "build-only",
+        "need a GPU doctor report",
     )
     identity = card(doc)
     meta, proof = qualification(opts.proof)
-    cal = live_matrix.summary(opts.calibration)
+    from . import resident
+
+    bank = load(opts.calibration / "plan.json")["plan"] == "resident"
+    driver = resident if bank else live_matrix
+    cal = resident.verify(opts.calibration) if bank else live_matrix.summary(opts.calibration)
     require(
         cal == load(opts.calibration / "summary.json")
         and cal["status"] == "MEASURED"
-        and cal["plan"] in ("cells", "screen")
-        and cal["driver"] == digest(live_matrix.__file__)
+        and cal["plan"] in ("cells", "screen", "resident")
+        and cal["driver"] == digest(driver.__file__)
         and not (opts.calibration / "failed.json").exists(),
         "incomplete or changed development calibration",
     )
@@ -148,7 +167,16 @@ def freeze(opts, also):
         name: digest(opts.proof / name)
         for name in ("environment.json", "control-inventory.json", "correctness.json", "cupti.json")
     }
-    if any(arm(a)[0] == "graph" for a in arms):
+    graph_kinds = {arm(a)[0] for a in arms} - {"eager"}
+    if graph_kinds - {"graph"}:
+        require(
+            bank and digest(opts.calibration / "features.json") == cal["feature_sha256"],
+            "need the verified resident and frontend screen",
+        )
+        features = load(opts.calibration / "features.json")
+        for label in arms:
+            require(features[arm(label)[2]]["bf16_mismatches"] == 0, "changed encoder mel input")
+    if graph_kinds:
         audio = load(opts.audio_proof / "audio-graph.json")
         trace = load(opts.audio_proof / "audio-graph-trace.json")
         require(
@@ -164,6 +192,33 @@ def freeze(opts, also):
         )
         for name in ("audio-graph.json", "audio-graph-trace.json"):
             receipts[name] = digest(opts.audio_proof / name)
+    for kind in sorted(graph_kinds - {"graph"}):
+        folder = getattr(opts, kind + "_proof")
+        data, trace = load(folder / "audio-graph.json"), load(folder / "audio-graph-trace.json")
+        require(
+            data["device"] == meta["device"]
+            and data["revision"] == meta["revision"]
+            and data["protocol_sha256"] == cal["protocol"]
+            and data["variant"] == kind
+            and data["status"] == trace["status"] == "PASS"
+            and data["checked_continuations"] >= 352
+            and data["encoder"]["replays"] == data["checked_continuations"]
+            and trace["graph_launches"] == 2
+            and trace["kernel_nodes_per_replay"] > 1,
+            "failed bank qualification",
+        )
+        for name in ("audio-graph.json", "audio-graph-trace.json"):
+            receipts[kind + "/" + name] = digest(folder / name)
+        if kind == "fused":
+            receipts["audio_binary_sha256"] = data["encoder"]["audio_binary_sha256"]
+            for r in (
+                json.loads(line) for line in (opts.calibration / "bursts.jsonl").read_text().splitlines()
+            ):
+                if r["arm"].startswith("fused/"):
+                    require(
+                        r["audio"]["audio_binary_sha256"] == receipts["audio_binary_sha256"],
+                        "different audio primitive binary",
+                    )
     return dict(
         schema="vox.live.speakers.lock.1",
         protocol=cal["protocol"],
@@ -184,6 +239,12 @@ def freeze(opts, also):
             s: digest(ROOT / s)
             for s in (
                 "bench/live_speakers.py",
+                "bench/live_soak.py",
+                "bench/resident.py",
+                "vox/pcm_source.py",
+                "vox/fused_graph.py",
+                "vox/audio_ops.py",
+                "cuda/audio_ops.cu",
                 "bench/live_replay.py",
                 "bench/live_matrix.py",
                 "bench/word_score.py",
@@ -217,7 +278,9 @@ def inputs(directory, mode, scratch):
     (row,) = live_corpus.corpus(directory, group="development")
     require(row["id"] == "ami-IN1001-A", "not the development channel")
     n = DEV_STOP - DEV_START
-    with wave.open(str(directory / row["file"])) as src, wave.open(str(scratch / row["file"]), "wb") as dst:
+    with wave.open(str(directory / row["file"])) as src, wave.open(
+        str(scratch / row["file"]), "wb"
+    ) as dst:
         src.setpos(DEV_START)
         dst.setparams((1, 2, RATE, n, "NONE", "not compressed"))
         dst.writeframes(src.readframes(n))
@@ -391,15 +454,19 @@ def timeline(r):
         )
     audio = r["audio"]
     require(audio["kind"] == r["encoder"], "audio fallback")
-    if r["encoder"] == "graph":
+    if r["encoder"] in ("graph", "exact", "fused"):
+        bank = r["encoder"] != "graph"
         count = len(ids) - 1
         fill = min(fill_ticks(layout.delay_ms), count)
         require(
-            audio["captures"] == audio["setup_replays"] == 1
+            audio["captures"]
+            == audio["setup_replays"]
+            == (1 + fill_ticks(layout.delay_ms) if bank else 1)
+            and audio.get("fill_replays", 0) == (fill if bank else 0)
             and audio["setup_device_cursor_check"]
             and not audio["failed"]
-            and audio["eager_fill_ticks"] == fill
-            and audio["replays"] == count - fill
+            and audio["eager_fill_ticks"] == (0 if bank else fill)
+            and audio["replays"] == count - (0 if bank else fill)
             and audio["staged_continuations"] == count
             and audio["prefix_positions"] == 4 * layout.prefix
             and audio["cuda_cast_continuations"] == (count if r["frontend"] == "cuda" else 0)
@@ -407,7 +474,9 @@ def timeline(r):
             and audio["encoder_positions"] == 4 * (layout.prefix + count),
             "wrong audio replay coverage",
         )
-    require(r["summary"] == live_replay.metrics(r) and r["summary"]["ticks"] > 0, "changed replay metrics")
+    require(
+        r["summary"] == live_replay.metrics(r) and r["summary"]["ticks"] > 0, "changed replay metrics"
+    )
 
 
 def rescore(r, ref):
@@ -420,7 +489,20 @@ def rescore(r, ref):
 def gpu_gate(opts, lock):
     identity = lock["identity"]
     require(card(doctor.diagnose(role=identity["role"])) == identity, "loaded build differs from lock")
-    if any(arm(a)[0] == "graph" for a in lock["arms"]):
+    kinds = {arm(a)[0] for a in lock["arms"]} - {"eager"}
+    for kind in sorted(kinds - {"graph"}):
+        require(
+            live_matrix.gate(opts.proof, getattr(opts, kind + "_proof"))
+            == {k: identity[k] for k in META},
+            "wrong audio bank proof",
+        )
+        if kind == "fused":
+            from vox.audio_ops import Ops
+
+            require(
+                Ops().digest == lock["proof_sha256"]["audio_binary_sha256"], "audio op binary mismatch"
+            )
+    if kinds:
         # Includes the raw Nsight export and native launch qualification.
         require(
             live_matrix.gate(opts.proof, opts.audio_proof) == {k: identity[k] for k in META},
@@ -435,24 +517,37 @@ def client(engine, name, clock):
     return live_replay.Client(engine, clock)
 
 
-def warm(engine, name, tape):
+def warm(engine, name, tape, bank=None):
     start = time.monotonic_ns()
-    c = client(engine, name, "burst")
+    keep = bank is not None and arm(name)[0] in ("exact", "fused")
+    c = client(copy(engine) if keep else engine, name, "burst")
     try:
         r = c.burst(tape)
         require(r["complete"] and r["summary"]["ticks"] == STUDY["warmup_burst_ticks"], "short warmup")
         result = dict(
             sha256=r["pcm_f32le_sha256"], ids=r["ids"], stop=r["stop_reason"], final_text=r["final_text"]
         )
+        if keep:
+            bank[name] = c
     finally:
-        c.close()
-    return dict(ms=elapsed(start), debug=result)
+        if not keep or name not in bank:
+            c.close()
+    report = dict(ms=elapsed(start), debug=result)
+    if keep:
+        report.update(
+            session_setup_ms=r["session_setup_ms"],
+            decoder_capture_ms=r["decoder_capture_ms"],
+            audio_capture_ms=r["audio"]["capture_ms"],
+        )
+    return report
 
 
-def capture(engine, gpu, telemetry, path, base, clip, expected, lock):
+def capture(engine, gpu, telemetry, path, base, clip, expected, lock, retained=None):
     """Only the independent source opens this request's PCM. Save failed attempts too."""
     result = {
-        k: v for k, v in expected.items() if k not in ("clock", "samples", "delay_ms", "pcm_f32le_sha256")
+        k: v
+        for k, v in expected.items()
+        if k not in ("clock", "samples", "delay_ms", "pcm_f32le_sha256")
     }
     result["status"] = "INCOMPLETE"
     c = None
@@ -461,7 +556,11 @@ def capture(engine, gpu, telemetry, path, base, clip, expected, lock):
         gpu.synchronize()
         gpu.reset_peak_memory_stats()
         result["start_ns"] = time.monotonic_ns()
-        c = client(engine, expected["arm"], "paced")
+        if retained is None:
+            c = client(engine, expected["arm"], "paced")
+        else:
+            c = retained
+            c.reuse("paced")
         gpu.synchronize()
         result["session_ready_ns"] = time.monotonic_ns()
         c.paced(base / clip["file"], packet_size=PACKET)
@@ -488,7 +587,7 @@ def capture(engine, gpu, telemetry, path, base, clip, expected, lock):
         raise
     finally:
         try:
-            if c is not None:
+            if c is not None and retained is None:
                 c.close()
         finally:
             write(path, result)
@@ -508,14 +607,17 @@ def execute(folder, delay, plan, lock, plan_hash, clips, base):
     # delay-specific native pack shared by all fresh requests in this block.
     engine = LiveTranscriber(delay_ms=delay, decoder="full", audio="eager", factor=3, profile="none")
     resident = weakref.ref(engine)
+    bank = {}
     gpu.synchronize()
-    setup = dict(resident_init_ms=elapsed(start), init_peak_allocated=gpu.max_memory_allocated(), warmup={})
+    setup = dict(
+        resident_init_ms=elapsed(start), init_peak_allocated=gpu.max_memory_allocated(), warmup={}
+    )
     try:
         begin = time.monotonic_ns()
         tape = live_replay.tape(STUDY["warmup_burst_ticks"], engine.layout)
         setup["debug_tape_ms"] = elapsed(begin)
         for name in plan["arms"]:
-            w = warm(engine, name, tape)
+            w = warm(engine, name, tape, bank)
             setup["warmup"][name] = w
             target = lock["debug"] if delay == PRIMARY else setup["warmup"][STOCK]["debug"]
             require(w["debug"] == target, f"{delay} {name}: development output mismatch")
@@ -524,14 +626,30 @@ def execute(folder, delay, plan, lock, plan_hash, clips, base):
             clip = clips[job["clip_id"]]
             path = folder / f"{job['sequence']:04d}.json.gz"
             capture(
-                engine, gpu, telemetry, path, base, clip, metadata(job, clip, delay, plan_hash, lock), lock
+                engine,
+                gpu,
+                telemetry,
+                path,
+                base,
+                clip,
+                metadata(job, clip, delay, plan_hash, lock),
+                lock,
+                bank.get(job["arm"]),
             )
             print(
-                delay, job["sequence"] + 1, "/", len(plan["jobs"]), job["clip_id"], job["arm"], flush=True
+                delay,
+                job["sequence"] + 1,
+                "/",
+                len(plan["jobs"]),
+                job["clip_id"],
+                job["arm"],
+                flush=True,
             )
         require(engine._count == 0, "unclosed lease")
     finally:
         begin = time.monotonic_ns()
+        while bank:
+            bank.popitem()[1].close()
         del engine
         gc.collect()
         gpu.empty_cache()
@@ -555,6 +673,13 @@ def reference(base, clip):
 
 def validate_identity(r, expected, lock):
     require(all(r.get(k) == v for k, v in expected.items()), "wrong clip, PCM, schedule or order")
+    if r["encoder"] in ("exact", "fused"):
+        require(r.get("reused") is True, "bank not reused")
+        if r["encoder"] == "fused":
+            require(
+                r["audio"]["audio_binary_sha256"] == lock["proof_sha256"]["audio_binary_sha256"],
+                "unexpected fused binary",
+            )
     native = r["mode"] != "stock"
     cursor = Layout(r["delay_ms"]).prefix + len(r["ids"]) - 1
     graphs = (
@@ -601,7 +726,7 @@ def observe(series, r):
         series[key].extend([] if s[key] is None else [s[key]])
     series["revisions"].append(s["revisions"])
     series["missing_telemetry"].append(r["telemetry"] is None)
-    series["decoder_capture_ms"].append(r["decoder_capture_ms"])
+    series["decoder_capture_ms"].append(0.0 if r.get("reused") else r["decoder_capture_ms"])
     if r["encoder"] == "graph":
         series["audio_capture_ms"].append(r["audio"]["capture_ms"])
     series["pre_eof"].append(
@@ -621,8 +746,8 @@ def observe(series, r):
             series["drain_tick_ms"].append(span)
         else:
             series["service_ms"].append(span)
-            if r["encoder"] == "graph":
-                kind = "fill" if t["index"] <= r["audio"]["eager_fill_ticks"] else "replay"
+            if r["encoder"] in ("graph", "exact", "fused"):
+                kind = "fill" if t["index"] <= fill_ticks(r["delay_ms"]) else "replay"
                 series[kind + "_service_ms"].append(span)
             series["queue_ms"].append((t["begin_ns"] - t["ready_ns"]) / 1e6)
             series["scheduled_to_id_ms"].append((t["id_ns"] - t["due_ns"]) / 1e6)
@@ -680,7 +805,9 @@ def collect(folder, delay, plan, lock, plan_hash, clips, base, primary):
         "bad resident or warmup accounting",
     )
     target = lock["debug"] if delay == PRIMARY else setup["warmup"][STOCK]["debug"]
-    require(all(w["debug"] == target and w["ms"] > 0 for w in setup["warmup"].values()), "warmup changed")
+    require(
+        all(w["debug"] == target and w["ms"] > 0 for w in setup["warmup"].values()), "warmup changed"
+    )
     series = {a: defaultdict(list) for a in plan["arms"]}
     scores = {a: defaultdict(list) for a in plan["arms"]}
     outputs, receipts = {}, {}
@@ -718,7 +845,9 @@ def collect(folder, delay, plan, lock, plan_hash, clips, base, primary):
         table[a] = results
     for a, result in table.items():
         result["speaker_gate"] = (
-            speaker_gate(result["words"], table[STOCK]["words"], result) if plan["mode"] == FULL else None
+            speaker_gate(result["words"], table[STOCK]["words"], result)
+            if plan["mode"] == FULL
+            else None
         )
         if primary is not None and plan["mode"] != SMOKE:
             change = compare(primary[a], scores[a], plan)
@@ -833,6 +962,8 @@ def main(argv=None):
         p.add_argument("--calibration", type=Path, required=True, help="completed live_matrix directory")
         p.add_argument("--proof", type=Path, default=ROOT / ".runs/qualification")
         p.add_argument("--audio-proof", type=Path, default=ROOT / ".runs/audio-proof")
+        p.add_argument("--exact-proof", type=Path, default=ROOT / ".runs/exact")
+        p.add_argument("--fused-proof", type=Path, default=ROOT / ".runs/fused")
         p.add_argument("--out", type=Path, required=True)
         if cmd == "lock":
             p.add_argument("--also", nargs="+", default=[], help="additional calibrated schedules")
@@ -842,7 +973,9 @@ def main(argv=None):
         if cmd in ("smoke", "run"):
             p.add_argument("--sweep", action="store_true", help="480 first, then 400, 320 and 240 ms")
         if cmd == "run":
-            p.add_argument("--quick", action="store_true", help="one pass on all speakers, diagnostic only")
+            p.add_argument(
+                "--quick", action="store_true", help="one pass on all speakers, diagnostic only"
+            )
     opts = parser.parse_args(argv)
     if opts.command != "check" and (opts.out.exists() or opts.out.is_symlink()):
         raise FileExistsError(opts.out)

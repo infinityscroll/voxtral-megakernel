@@ -60,6 +60,7 @@ class LiveTranscriber:
         profile="none",
         experimental_sessions=1,
         frontend="processor",
+        diagnostic_features=False,
     ):
         if audio == "padded":
             raise ValueError("fixed-width padding failed BF16 parity; use 'exact' or 'graph'")
@@ -67,6 +68,8 @@ class LiveTranscriber:
             raise ValueError("unrecognized audio or decoder backend")
         if frontend not in ("processor", "cached", "cuda") or profile not in ("none", "events", "trace"):
             raise ValueError("unsupported frontend or instrumentation")
+        if frontend == "cuda" and diagnostic_features is not True:
+            raise ValueError("CUDA STFT changed BF16 inputs; use processor or cached")
         if type(experimental_sessions) is not int or not 1 <= experimental_sessions <= 32:
             raise ValueError("invalid stream capacity")
         self.layout = Layout(delay_ms)

@@ -104,12 +104,12 @@ class VoxtralSession(StreamingTranscriptionSession):
                     worker.request(b"close")
 
 
-def replay(root, path, *, burst=False, require_commit=False):
+def replay(root, path, *, burst=False, require_commit=False, warmup=False):
     import soundfile as sf
 
     if sf.__version__ != "0.13.1":
         raise RuntimeError("use the RealtimeSTT host interpreter (SoundFile 0.13.1)")
-    first_commit = None
+    first_commit = origin = None
     fed = 0
     digest = sha256()
 
@@ -118,8 +118,11 @@ def replay(root, path, *, burst=False, require_commit=False):
 
     def receive(event):
         nonlocal first_commit
+        if origin is None:
+            return  # never expose synthetic warmup text
         if (event["kind"] == "commit" and event["text"].strip() and not event["draining"]
-                and fed < total and first_commit is None):
+                and fed < total and first_commit is None
+                and (burst or event["received_ns"] < origin + total * 62500)):
             first_commit = fed
         emit(**event, fed=fed, elapsed_ms=(event["received_ns"] - origin) / 1e6)
 
@@ -129,7 +132,15 @@ def replay(root, path, *, burst=False, require_commit=False):
             raise ValueError("expected nonempty mono 16 kHz audio")
         with VoxtralExecutor(root, on_text=receive) as engine:
             session = engine.create_streaming_session()
+            begin = time.monotonic_ns()
+            if warmup:
+                import numpy as np
+                session.accept_audio(np.zeros(16000, dtype=np.float32), 16000)
+                session.decode()
+                session.finish()
+                session.reset()
             emit(kind="ready", host_soundfile=sf.__version__, worker=engine.worker.info,
+                 warmup_ms=(time.monotonic_ns()-begin)/1e6 if warmup else None,
                  clock="burst" if burst else "paced", input_samples=total)
             origin = time.monotonic_ns()
             try:
@@ -167,5 +178,6 @@ if __name__ == "__main__":
                         help="prepared Voxtral checkout with scripts/dist-python.sh")
     parser.add_argument("--burst", action="store_true", help="feed without 20 ms pacing")
     parser.add_argument("--require-commit", action="store_true", help="fail unless a word arrives before EOF")
+    parser.add_argument('--cold', action='store_true', help='omit silence warmup and session reset')
     args = parser.parse_args()
-    replay(args.root, args.file, burst=args.burst, require_commit=args.require_commit)
+    replay(args.root, args.file, burst=args.burst, require_commit=args.require_commit, warmup=not args.cold)
