@@ -2,6 +2,8 @@
 
 ## Resident application follow-up
 
+[Checked factory, independent Linux source install](docs/installed.md): **PASS on RTX PRO 6000**, not desktop validation. The selected live setup delivered six commits before EOF on a real paced clip. File and PCM agreed in the separate offline API. New install digests are not the original performance binaries.
+
 [Measurements, commands, failures and limits](docs/live.md) · [Board A](results/live/board-a/index.json) · [Board B](results/live/board-b/index.json). Two physical RTX PRO 6000 Blackwell Server Edition GPUs used **sequentially**. Keep the visits separate. Neither is an RTX 5090. A completed application smoke is not a release pass.
 
 [Board B real-time meeting](docs/meeting.md): four 900 s visits at 480 ms, the same IDs and text in each. The reference timing coverage of 75.04% failed. [Capacity](docs/capacity.md) is stopped at admission. The old cyclic speed studies below are different experiments. Verify the raw clock and coverage failure offline with `python3 -BS -m bench.meeting_audit`. The [external loopback screen](docs/vllm-live.md#reproduce-the-chosen-external-mode-and-shared-transport-pilot) is separately reproducible with `python3 -BS -m bench.wire_screen`.
@@ -9,6 +11,8 @@
 [27-speaker live study](docs/speaker-results.md): **INCOMPLETE** across the four-delay sweep. 480 ms **PASS** vs the local control; 400 and 320 ms **FAIL** their shorter-delay confidence limits. The 240 ms comparison has no paired time estimate because two speakers had no timed words in any repetition. [All 864 attempts and reference digests](results/live/board-b/speakers-index.json) are retained. `python3 -BS -m bench.speaker_audit` verifies both the earlier blocks and the exact failure. No change to the original qualification or scoring code.
 
 [Matched WebSocket client](docs/wire-results.md): **MEASURED, NO QUALITY WIN**. Four visits apiece and 216 scored sessions, unmodified 480 ms protocol. The off-host report matches both on-device reconstructions. The combined audit is **BLOCKED** by the preserved local sweep failure. `python3 -BS -m bench.wire_observations --check` verifies the records and that specific refusal. [Receipts](results/live/board-b/wire-index.json) include all warmups. The 23.51% p95 delta reduction is not proof of host-ID performance or an earlier correct word.
+
+**Not run on GPU:** [packet phase and separator experiment](experiments/live_next/README.md), including its conditional 900 s development extension. The authorized observation window closed while preserving the earlier results. There are no new word scores from these proposals, and no change to the 480 ms default. The [fill-only gather](experiments/direct-fill/README.md) and [long-context layout](experiments/text-ring/README.md) are CPU diagnostics, not measured device improvements. [GeForce replication](docs/replication.md) still requires the actual desktop card.
 
 ## Historical studies
 

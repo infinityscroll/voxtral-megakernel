@@ -8,7 +8,7 @@
 
 On a warm RTX PRO 6000 Blackwell Server Edition, the [selected development path](docs/live-candidate.md) used **9.366 ms per tick** on a fixed speech burst. This is processing time, not word latency. Use `from vox.application import load_live; engine = load_live()` after [building the extra operators](docs/install.md#pro-resident-speech-path). The earlier eager configuration is available without that build.
 
-[Install on Linux](docs/install.md) · [Run the live client](docs/live.md) · [Four-cell comparison](docs/live.md#where-the-milliseconds-went) · [Raw records](results/live/) · [Host integrations](docs/clients.md)
+[Install on Linux](docs/install.md) · [Actual clean install](docs/installed.md) · [Run the live client](docs/live.md) · [Four-cell comparison](docs/live.md#where-the-milliseconds-went) · [Raw records](results/live/) · [Host integrations](docs/clients.md)
 
 `vox.online.LiveTranscriber` keeps weights and session state resident and delivers `partial`, `commit` and `final` callbacks. The [paced replay](examples/live_pcm.py) received six commits before the end of real 3.1 s speech on a warmed RTX PRO 6000. The [cold run](results/live/board-a/application/live.json) missed the live boundary. The 480 ms model delay is not service latency. The original completed-file API remains available.
 

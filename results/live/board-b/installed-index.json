@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "identity": {
+    "revision": "18dde929363219fc8ff23c7dd5bac05616c955ae",
+    "source_archive": "fc68e28e474657d2e9cf9e5a804114f2d24581187e483d56f606bb463f2eef78"
+  },
+  "scope": "Outside-checkout fresh pinned Linux environment, verified cached models and packages, public debug recording only. New factory smoke checks, not a timing comparison.",
+  "sha256": {
+    "installed/doctor.json": "415fc9528f29e4634293075becade9631d3dd64b83c664ad863a26a6bb9db6d6",
+    "installed/file.json": "45115c93ed1ac44990040c0340366c6aeaac5185a00371a079a2c2e175f0ee93",
+    "installed/ops.json": "cae8b5759257175c5419d9bfc8168f2438ecca55905e2c855abae6ad024625e3",
+    "installed/revision.txt": "80ffa8077ce221d4238e1816b06ac576199557e02bcc09a08a4471d141227273",
+    "installed/source.sha256": "e498259602dcd6511a7510099ede549d9f913ac06fa2be26398f7c5ca5354852",
+    "installed/stream.jsonl": "45d0141c1ff8555374aa521e93474b7456b6c32f5ff7c4662a18c4a95a3edc4f",
+    "installed/times.txt": "1a7a68f9078253b1f3f9f84c64bf4f00be40e5c493a3f4da26f4682a89bd361f"
+  }
+}

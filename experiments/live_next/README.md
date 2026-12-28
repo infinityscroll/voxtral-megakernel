@@ -9,6 +9,8 @@ The [15-minute comparison](../../docs/meeting.md) separates a 7.5 ms quantizatio
 
 ## Evidence and future execution
 
+**GPU status (28 Dec 2026): not run.** The pre-reserved time for a full trial was unavailable after required archival. Both the 16 s pilot and the conditional 900 s extension remain prospective. The sender and separator unit tests and the real earlier recording analysis are not measurements of this new application path.
+
 ```bash
 # In this checkout
 python3 -BS -m unittest tests.test_live_boundaries tests.test_offset_source tests.test_delivery_probe

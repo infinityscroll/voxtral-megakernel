@@ -8,6 +8,8 @@
 
 **Wall-paced meeting result:** [Zero missed steady deadlines, insufficient timing coverage](meeting.md). The measured service gain is not a commitment-latency guarantee. Use the [selected build instructions](live-candidate.md) for the full fused comparison. The procedure at the bottom of this page reproduces the earlier development screen.
 
+[Outside-checkout rehearsal](installed.md): clean build of the recommended factory, actual callbacks, exact archive and the original offline API checked separately.
+
 ## Reproduce the first visible words
 
 Use the [pinned Linux image and independent source package](install.md) or a full checkout. On the development card, with one visible RTX PRO 6000 Blackwell Server Edition and the tools in that guide:
