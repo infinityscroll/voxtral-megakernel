@@ -30,3 +30,19 @@ python -BS -m experiments.live_next.trial --lock "$VOX_STUDY/lock.json" --out "$
 ```
 
 One public warm burst, then a separate paced smoke on a 3.1 s debug FLAC. If successful, four balanced Williams rows, 16 s of AMI IN1001 A per visit, only the registered [development excerpt](../../docs/live-corpus.md) at 368–384 s. One arm has four repeats of the **same** utterance, not four speakers. These are pilot observations, not a 900 s result or a population interval. Attribution: University of Edinburgh / AMI Consortium, [AMI](https://groups.inf.ed.ac.uk/ami/corpus/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), word ends converted to exclusive samples relative to the excerpt. No served speech, microphone, external engine or model data is embedded.
+
+## Conditional continuous confirmation
+
+The [separate extension design](extended.json) is for one 900 s session on the **development** channel only, not EN2002d or one of the 27 accented speakers. It requires every pilot cell to pass integrity, zero revisions, no late or lost input, and ≥80% usable reference coverage; **both** aligned cells must also have p99 below 15 ms. The trial may only start if sufficient approved time remains for the unshortened recording and verified archival.
+
+```bash
+# Same V5 environment as above, a new directory, and a finished, reviewed pilot
+python -BS -m experiments.live_next.extended --lock "$VOX_STUDY/lock.json" \
+    --pilot "$NEW_DIR" --out "$LONG" --admit-only
+python -Bu -m experiments.live_next.extended --lock "$VOX_STUDY/lock.json" \
+    --pilot "$NEW_DIR" --out "$LONG" --corpus "$VOX_CORPUS"
+python -BS -m experiments.live_next.extended --lock "$VOX_STUDY/lock.json" \
+    --pilot "$NEW_DIR" --out "$LONG" --check
+```
+
+The two word clocks in the extension are **two sequential taps of a single inference**, first on the incoming marker event and then on the downstream client. They do not time two servers, two sender phases, two recordings or two speakers. Report missed words and the unchanged recognition error rate even if p99 clears. No interoperation with the vLLM comparator or change to the session's original `get_result` is implied.

@@ -1,0 +1,12 @@
+{
+  "schema": "vox.delivery.extension.1",
+  "registered_utc": "2026-12-28T00:43:29.326149+00:00",
+  "pilot_protocol": "55dd8c694f3b67c2ce5586e5030854b54408433dad2f6269fa3f9bc55a3fdcdb",
+  "cell": "aligned-separators",
+  "input_sha256": "7bde72f5a416742cfa0ee372f676d119c1ca9813f914220401a8996e92193f6b",
+  "role": "PRO development only",
+  "scope": "If current trials and archiving reserve allow, one fresh process, AMI IN1001-A full 900 s development channel, no holdout, no matched normal-phase inference or external comparison. Not a release test.",
+  "requires": "Independent four-by-four dev pilot built and fully checked. Every cell: no missed deadlines, input loss or revisions, >=80% reference coverage, identical IDs/text/stops/edits. Both aligned pilot arms must have scheduled-to-ID p99 below 15 ms. Otherwise do not start.",
+  "metric": "Same 480 ms inference and 80 ms absolute clock; first packet ending at sample 200 then 320. Compare scheduled-to-ID p99 to 15 ms, measure completion, memory and deadlines. Score stable words at two actual taps in strict order on the very same stream: original incoming marker callback, then the separator client. Report both distributions and signed difference, retain every miss, unmodified WER, exact final integrity. Never count an unchanged partial or infer a population CI from this single development session.",
+  "stop": "One attempt, retain failures. No capacity extrapolation. No overlap with any other GPU work, no shortening of 900 seconds and no use of a new rental."
+}
