@@ -1,0 +1,27 @@
+{
+  "schema": "vox.packet-boundaries.1",
+  "registered_utc": "2026-12-28T00:25:01Z",
+  "purpose": "Development-only follow-up. Changed sender phase and/or text policy, not a replacement for the original live, meeting or same-wire study.",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "revision": "2094ed6f84cd4c0684527b2575b03c04357b4f19",
+  "lock_sha256": "8e7d53dcc295445e05abea17123f0fe73d0d285d3290806fe126926140920a9f",
+  "clock": {
+    "delay_ms": 480,
+    "packet": 320,
+    "step_samples": 1280,
+    "phase_rule": "normal 320 or first packet at first steady required last sample modulo 320, then 320, last clipped at EOF"
+  },
+  "text": "marker = unaltered client; separators = add append-only commit at observed irreversible ASCII punctuation, never a timer, blank or hindsight. Never count uncommitted partials. No token, endpoint, suppression or clock changes.",
+  "arm": "fused/full/cached",
+  "cells": [
+    "normal-marker",
+    "aligned-marker",
+    "normal-separators",
+    "aligned-separators"
+  ],
+  "seed": 20261228,
+  "blocks": 4,
+  "scope": "AMI IN1001 A sole development excerpt seconds 368–384, 16 s wall paced, 45 reference words. One speaker; no population CI. Warm on debug burst, reset and check the actual alternative on the public 3.1 s FLAC before the four paired Williams rows. No evaluation speech.",
+  "comparisons": "Scheduled-to-ID p99 normal vs aligned with unmodified commits. Committed word p95 marker vs separators at each phase. Report every cell, nominal packet wait, WER, exact-match coverage, omissions, actual receipts, revisions, all late ticks, drops and memory. Use pooled steady ID timings, one median per word across four visits. No promotion from this probe.",
+  "stops": "Stop on failed inputs, any early receipt, changed build, score identity, unequal IDs, text, deletion/substitution/insertion changes or any source loss. Report p99 <15 ms and word saving >=10 ms as exploratory thresholds only. No protected-data tuning. Require raw per-visit clocks and exact same decoder. No new GPU or service provisioned."
+}
