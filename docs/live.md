@@ -1,6 +1,6 @@
 # Live speech from a resident Voxtral session
 
-**[27-speaker PRO results and the failed 240 ms aggregate](speaker-results.md)** · Keep six ticks (480 ms).
+**[27-speaker PRO results and the failed 240 ms aggregate](speaker-results.md)** · Keep six ticks (480 ms). [Head-to-head with vLLM](wire-results.md): earlier network deltas but one more word error, using the same WebSocket client.
 
 **Current development screen:** [9.366 ms mean service on the timed 200-tick tape](live-candidate.md). This is not a word-latency or 5090 claim.
 

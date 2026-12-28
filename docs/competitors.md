@@ -4,7 +4,7 @@
 
 | Path | Admission to the 480 ms BF16 comparison |
 |---|---|
-| [vLLM 0.36.0](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) | Untested on desktop. PRO loopback [measured](../results/live/board-b/vllm/combined/); [worker replay](../results/live/board-b/vllm/worker-trace/nodes.json) observed separately. CPU queue check below found a tail difference. Match drain and commit rules before including and rollover. |
+| [vLLM 0.36.0](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) | Untested on desktop. [PRO loopback, matched drain and commits](wire-results.md): native p95 words 6.15 ms earlier, vLLM one fewer error. No matched-quality win, server-ID evidence or vLLM rollover test. [Worker replay](../results/live/board-b/vllm/worker-trace/nodes.json) observed separately. |
 | [audio.cpp 0.9.9](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.9) | Untested desktop BF16 **weight** control. PRO CUDA build and 711 converted tensors checked. Different KV precision and termination; report separately unless matched. |
 | [ExecuTorch 1.7.0](https://pypi.org/project/executorch/1.7.0/) | Untested CUDA AOTInductor alternative. A streaming prompt/frontend bridge is required. Pin the 1.7.0 source tag; GitHub's latest-release API still returned 1.6.0. |
 | [Transformers 5.27.1](https://github.com/huggingface/transformers/tree/7c10499824af65dad91c0f7e0122ab6282d5994c/src/transformers/models/voxtral_realtime) | Reference via [the existing model path](../vox/runtime.py); earlier file and tick-to-ID measurements are historical. |

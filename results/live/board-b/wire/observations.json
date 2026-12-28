@@ -1,0 +1,671 @@
+{
+  "scope": "Network observations only. Local sweep incomplete. Not a combined award, capacity test, host ID or ACK proof.",
+  "combined_gate": "BLOCKED",
+  "combined_refusal": "stock provenance",
+  "cross_server": {
+    "recordings": 27,
+    "same_final_text": 23,
+    "same_delta_strings": 14,
+    "same_word_edits": 26,
+    "common_endpoints": 876,
+    "same_commit_ordinal": 857,
+    "native_earlier_ordinal": 16,
+    "vllm_earlier_ordinal": 3
+  },
+  "standalone_report": {
+    "scope": "Secondary paced loopback comparison on the PRO development board only, not local callback, host-ID, capacity or 5090 evidence.",
+    "mode": "FULL_AND_PIECEWISE",
+    "order": [
+      "vllm",
+      "native",
+      "native",
+      "vllm",
+      "vllm",
+      "native",
+      "native",
+      "vllm"
+    ],
+    "words": {
+      "units": 27,
+      "repeats": 4,
+      "seed": 20261227,
+      "draws": 10000,
+      "common_endpoints": 876,
+      "baseline": {
+        "reference_words": 1004,
+        "word_errors": 132,
+        "insertions": 5,
+        "substitutions": 30,
+        "deletions": 97,
+        "matches": 877,
+        "endpoint_words": 1001,
+        "untimed_reference_words": 3,
+        "timed_matches": 876,
+        "missing_endpoints": 125,
+        "wer": 0.13147410358565736,
+        "coverage": 0.8751248751248751,
+        "reference_coverage": 0.8725099601593626,
+        "latency_ms": {
+          "p50": 1035.8607125,
+          "p95": 1753.4977525,
+          "p99": 2435.0299855000003
+        }
+      },
+      "candidate": {
+        "reference_words": 1004,
+        "word_errors": 133,
+        "insertions": 6,
+        "substitutions": 30,
+        "deletions": 97,
+        "matches": 877,
+        "endpoint_words": 1001,
+        "untimed_reference_words": 3,
+        "timed_matches": 876,
+        "missing_endpoints": 125,
+        "wer": 0.13247011952191234,
+        "coverage": 0.8751248751248751,
+        "reference_coverage": 0.8725099601593626,
+        "latency_ms": {
+          "p50": 1027.8350555000002,
+          "p95": 1747.3475495,
+          "p99": 2430.6251915000003
+        }
+      },
+      "p95_saving_ms": 6.1502029999999195,
+      "wer_delta": 0.00099601593625498,
+      "paired_95": {
+        "p95_saving_ms": [
+          2.6573459999999614,
+          39.91271249999977
+        ],
+        "wer_delta": [
+          0.0,
+          0.003194888178913738
+        ]
+      },
+      "reduction": 0.003507391435906615,
+      "speedup": 1.0035197365296673
+    },
+    "wire_ordinal_ms": {
+      "vllm": {
+        "n": 19640,
+        "mean": 23.637859905346232,
+        "max": 47.199107,
+        "p50": 23.851953,
+        "p95": 26.677006,
+        "p99": 27.709847,
+        "over_80ms": 0
+      },
+      "native": {
+        "n": 19640,
+        "mean": 18.96683005712831,
+        "max": 27.483285,
+        "p50": 18.964529,
+        "p95": 20.405696,
+        "p99": 20.853498,
+        "over_80ms": 0
+      }
+    },
+    "native_p95_ordinal_reduction": 0.23508297745256723,
+    "max_sampled_mib": {
+      "vllm": 18025.0,
+      "native": 17727.0
+    },
+    "eligible_server_id_comparison": false
+  },
+  "stock_480_closed": {
+    "reference_words": 1004,
+    "word_errors": 133,
+    "insertions": 6,
+    "substitutions": 30,
+    "deletions": 97,
+    "matches": 877,
+    "endpoint_words": 1001,
+    "untimed_reference_words": 3,
+    "timed_matches": 876,
+    "missing_endpoints": 125,
+    "wer": 0.13247011952191234,
+    "coverage": 0.8751248751248751,
+    "reference_coverage": 0.8725099601593626,
+    "latency_ms": {
+      "p50": 965.697079,
+      "p95": 1679.819516,
+      "p99": 2362.941909
+    }
+  },
+  "paired_tails": {
+    "scope": "Post-study paired speaker bootstrap. Local scheduled-to-delivery or network scheduled-to-delta. No server ACK inference.",
+    "baseline": "vllm",
+    "candidate": "native",
+    "model_delay_ms": 480,
+    "clock": "wire ordinal",
+    "tick_p95": {
+      "speakers": 27,
+      "draws": 10000,
+      "seed": 20261227,
+      "baseline_ms": 26.677006,
+      "candidate_ms": 20.405696,
+      "saving_ms": 6.27131,
+      "reduction": 0.23508297745256723,
+      "speedup": 1.3073313451303008,
+      "saving_ms_95": [
+        6.061901000000002,
+        6.517178000000001
+      ],
+      "reduction_95": [
+        0.22936458497478274,
+        0.24175812989019074
+      ]
+    },
+    "word_p95": {
+      "speakers": 27,
+      "draws": 10000,
+      "seed": 20261227,
+      "baseline_ms": 1753.4977525,
+      "candidate_ms": 1747.3475495,
+      "saving_ms": 6.1502029999999195,
+      "reduction": 0.003507391435906615,
+      "speedup": 1.0035197365296673,
+      "saving_ms_95": [
+        2.6573459999999614,
+        39.91271249999977
+      ],
+      "reduction_95": [
+        0.0015219437193769725,
+        0.02273493131541815
+      ]
+    }
+  },
+  "visits": {
+    "vllm": [
+      {
+        "slot": 0,
+        "startup_ms": 70373.926805,
+        "visit_ms": 497107.108536
+      },
+      {
+        "slot": 3,
+        "startup_ms": 72371.991624,
+        "visit_ms": 500669.996268
+      },
+      {
+        "slot": 4,
+        "startup_ms": 68360.720307,
+        "visit_ms": 495571.108011
+      },
+      {
+        "slot": 7,
+        "startup_ms": 70375.979452,
+        "visit_ms": 498273.676439
+      }
+    ],
+    "native": [
+      {
+        "slot": 1,
+        "startup_ms": 74104.970208,
+        "visit_ms": 501921.665536
+      },
+      {
+        "slot": 2,
+        "startup_ms": 18029.054398,
+        "visit_ms": 445677.384034
+      },
+      {
+        "slot": 5,
+        "startup_ms": 20035.971335,
+        "visit_ms": 447294.990858
+      },
+      {
+        "slot": 6,
+        "startup_ms": 16028.716236,
+        "visit_ms": 443358.167469
+      }
+    ]
+  },
+  "client_clocks": {
+    "vllm": {
+      "sessions": 108,
+      "packets": 81896,
+      "sent_samples": 26190640,
+      "dropped_samples": 0,
+      "committed_before_eof": 108,
+      "revisions": 0,
+      "first_partial_ms": {
+        "n": 108,
+        "mean": 1212.1909722592593,
+        "max": 2678.659803,
+        "p50": 1151.915251,
+        "p95": 1716.764418,
+        "p99": 2676.048998
+      },
+      "first_word_ms": {
+        "n": 108,
+        "mean": 1505.2164487314815,
+        "max": 2998.650516,
+        "p50": 1392.025252,
+        "p95": 2355.211736,
+        "p99": 2995.216991
+      },
+      "source_jitter_ms": {
+        "n": 81896,
+        "mean": 1.1634839932841652,
+        "max": 148.311384,
+        "p50": 0.649555,
+        "p95": 1.145324,
+        "p99": 1.343035
+      },
+      "queue_ms": {
+        "n": 81896,
+        "mean": 0.2872238158640227,
+        "max": 3.916571,
+        "p50": 0.243531,
+        "p95": 0.572188,
+        "p99": 0.709762
+      },
+      "due_to_sent_ms": {
+        "n": 81896,
+        "mean": 1.6608147432719547,
+        "max": 149.477732,
+        "p50": 1.136162,
+        "p95": 1.88733,
+        "p99": 2.376847
+      },
+      "sends_over_20ms": 574,
+      "decisions_including_drain": 21592,
+      "server_consumption_verified": false
+    },
+    "native": {
+      "sessions": 108,
+      "packets": 81896,
+      "sent_samples": 26190640,
+      "dropped_samples": 0,
+      "committed_before_eof": 108,
+      "revisions": 0,
+      "first_partial_ms": {
+        "n": 108,
+        "mean": 1207.012051175926,
+        "max": 2671.914706,
+        "p50": 1149.706797,
+        "p95": 1710.514818,
+        "p99": 2671.190913
+      },
+      "first_word_ms": {
+        "n": 108,
+        "mean": 1500.4771397037036,
+        "max": 2992.16718,
+        "p50": 1389.640495,
+        "p95": 2351.528101,
+        "p99": 2991.81138
+      },
+      "source_jitter_ms": {
+        "n": 81896,
+        "mean": 1.1587544548818014,
+        "max": 141.63661,
+        "p50": 0.658133,
+        "p95": 1.136347,
+        "p99": 1.309018
+      },
+      "queue_ms": {
+        "n": 81896,
+        "mean": 0.27052131438653904,
+        "max": 3.452775,
+        "p50": 0.213887,
+        "p95": 0.551387,
+        "p99": 0.690332
+      },
+      "due_to_sent_ms": {
+        "n": 81896,
+        "mean": 1.6230145589772393,
+        "max": 142.445458,
+        "p50": 1.105783,
+        "p95": 1.856865,
+        "p99": 2.273466
+      },
+      "sends_over_20ms": 573,
+      "decisions_including_drain": 21592,
+      "server_consumption_verified": false
+    }
+  },
+  "median_telemetry": {
+    "vllm": {
+      "sm_mhz": 2362.0,
+      "memory_mhz": 12481.0,
+      "temperature_c": 41.495,
+      "power_w": 158.44
+    },
+    "native": {
+      "sm_mhz": 2362.0,
+      "memory_mhz": 12481.0,
+      "temperature_c": 41.99,
+      "power_w": 153.565
+    }
+  },
+  "peak_sampled_mib": {
+    "vllm": 18027.0,
+    "native": 17727.0
+  },
+  "first_delta_including_blanks_ms": {
+    "vllm": {
+      "n": 108,
+      "mean": 601.3329514629629,
+      "max": 608.565226,
+      "p50": 601.128883,
+      "p95": 604.384823,
+      "p99": 605.326049
+    },
+    "native": {
+      "n": 108,
+      "mean": 613.7730677407408,
+      "max": 622.161635,
+      "p50": 613.122992,
+      "p95": 617.90925,
+      "p99": 620.582282
+    }
+  },
+  "finalization_ms": {
+    "vllm": {
+      "n": 108,
+      "mean": 226.43263901851853,
+      "max": 284.576241,
+      "p50": 222.270777,
+      "p95": 269.125914,
+      "p99": 283.794798
+    },
+    "native": {
+      "n": 108,
+      "mean": 177.57424464814815,
+      "max": 190.944279,
+      "p50": 176.248635,
+      "p95": 187.617325,
+      "p99": 189.629185
+    }
+  },
+  "omitted_reference_indices": {
+    "vllm": {
+      "voxpopuli:124746": [
+        2,
+        3,
+        4,
+        5,
+        11
+      ],
+      "voxpopuli:28167": [],
+      "voxpopuli:96651": [],
+      "voxpopuli:101465": [
+        3
+      ],
+      "voxpopuli:96842": [],
+      "voxpopuli:28176": [],
+      "voxpopuli:124706": [
+        13,
+        20,
+        21,
+        23,
+        31,
+        33,
+        34,
+        37,
+        44,
+        47,
+        48,
+        50
+      ],
+      "voxpopuli:124802": [],
+      "voxpopuli:97228": [],
+      "voxpopuli:103381": [],
+      "voxpopuli:23820": [
+        18,
+        19,
+        24,
+        25
+      ],
+      "voxpopuli:28141": [
+        0,
+        17
+      ],
+      "voxpopuli:23781": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        18,
+        21,
+        25,
+        40,
+        41
+      ],
+      "voxpopuli:95113": [
+        11,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "voxpopuli:124737": [
+        2,
+        11,
+        22
+      ],
+      "voxpopuli:28266": [
+        4,
+        5,
+        12,
+        14
+      ],
+      "voxpopuli:124879": [
+        0,
+        13,
+        21
+      ],
+      "voxpopuli:96656": [],
+      "voxpopuli:1472": [
+        7,
+        8,
+        9,
+        10,
+        12,
+        20,
+        37,
+        40,
+        41,
+        43,
+        45
+      ],
+      "voxpopuli:2054": [
+        36,
+        37
+      ],
+      "voxpopuli:97136": [],
+      "voxpopuli:28124": [
+        4
+      ],
+      "voxpopuli:28353": [
+        0,
+        5,
+        10,
+        13,
+        21,
+        24,
+        26,
+        28,
+        34
+      ],
+      "voxpopuli:96785": [
+        7,
+        9,
+        10,
+        28,
+        35
+      ],
+      "voxpopuli:96774": [
+        19
+      ],
+      "voxpopuli:96734": [],
+      "voxpopuli:124896": [
+        6,
+        8,
+        11,
+        26
+      ]
+    },
+    "native": {
+      "voxpopuli:124746": [
+        2,
+        3,
+        4,
+        5,
+        11
+      ],
+      "voxpopuli:28167": [],
+      "voxpopuli:96651": [],
+      "voxpopuli:101465": [
+        3
+      ],
+      "voxpopuli:96842": [],
+      "voxpopuli:28176": [],
+      "voxpopuli:124706": [
+        13,
+        20,
+        21,
+        23,
+        31,
+        33,
+        34,
+        37,
+        44,
+        47,
+        48,
+        50
+      ],
+      "voxpopuli:124802": [],
+      "voxpopuli:97228": [],
+      "voxpopuli:103381": [],
+      "voxpopuli:23820": [
+        18,
+        19,
+        24,
+        25
+      ],
+      "voxpopuli:28141": [
+        0,
+        17
+      ],
+      "voxpopuli:23781": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        18,
+        21,
+        25,
+        40,
+        41
+      ],
+      "voxpopuli:95113": [
+        11,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "voxpopuli:124737": [
+        2,
+        11,
+        22
+      ],
+      "voxpopuli:28266": [
+        4,
+        5,
+        12,
+        14
+      ],
+      "voxpopuli:124879": [
+        0,
+        13,
+        21
+      ],
+      "voxpopuli:96656": [],
+      "voxpopuli:1472": [
+        7,
+        8,
+        9,
+        10,
+        12,
+        20,
+        37,
+        40,
+        41,
+        43,
+        45
+      ],
+      "voxpopuli:2054": [
+        36,
+        37
+      ],
+      "voxpopuli:97136": [],
+      "voxpopuli:28124": [
+        4
+      ],
+      "voxpopuli:28353": [
+        0,
+        5,
+        10,
+        13,
+        21,
+        24,
+        26,
+        28,
+        34
+      ],
+      "voxpopuli:96785": [
+        7,
+        9,
+        10,
+        28,
+        35
+      ],
+      "voxpopuli:96774": [
+        19
+      ],
+      "voxpopuli:96734": [],
+      "voxpopuli:124896": [
+        6,
+        8,
+        11,
+        26
+      ]
+    }
+  }
+}

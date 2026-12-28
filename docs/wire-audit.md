@@ -2,6 +2,10 @@
 
 This is an **offline consistency check**, not a measurement driver or a new selection rule. The frozen protocol is [wire-study.json](../manifests/wire-study.json). It compares one loopback client at 480 ms on the development PRO board, in separate server visits. It does not measure native host-ID delivery, acknowledge how much audio reached the model, establish effective graph mode, or support a desktop, capacity or universal speed claim.
 
+## Recorded outcome
+
+The [original 480 ms network report](wire-results.md) reproduced from all 216 requests. The combined check correctly exits 2 with `stock provenance`: the local four-delay sweep retains an incomplete 240 ms block. Do not remove its failure marker or treat the network pilot as a replacement. `python3 -BS -m bench.wire_observations --check` requires that refusal and separately reconstructs the clocks and reported scores. This supplemental command awards no pass, and rejects any other error.
+
 ## Run after collection
 
 From the repository root, use Python 3.11+ (stdlib). Set `VOX_WIRE_ROOT` to the completed `run` root, `VOX_STOCK_STUDY` to the full local speaker study directory containing `plan.json`, `480/report.json` and its numbered stock receipts, and `VOX_REFERENCES` to the directory of the 27 manifest-pinned **reference JSONs**. No WAVs, model, environment activation or server are needed. Supply the previously selected graph **request**, not a mode chosen after reading results. The example uses the default request.

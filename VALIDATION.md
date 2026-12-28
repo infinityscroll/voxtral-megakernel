@@ -8,6 +8,8 @@
 
 [27-speaker live study](docs/speaker-results.md): **INCOMPLETE** across the four-delay sweep. 480 ms **PASS** vs the local control; 400 and 320 ms **FAIL** their shorter-delay confidence limits. The 240 ms comparison has no paired time estimate because two speakers had no timed words in any repetition. [All 864 attempts and reference digests](results/live/board-b/speakers-index.json) are retained. `python3 -BS -m bench.speaker_audit` verifies both the earlier blocks and the exact failure. No change to the original qualification or scoring code.
 
+[Matched WebSocket client](docs/wire-results.md): **MEASURED, NO QUALITY WIN**. Four visits apiece and 216 scored sessions, unmodified 480 ms protocol. The off-host report matches both on-device reconstructions. The combined audit is **BLOCKED** by the preserved local sweep failure. `python3 -BS -m bench.wire_observations --check` verifies the records and that specific refusal. [Receipts](results/live/board-b/wire-index.json) include all warmups. The 23.51% p95 delta reduction is not proof of host-ID performance or an earlier correct word.
+
 ## Historical studies
 
 The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b62565a` and [this environment](results/pro/environment.json). Native extension SHA-256 `55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896`. Run dates: 2026-12-27. One NVIDIA RTX PRO 6000 Blackwell Server Edition. No consumer GPU was measured. Commands below assume the repository root and the [pinned preparation](docs/reproduction.md).

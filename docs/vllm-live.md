@@ -1,5 +1,7 @@
 # Paced vLLM control: one loopback WebSocket
 
+**[Completed same-client comparison and raw logs](wire-results.md)** · Eight visits, 27 speakers, 480 ms, PRO only. The client below was shared between both servers. The first development records and graph diagnostic are separate.
+
 This is a **network** client for [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94), not a `vox` backend, a file-throughput test or a verified graph result. It timestamps text while audio is still arriving. `COMPLETE` means the client sent the entire source and received a consistent final transcript. It does **not** certify GPU execution, sample consumption inside the server, a quality pass or a speedup.
 
 ## Start with development audio

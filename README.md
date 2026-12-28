@@ -2,6 +2,8 @@
 
 ## Get committed words during speech
 
+**[Same-client vLLM comparison](docs/wire-results.md): no matched-quality win.** At 480 ms on the RTX PRO 6000, native WebSocket deltas arrived 23.51% sooner at p95. Committed words arrived just 6.15 ms sooner (1,747.35 vs 1,753.50 ms), below the required 10 ms. vLLM 0.36.0 made one fewer error: 132 vs 133 in 1,004 words. A delta may be blank.
+
 **[27 live speakers, matched 480 ms delay](docs/speaker-results.md):** p95 committed words arrived 13.03 ms sooner than the eager Hugging Face control (1,666.79 vs 1,679.82 ms). Same IDs, text, stops and 133/1,004 word errors. P95 scheduled tick delivery fell 49.75%, but scheduled-to-ID p99 was 19.57 ms, above 15 ms. The 320 and 400 ms settings did not clear the accuracy confidence limit; the 240 ms experiment failed with two speakers lacking any timed match.
 
 On a warm RTX PRO 6000 Blackwell Server Edition, the [selected development path](docs/live-candidate.md) used **9.366 ms per tick** on a fixed speech burst. This is processing time, not word latency. Use `from vox.application import load_live; engine = load_live()` after [building the extra operators](docs/install.md#pro-resident-speech-path). The earlier eager configuration is available without that build.

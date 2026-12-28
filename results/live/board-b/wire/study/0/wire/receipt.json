@@ -1,0 +1,566 @@
+{
+  "status": "COMPLETE",
+  "server": {
+    "schema": "vox.vllm.launch.1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "versions": {
+      "vllm": "0.36.0",
+      "mistral-common": "1.13.1",
+      "transformers": "5.27.1",
+      "torch": "2.14.0",
+      "websockets": "16.0"
+    },
+    "model": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+    "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+    "hardware_role": "development",
+    "model_dir": "/root/vox-native",
+    "model_sha256": {
+      "params.json": "2ace010ebf7f0b62c60747d91c6d140e3c7238632d3e9c63d60a2bd2065ea301",
+      "tekken.json": "8434af1d39eba99f0ef46cf1450bf1a63fa941a26933a1ef5dbbf4adf0d00e44",
+      "consolidated.safetensors": "263f178fe752c90a2ae58f037a95ed092db8b14768b0978b8c48f66979c8345d"
+    },
+    "vllm_revision": "770a0d5eab903ce8c34f7fd24334cb190dabae94",
+    "wheel_pin_sha256": "5c3646be753395bb16f0f393ff9d9c4b2200037fa76ecf3438d0cbc8d08ca675",
+    "script_sha256": "0b64d000a0a2d070ee8a7242e9db7a7813d822522e038c54958ee9da2396db1c",
+    "catalog_sha256": "7e995b8555f5f8c9a4bd994c683adf2943ea97a0743d96a8d6ec597b23b56b37",
+    "launcher_sha256": "768ba37858fcb73d8b22d036ac4abd0e87d7c3c1740127d5b156d734a9ba8b87",
+    "executable_sha256": "a0c3d93abb8ccb258ca242e9bbd35cfac38557155746083d85df04fa966658d6",
+    "alias": "voxtral-rt-8160ae27f747-0ca9f416860b485a85f42977e0d0491e",
+    "port": 17310,
+    "graph_request": "FULL_AND_PIECEWISE",
+    "performance_mode": "interactivity",
+    "metrics": false,
+    "trace": false,
+    "preflight_ms": 7597.464743,
+    "native_libraries": {
+      "_C_stable_libtorch.abi3.so": "45d0655ae010d8c693b73f41884194fb1fac6951c47c7720fbfb40661d2332e7"
+    },
+    "argv": [
+      "serve",
+      "/root/vox-native",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "17310",
+      "--served-model-name",
+      "voxtral-rt-8160ae27f747-0ca9f416860b485a85f42977e0d0491e",
+      "--config-format",
+      "mistral",
+      "--load-format",
+      "mistral",
+      "--tokenizer-mode",
+      "mistral",
+      "--dtype",
+      "bfloat16",
+      "--kv-cache-dtype",
+      "auto",
+      "--max-model-len",
+      "16384",
+      "--max-num-seqs",
+      "1",
+      "--no-enable-prefix-caching",
+      "--kv-cache-memory-bytes",
+      "8589934592",
+      "--max-num-batched-tokens",
+      "2048",
+      "--performance-mode",
+      "interactivity",
+      "--compilation-config",
+      "{\"cudagraph_mode\": \"FULL_AND_PIECEWISE\"}"
+    ]
+  },
+  "arm": "vllm",
+  "visit": 0,
+  "short": false,
+  "start": 24872595560751,
+  "plan": "5291dbc0d025e36f137abbfae7f7ea200537d1cc75199f5801728e12ac71426e",
+  "records": [
+    {
+      "file": "clip_011.json.gz",
+      "sha256": "bacfeeddb735488fc25d01934e18b0833e906fb7360c5e3c073ac24ebde9b14a",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 142.63,
+        "temperature_c": 36.54,
+        "memory_mib": 17945.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 159.96,
+        "temperature_c": 40.26,
+        "memory_mib": 17947.0
+      }
+    },
+    {
+      "file": "clip_053.json.gz",
+      "sha256": "7573a35d1d93a6d01de127aa4803f67b08bfd7866fd8282e423f1968b4d012c1",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 159.96,
+        "temperature_c": 40.26,
+        "memory_mib": 17947.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 145.85,
+        "temperature_c": 40.56,
+        "memory_mib": 17949.0
+      }
+    },
+    {
+      "file": "clip_019.json.gz",
+      "sha256": "ebd157523e2fb09f0090eb9cf0f26a30385136834c80c9796bf9a55e48c6f5d2",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 145.85,
+        "temperature_c": 40.56,
+        "memory_mib": 17949.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 155.03,
+        "temperature_c": 40.41,
+        "memory_mib": 17951.0
+      }
+    },
+    {
+      "file": "clip_003.json.gz",
+      "sha256": "c6692d5e0562849c593e41c194914c563c86fd64ecc756fd41a94c8446700826",
+      "before": {
+        "sm_mhz": 2355.0,
+        "memory_mhz": 12481.0,
+        "power_w": 170.27,
+        "temperature_c": 41.3,
+        "memory_mib": 17951.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 144.62,
+        "temperature_c": 40.86,
+        "memory_mib": 17953.0
+      }
+    },
+    {
+      "file": "clip_059.json.gz",
+      "sha256": "507cd9f7f7b7a4812bf737e2cb09d6fcd7112b445fd19043ca3d4d2ebd7cf62b",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 144.62,
+        "temperature_c": 40.86,
+        "memory_mib": 17953.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 145.73,
+        "temperature_c": 40.26,
+        "memory_mib": 17957.0
+      }
+    },
+    {
+      "file": "clip_001.json.gz",
+      "sha256": "be16f100973abc1f769a7fef1cf1a1e4adb71ed0c689b9a6ba9c29ec7faf74b5",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 163.96,
+        "temperature_c": 41.39,
+        "memory_mib": 17957.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 154.18,
+        "temperature_c": 40.62,
+        "memory_mib": 17961.0
+      }
+    },
+    {
+      "file": "clip_045.json.gz",
+      "sha256": "50a71e711932d35f8c5cf2898915ae161f05bc741575582493faa3f91848b4b3",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 154.18,
+        "temperature_c": 40.62,
+        "memory_mib": 17961.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 153.52,
+        "temperature_c": 41.69,
+        "memory_mib": 17963.0
+      }
+    },
+    {
+      "file": "clip_025.json.gz",
+      "sha256": "2df090b09f31a019f60c1f012be39d30372dfa6e9d57d86fa30a19582ff2cb54",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 153.52,
+        "temperature_c": 41.69,
+        "memory_mib": 17963.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.86,
+        "temperature_c": 41.72,
+        "memory_mib": 17967.0
+      }
+    },
+    {
+      "file": "clip_033.json.gz",
+      "sha256": "d50f85cf1699abad8851f2ace1500bf9d9486ac524dc0c310d0eedb87baefc63",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.86,
+        "temperature_c": 41.72,
+        "memory_mib": 17967.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 153.29,
+        "temperature_c": 41.39,
+        "memory_mib": 17971.0
+      }
+    },
+    {
+      "file": "clip_036.json.gz",
+      "sha256": "f9961d0e39080ffcd64331a7a4e801af4eb8b3f008e06d7edbbe1cb0b84cdb1c",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 153.29,
+        "temperature_c": 41.39,
+        "memory_mib": 17971.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.35,
+        "temperature_c": 41.51,
+        "memory_mib": 17975.0
+      }
+    },
+    {
+      "file": "clip_013.json.gz",
+      "sha256": "896ee3fa8e74fcb663b1de98ab89420f68031d2a7a6b0fc39b7f311480c8a48c",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.35,
+        "temperature_c": 41.51,
+        "memory_mib": 17975.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.9,
+        "temperature_c": 41.36,
+        "memory_mib": 17977.0
+      }
+    },
+    {
+      "file": "clip_009.json.gz",
+      "sha256": "4792689d56cb605963f01332007688c07684afaad128779b4e04e56dea99f563",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.9,
+        "temperature_c": 41.36,
+        "memory_mib": 17977.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 160.36,
+        "temperature_c": 41.6,
+        "memory_mib": 17979.0
+      }
+    },
+    {
+      "file": "clip_029.json.gz",
+      "sha256": "fc59c93782d828f4b05b6e4b3c5221946641688bc846a00288d840e7f8bb9603",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 160.36,
+        "temperature_c": 41.6,
+        "memory_mib": 17979.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 173.91,
+        "temperature_c": 41.99,
+        "memory_mib": 17983.0
+      }
+    },
+    {
+      "file": "clip_031.json.gz",
+      "sha256": "e32c8500ea94197eb4a48676e8d158d016da6e96290d190169c7ccea2e7e2691",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 173.91,
+        "temperature_c": 41.99,
+        "memory_mib": 17983.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.46,
+        "temperature_c": 41.84,
+        "memory_mib": 17987.0
+      }
+    },
+    {
+      "file": "clip_021.json.gz",
+      "sha256": "d8295c8acb050347b5bf091ff4fe9734768b9a49d104c0e04d0861e0d30b89b2",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.46,
+        "temperature_c": 41.84,
+        "memory_mib": 17987.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 154.46,
+        "temperature_c": 41.93,
+        "memory_mib": 17989.0
+      }
+    },
+    {
+      "file": "clip_047.json.gz",
+      "sha256": "b3cd0480080ecfb8b8b963c346be9f8ca46ce9f53813dbf115a8b0bf5247b542",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 169.11,
+        "temperature_c": 41.81,
+        "memory_mib": 17989.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 148.15,
+        "temperature_c": 41.63,
+        "memory_mib": 17993.0
+      }
+    },
+    {
+      "file": "clip_073.json.gz",
+      "sha256": "5cb5fcb4d46c453af41e39756245c6050625d39bc8ccfd6afb9ed8041832c009",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.89,
+        "temperature_c": 41.72,
+        "memory_mib": 17993.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 164.62,
+        "temperature_c": 41.87,
+        "memory_mib": 17995.0
+      }
+    },
+    {
+      "file": "clip_027.json.gz",
+      "sha256": "189cae42fadec9b10e4a39a7c5c711f9ac28d66b8a9487f0575a4567d583e4e8",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 164.62,
+        "temperature_c": 41.87,
+        "memory_mib": 17995.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.77,
+        "temperature_c": 41.75,
+        "memory_mib": 17997.0
+      }
+    },
+    {
+      "file": "clip_017.json.gz",
+      "sha256": "590ebd82c0c33a7129f7408cce7b3c4e4b5e7b9de593666f65b8f06e37de8256",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.77,
+        "temperature_c": 41.75,
+        "memory_mib": 17997.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 171.25,
+        "temperature_c": 41.93,
+        "memory_mib": 17999.0
+      }
+    },
+    {
+      "file": "clip_015.json.gz",
+      "sha256": "ce1e8d8330d6369e7f626400f332aeaefc8af4a59c1744578db29304656aa4f8",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 171.25,
+        "temperature_c": 41.93,
+        "memory_mib": 17999.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 170.05,
+        "temperature_c": 41.87,
+        "memory_mib": 18003.0
+      }
+    },
+    {
+      "file": "clip_064.json.gz",
+      "sha256": "7b7a49c70f116dac19da007d558532e51c897edc6fc50407a3150e1aea34b25e",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 170.05,
+        "temperature_c": 41.87,
+        "memory_mib": 18003.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 149.78,
+        "temperature_c": 41.66,
+        "memory_mib": 18005.0
+      }
+    },
+    {
+      "file": "clip_023.json.gz",
+      "sha256": "491d54ba88a4cfb50a87beb4df9f2fa9eb6bc5c2af2a84b577818ba162ea1265",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 149.78,
+        "temperature_c": 41.66,
+        "memory_mib": 18005.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.23,
+        "temperature_c": 41.6,
+        "memory_mib": 18009.0
+      }
+    },
+    {
+      "file": "clip_038.json.gz",
+      "sha256": "de0cdaf2b33f1ac974226bc6e366bdb917618330702e4c6e566d5b16ea34bb35",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.23,
+        "temperature_c": 41.6,
+        "memory_mib": 18009.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.62,
+        "temperature_c": 41.63,
+        "memory_mib": 18013.0
+      }
+    },
+    {
+      "file": "clip_005.json.gz",
+      "sha256": "ab0684d68c282c1ee2aaf13eaf8497f3ffcee7b4c914860ede6736f5ad2e8133",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 161.62,
+        "temperature_c": 41.63,
+        "memory_mib": 18013.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.4,
+        "temperature_c": 41.9,
+        "memory_mib": 18017.0
+      }
+    },
+    {
+      "file": "clip_007.json.gz",
+      "sha256": "c1ade97f096f058076224b3de2451c3aba9a58c5d99540ecd584ffc448997089",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 158.4,
+        "temperature_c": 41.9,
+        "memory_mib": 18017.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.98,
+        "temperature_c": 42.32,
+        "memory_mib": 18021.0
+      }
+    },
+    {
+      "file": "clip_055.json.gz",
+      "sha256": "bc8a0405cb603c685b67fb022f24ba93d23c0004977df4418e3bd70618a44405",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 157.98,
+        "temperature_c": 42.32,
+        "memory_mib": 18021.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 164.72,
+        "temperature_c": 42.38,
+        "memory_mib": 18023.0
+      }
+    },
+    {
+      "file": "clip_068.json.gz",
+      "sha256": "250d52827cb29f2a889d7ae8277018af9e45b796b6690479dd7532901d4812fd",
+      "before": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 164.72,
+        "temperature_c": 42.38,
+        "memory_mib": 18023.0
+      },
+      "after": {
+        "sm_mhz": 2362.0,
+        "memory_mhz": 12481.0,
+        "power_w": 150.74,
+        "temperature_c": 42.05,
+        "memory_mib": 18025.0
+      }
+    }
+  ],
+  "end": 25298198665963
+}

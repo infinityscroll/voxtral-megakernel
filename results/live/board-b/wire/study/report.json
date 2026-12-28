@@ -1,0 +1,101 @@
+{
+  "scope": "Secondary paced loopback comparison on the PRO development board only, not local callback, host-ID, capacity or 5090 evidence.",
+  "mode": "FULL_AND_PIECEWISE",
+  "order": [
+    "vllm",
+    "native",
+    "native",
+    "vllm",
+    "vllm",
+    "native",
+    "native",
+    "vllm"
+  ],
+  "words": {
+    "units": 27,
+    "repeats": 4,
+    "seed": 20261227,
+    "draws": 10000,
+    "common_endpoints": 876,
+    "baseline": {
+      "reference_words": 1004,
+      "word_errors": 132,
+      "insertions": 5,
+      "substitutions": 30,
+      "deletions": 97,
+      "matches": 877,
+      "endpoint_words": 1001,
+      "untimed_reference_words": 3,
+      "timed_matches": 876,
+      "missing_endpoints": 125,
+      "wer": 0.13147410358565736,
+      "coverage": 0.8751248751248751,
+      "reference_coverage": 0.8725099601593626,
+      "latency_ms": {
+        "p50": 1035.8607125,
+        "p95": 1753.4977525,
+        "p99": 2435.0299855000003
+      }
+    },
+    "candidate": {
+      "reference_words": 1004,
+      "word_errors": 133,
+      "insertions": 6,
+      "substitutions": 30,
+      "deletions": 97,
+      "matches": 877,
+      "endpoint_words": 1001,
+      "untimed_reference_words": 3,
+      "timed_matches": 876,
+      "missing_endpoints": 125,
+      "wer": 0.13247011952191234,
+      "coverage": 0.8751248751248751,
+      "reference_coverage": 0.8725099601593626,
+      "latency_ms": {
+        "p50": 1027.8350555000002,
+        "p95": 1747.3475495,
+        "p99": 2430.6251915000003
+      }
+    },
+    "p95_saving_ms": 6.1502029999999195,
+    "wer_delta": 0.00099601593625498,
+    "paired_95": {
+      "p95_saving_ms": [
+        2.6573459999999614,
+        39.91271249999977
+      ],
+      "wer_delta": [
+        0.0,
+        0.003194888178913738
+      ]
+    },
+    "reduction": 0.003507391435906615,
+    "speedup": 1.0035197365296673
+  },
+  "wire_ordinal_ms": {
+    "native": {
+      "n": 19640,
+      "mean": 18.96683005712831,
+      "max": 27.483285,
+      "p50": 18.964529,
+      "p95": 20.405696,
+      "p99": 20.853498,
+      "over_80ms": 0
+    },
+    "vllm": {
+      "n": 19640,
+      "mean": 23.637859905346232,
+      "max": 47.199107,
+      "p50": 23.851953,
+      "p95": 26.677006,
+      "p99": 27.709847,
+      "over_80ms": 0
+    }
+  },
+  "native_p95_ordinal_reduction": 0.23508297745256723,
+  "max_sampled_mib": {
+    "vllm": 18025.0,
+    "native": 17727.0
+  },
+  "eligible_server_id_comparison": false
+}
