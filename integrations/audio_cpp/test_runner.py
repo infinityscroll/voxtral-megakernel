@@ -8,6 +8,7 @@ from pathlib import Path
 import struct
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -56,7 +57,32 @@ class Fixtures(unittest.TestCase):
         return self.r
 
     def test_receipts_before_eof_and_explicit_padding(self):
-        row = self.drive(packets())
+        # This tests concurrent pipe drainage, not a 120 ms OS scheduling bound.
+        # Let the fixture withhold only its EOF sentinel (not PCM) until the
+        # reader timestamps the second stdout line. A read-until-EOF transport
+        # still fails. The actual paced benchmark never gets this feedback.
+        main = threading.current_thread()
+        received = threading.Event()
+        stamp = run.now
+        observed = []
+
+        def observe():
+            t = stamp()
+            if threading.current_thread() is not main:
+                observed.append(t)
+                if len(observed) == 2:
+                    received.set()
+            return t
+
+        def through_partial():
+            for message in packets():
+                if message[0] == 'end':
+                    self.assertTrue(received.wait(3), 'no partial received with input still open')
+                yield message
+
+        with patch.object(run, 'now', observe):
+            row = self.drive(through_partial())
+        self.assertEqual(observed[1], row['deltas'][0]['received_ns'])
         self.assertEqual(row["final_text"], " café = ❤ ")
         self.assertEqual(row["deltas"][0]["text"], " café")
         self.assertLess(row["deltas"][0]["received_ns"], row["real_eof_ns"])
@@ -65,6 +91,19 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(row["pad_samples"], 639 + 21760)
         self.assertEqual((self.out / "stderr.log").read_text().strip(), row["wire_f32le_sha256"])
         self.assertNotIn("measured", row)
+
+    def test_late_end_sentinel_cannot_move_scheduled_eof(self):
+        # The first line of text is after the true 20 ms acoustic end but
+        # before an artificially late end marker. That is *not* a live win.
+        lines = [run.READY, b'partial_text=hi\n', *run.SUMMARY, b'text_output=hi\n']
+        row = dict(clock='paced', origin_ns=0, launch_ns=0, ready_ns=1, samples=320,
+                   real_eof_ns=40_000_000, close_begin_ns=41_000_000,
+                   line_ns=[1, 24_000_000, 42_000_000, 43_000_000, 44_000_000, 45_000_000],
+                   packets=[dict(ready_ns=20_000_000, due_ns=20_000_000)])
+        run.parse(lines, row)
+        self.assertFalse(row['visible_before_scheduled_end'])
+        self.assertEqual(row['ms']['final_after_scheduled_end'], 25)
+        self.assertEqual(row['ms']['final_after_real_eof'], 5)
 
     def test_native_upload_is_unpaced_and_unpadded(self):
         row = self.drive(packets(9999, paced=False), clock="upload", tail="native")
