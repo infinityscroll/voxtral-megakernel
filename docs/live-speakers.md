@@ -1,5 +1,7 @@
 # Paired speaker replay and delay study
 
+**Recorded result:** [Three verified comparison blocks and a failed 240 ms aggregate](speaker-results.md). Run `python3 -BS -m bench.speaker_audit` to verify this exact outcome. Do not delete the original failure marker to run the success-only checker.
+
 `python -m bench.live_speakers` compares a frozen internal schedule with **eager HF text + eager streaming SDPA audio** at the **same delay**, on one GPU. The default is 480 ms. `--sweep` runs 480 first, then 400, 320 and 240 ms **serially**. This is local application delivery, not network service, a kernel trace, the continuous meeting test or a comparison to an external engine.
 
 ## Budget before opening the evaluation files

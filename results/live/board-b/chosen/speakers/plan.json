@@ -1,0 +1,2194 @@
+{
+  "schema": "vox.live.speakers.plan.1",
+  "lock_sha256": "8e7d53dcc295445e05abea17123f0fe73d0d285d3290806fe126926140920a9f",
+  "mode": "FOUR_PASS_PAIRED",
+  "sweep": true,
+  "passes": 4,
+  "delays": [
+    480,
+    400,
+    320,
+    240
+  ],
+  "jobs": [
+    {
+      "sequence": 0,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 1,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 2,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 3,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 4,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 5,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 6,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 7,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 8,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 9,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 10,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 11,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 12,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 13,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 14,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 15,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 16,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 17,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 18,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 19,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 20,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 21,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 22,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 23,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 24,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 25,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 26,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 27,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 28,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 29,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 30,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 31,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 32,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 33,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 34,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 35,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 36,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 37,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 38,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 39,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 40,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 41,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 42,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 43,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 44,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 45,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 46,
+      "rep": 0,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 47,
+      "rep": 0,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 48,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 49,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 50,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 51,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 52,
+      "rep": 0,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 53,
+      "rep": 0,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 54,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 55,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 56,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 57,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 58,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 59,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 60,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 61,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 62,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 63,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 64,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 65,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 66,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 67,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 68,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 69,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 70,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 71,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 72,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 73,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 74,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 75,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 76,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 77,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 78,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 79,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 80,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 81,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 82,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 83,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 84,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 85,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 86,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 87,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 88,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 89,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 90,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 91,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 92,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 93,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 94,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 95,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 96,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 97,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 98,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 99,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 100,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 101,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 102,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 103,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 104,
+      "rep": 1,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 105,
+      "rep": 1,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 106,
+      "rep": 1,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 107,
+      "rep": 1,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 108,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 109,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 110,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 111,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 112,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 113,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 114,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 115,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 116,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 117,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 118,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 119,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 120,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 121,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 122,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 123,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 124,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 125,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 126,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 127,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 128,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 129,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 130,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 131,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 132,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 133,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 134,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 135,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 136,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 137,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 138,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 139,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 140,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 141,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 142,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 143,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 144,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 145,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 146,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 147,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 148,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 149,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 150,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 151,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 152,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 153,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 154,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 155,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 156,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 157,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 158,
+      "rep": 2,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 159,
+      "rep": 2,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 160,
+      "rep": 2,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 161,
+      "rep": 2,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 162,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 163,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_059",
+      "speaker": "voxpopuli:96842",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 164,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 165,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_023",
+      "speaker": "voxpopuli:28124",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 166,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 167,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_021",
+      "speaker": "voxpopuli:124737",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 168,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 169,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_073",
+      "speaker": "voxpopuli:124879",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 170,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 171,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_001",
+      "speaker": "voxpopuli:28176",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 172,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 173,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_064",
+      "speaker": "voxpopuli:97136",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 174,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 175,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_031",
+      "speaker": "voxpopuli:95113",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 176,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 177,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_068",
+      "speaker": "voxpopuli:124896",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 178,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 179,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_047",
+      "speaker": "voxpopuli:28266",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 180,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 181,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_033",
+      "speaker": "voxpopuli:97228",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 182,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 183,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_027",
+      "speaker": "voxpopuli:96656",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 184,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 185,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_013",
+      "speaker": "voxpopuli:23820",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 186,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 187,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_005",
+      "speaker": "voxpopuli:96785",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 188,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 189,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_011",
+      "speaker": "voxpopuli:124746",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 190,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 191,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_036",
+      "speaker": "voxpopuli:103381",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 192,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 193,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_019",
+      "speaker": "voxpopuli:96651",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 194,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 195,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_045",
+      "speaker": "voxpopuli:124706",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 196,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 197,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_055",
+      "speaker": "voxpopuli:96734",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 198,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 199,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_017",
+      "speaker": "voxpopuli:1472",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 200,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 201,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_025",
+      "speaker": "voxpopuli:124802",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 202,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 203,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_015",
+      "speaker": "voxpopuli:2054",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 204,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 205,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_053",
+      "speaker": "voxpopuli:28167",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 206,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 207,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_009",
+      "speaker": "voxpopuli:28141",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 208,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 209,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_007",
+      "speaker": "voxpopuli:96774",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 210,
+      "rep": 3,
+      "order": 0,
+      "arm": "eager/stock",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 211,
+      "rep": 3,
+      "order": 1,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_029",
+      "speaker": "voxpopuli:23781",
+      "previous": "eager/stock",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 212,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 213,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_003",
+      "speaker": "voxpopuli:101465",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 214,
+      "rep": 3,
+      "order": 0,
+      "arm": "fused/full/cached",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fresh",
+      "study_mode": "FOUR_PASS_PAIRED"
+    },
+    {
+      "sequence": 215,
+      "rep": 3,
+      "order": 1,
+      "arm": "eager/stock",
+      "clip_id": "clip_038",
+      "speaker": "voxpopuli:28353",
+      "previous": "fused/full/cached",
+      "study_mode": "FOUR_PASS_PAIRED"
+    }
+  ],
+  "arms": [
+    "eager/stock",
+    "fused/full/cached"
+  ],
+  "group": "accented",
+  "speakers": 27,
+  "audio_seconds": 409.22875,
+  "within_rows": {
+    "fresh -> fused/full/cached": 54,
+    "fused/full/cached -> eager/stock": 54,
+    "fresh -> eager/stock": 54,
+    "eager/stock -> fused/full/cached": 54
+  },
+  "chronological": {
+    "fused/full/cached -> eager/stock": 84,
+    "eager/stock -> fused/full/cached": 83,
+    "eager/stock -> eager/stock": 24,
+    "fused/full/cached -> fused/full/cached": 24
+  }
+}

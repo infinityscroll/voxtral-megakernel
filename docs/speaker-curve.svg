@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 526" width="1180" height="526" role="img" aria-labelledby="name about">
+<title id="name">Voxtral: shorter delay versus 480 ms on one RTX PRO 6000 Blackwell Server Edition</title>
+<desc id="about">Word p95 savings and WER change. Dots are point estimates and lines are 95% paired speaker intervals; an upper WER change above half a percentage point fails.</desc>
+<rect width="1180" height="526" fill="#f9faf6"/>
+<g font-family="Arial, sans-serif" font-size="17" fill="#203636">
+<line x1="28.00" x2="1152.00" y1="22" y2="22" stroke="#02624c" stroke-width="4" stroke-dasharray="none"/>
+<text x="30" y="63" font-size="29" font-weight="700" text-anchor="start" fill="#203636">Voxtral Realtime: less lookahead versus the 480 ms default</text>
+<text x="30" y="94" font-size="16" font-weight="400" text-anchor="start" fill="#203636">RTX PRO 6000 Blackwell Server Edition  /  BF16  /  fused encoder + direct decoder  /  16 kHz local audio, 20 ms packets</text>
+<text x="30" y="119" font-size="16" font-weight="400" text-anchor="start" fill="#203636">27 English speakers × 4 visits per delay, 1,004 normalized reference words. Dots: estimates. Lines: 95% paired speaker intervals.</text>
+<text x="30" y="154" font-size="17" font-weight="700" text-anchor="start" fill="#203636">480 ms reference: 1,666.8 ms p95 acoustic word end to committed receipt; 13.25% word error rate (WER).</text>
+<text x="30" y="200" font-size="17" font-weight="700" text-anchor="start" fill="#203636">Delay</text>
+<text x="142" y="200" font-size="17" font-weight="700" text-anchor="start" fill="#203636">p95 reduction (ms), higher is better</text>
+<text x="620" y="200" font-size="17" font-weight="700" text-anchor="start" fill="#203636">WER change (pp), lower is better</text>
+<text x="1050" y="200" font-size="17" font-weight="700" text-anchor="start" fill="#203636">Admitted</text>
+<text x="30" y="248" font-size="18" font-weight="700" text-anchor="start" fill="#203636">400 ms</text>
+<text x="1087" y="248" font-size="18" font-weight="700" text-anchor="middle" fill="#9b431e">No</text>
+<text x="30" y="308" font-size="18" font-weight="700" text-anchor="start" fill="#203636">320 ms</text>
+<text x="1087" y="308" font-size="18" font-weight="700" text-anchor="middle" fill="#9b431e">No</text>
+<line x1="145.00" x2="145.00" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="145.0" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">0</text>
+<line x1="232.50" x2="232.50" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="232.5" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">50</text>
+<line x1="320.00" x2="320.00" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="320.0" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">100</text>
+<line x1="407.50" x2="407.50" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="407.5" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">150</text>
+<line x1="495.00" x2="495.00" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="495.0" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">200</text>
+<line x1="145.00" x2="145.00" y1="218" y2="330" stroke="#52726b" stroke-width="1.7" stroke-dasharray="none"/>
+<line x1="145.00" x2="495.00" y1="330" y2="330" stroke="#52726b" stroke-width="1" stroke-dasharray="none"/>
+<line x1="173.22" x2="334.17" y1="244" y2="244" stroke="#02624c" stroke-width="3" stroke-dasharray="none"/>
+<line x1="173.22" x2="173.22" y1="238" y2="250" stroke="#02624c" stroke-width="2" stroke-dasharray="none"/>
+<line x1="334.17" x2="334.17" y1="238" y2="250" stroke="#02624c" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="284.26" cy="244" r="6.5" fill="#02624c" stroke="#f9faf6" stroke-width="1.5"/>
+<text x="560" y="249" font-size="16" font-weight="700" text-anchor="end" fill="#02624c">+79.6</text>
+<line x1="248.44" x2="425.96" y1="304" y2="304" stroke="#02624c" stroke-width="3" stroke-dasharray="none"/>
+<line x1="248.44" x2="248.44" y1="298" y2="310" stroke="#02624c" stroke-width="2" stroke-dasharray="none"/>
+<line x1="425.96" x2="425.96" y1="298" y2="310" stroke="#02624c" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="393.39" cy="304" r="6.5" fill="#02624c" stroke="#f9faf6" stroke-width="1.5"/>
+<text x="560" y="309" font-size="16" font-weight="700" text-anchor="end" fill="#02624c">+141.9</text>
+<line x1="622.00" x2="622.00" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="622.0" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">-6</text>
+<line x1="702.75" x2="702.75" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="702.8" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">-4</text>
+<line x1="783.50" x2="783.50" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="783.5" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">-2</text>
+<line x1="864.25" x2="864.25" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="864.2" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">0</text>
+<line x1="945.00" x2="945.00" y1="218" y2="330" stroke="#b6c9c3" stroke-width="1" stroke-dasharray="none"/>
+<text x="945.0" y="350" font-size="15" font-weight="400" text-anchor="middle" fill="#203636">2</text>
+<line x1="864.25" x2="864.25" y1="218" y2="330" stroke="#52726b" stroke-width="1.7" stroke-dasharray="none"/>
+<line x1="622.00" x2="945.00" y1="330" y2="330" stroke="#52726b" stroke-width="1" stroke-dasharray="none"/>
+<line x1="884.44" x2="884.44" y1="216" y2="331" stroke="#9b431e" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="682.38" x2="918.36" y1="244" y2="244" stroke="#9b431e" stroke-width="3" stroke-dasharray="none"/>
+<line x1="682.38" x2="682.38" y1="238" y2="250" stroke="#9b431e" stroke-width="2" stroke-dasharray="none"/>
+<line x1="918.36" x2="918.36" y1="238" y2="250" stroke="#9b431e" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="828.06" cy="244" r="6.5" fill="#9b431e" stroke="#f9faf6" stroke-width="1.5"/>
+<text x="1010" y="249" font-size="16" font-weight="700" text-anchor="end" fill="#9b431e">-0.90</text>
+<line x1="639.49" x2="889.59" y1="304" y2="304" stroke="#9b431e" stroke-width="3" stroke-dasharray="none"/>
+<line x1="639.49" x2="639.49" y1="298" y2="310" stroke="#9b431e" stroke-width="2" stroke-dasharray="none"/>
+<line x1="889.59" x2="889.59" y1="298" y2="310" stroke="#9b431e" stroke-width="2" stroke-dasharray="none"/>
+<circle cx="791.86" cy="304" r="6.5" fill="#9b431e" stroke="#f9faf6" stroke-width="1.5"/>
+<text x="1010" y="309" font-size="16" font-weight="700" text-anchor="end" fill="#9b431e">-1.79</text>
+<rect x="24" y="368" width="1132" height="46" fill="#f3e5da"/>
+<text x="35" y="397" font-size="18" font-weight="700" text-anchor="start" fill="#9b431e">240 ms</text>
+<text x="145" y="397" font-size="16" font-weight="400" text-anchor="start" fill="#9b431e">No interval: two speakers had no timed matches. 190 errors / 1,004 words (18.92% WER).</text>
+<text x="1087" y="397" font-size="17" font-weight="700" text-anchor="middle" fill="#9b431e">Failed</text>
+<text x="30" y="444" font-size="15" font-weight="400" text-anchor="start" fill="#203636">Paired bootstrap: 10,000 draws, resampling speakers; one median per matched word across repeats. No pooling of delay settings.</text>
+<text x="30" y="471" font-size="15" font-weight="700" text-anchor="start" fill="#9b431e">Dashed line: +0.50 percentage points (pp), the largest acceptable upper limit for WER increase. Negative changes mean fewer errors.</text>
+<text x="30" y="497" font-size="15" font-weight="400" text-anchor="start" fill="#203636">Admission also requires ≥10 ms word benefit, no extra deletions, matching quality at the same delay, no lost input and zero late ticks.</text>
+</g></svg>

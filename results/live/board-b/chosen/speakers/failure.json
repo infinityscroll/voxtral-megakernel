@@ -1,0 +1,6 @@
+{
+  "status": "INCOMPLETE",
+  "elapsed_ms": 13610920.324305,
+  "attempted_records": 864,
+  "failure": "ValueError: incomplete, unpaced or untimed session"
+}

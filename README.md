@@ -2,6 +2,8 @@
 
 ## Get committed words during speech
 
+**[27 live speakers, matched 480 ms delay](docs/speaker-results.md):** p95 committed words arrived 13.03 ms sooner than the eager Hugging Face control (1,666.79 vs 1,679.82 ms). Same IDs, text, stops and 133/1,004 word errors. P95 scheduled tick delivery fell 49.75%, but scheduled-to-ID p99 was 19.57 ms, above 15 ms. The 320 and 400 ms settings did not clear the accuracy confidence limit; the 240 ms experiment failed with two speakers lacking any timed match.
+
 On a warm RTX PRO 6000 Blackwell Server Edition, the [selected development path](docs/live-candidate.md) used **9.366 ms per tick** on a fixed speech burst. This is processing time, not word latency. Use `from vox.application import load_live; engine = load_live()` after [building the extra operators](docs/install.md#pro-resident-speech-path). The earlier eager configuration is available without that build.
 
 [Install on Linux](docs/install.md) · [Run the live client](docs/live.md) · [Four-cell comparison](docs/live.md#where-the-milliseconds-went) · [Raw records](results/live/) · [Host integrations](docs/clients.md)

@@ -1,5 +1,7 @@
 # Live speech from a resident Voxtral session
 
+**[27-speaker PRO results and the failed 240 ms aggregate](speaker-results.md)** · Keep six ticks (480 ms).
+
 **Current development screen:** [9.366 ms mean service on the timed 200-tick tape](live-candidate.md). This is not a word-latency or 5090 claim.
 
 **Start with `vox.application.load_live()` for words during speech.** It returns the same resident `LiveTranscriber` after checking hardware and build. The factory chooses fused audio and cached features on the tested 480 ms direct PRO path. Raw constructors and the 5090 candidate still start with eager audio and processor features. Use `vox.transcriber.Transcriber` for [completed audio](clients.md). One live application tick includes the frontend, audio encoder, adapter, decoder and host delivery. Only the cached **text decoder** has the one-direct-launch property. Neither the audio path nor a graph launch is one GPU kernel.

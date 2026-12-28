@@ -6,6 +6,8 @@
 
 [Board B real-time meeting](docs/meeting.md): four 900 s visits at 480 ms, the same IDs and text in each. The reference timing coverage of 75.04% failed. [Capacity](docs/capacity.md) is stopped at admission. The old cyclic speed studies below are different experiments. Verify the raw clock and coverage failure offline with `python3 -BS -m bench.meeting_audit`. The [external loopback screen](docs/vllm-live.md#reproduce-the-chosen-external-mode-and-shared-transport-pilot) is separately reproducible with `python3 -BS -m bench.wire_screen`.
 
+[27-speaker live study](docs/speaker-results.md): **INCOMPLETE** across the four-delay sweep. 480 ms **PASS** vs the local control; 400 and 320 ms **FAIL** their shorter-delay confidence limits. The 240 ms comparison has no paired time estimate because two speakers had no timed words in any repetition. [All 864 attempts and reference digests](results/live/board-b/speakers-index.json) are retained. `python3 -BS -m bench.speaker_audit` verifies both the earlier blocks and the exact failure. No change to the original qualification or scoring code.
+
 ## Historical studies
 
 The frozen main comparison used revision `e40d57a20d716ab6bf08d4491f5f0abe2b62565a` and [this environment](results/pro/environment.json). Native extension SHA-256 `55ca84f6bdc83f84a21076393f91234ee3ca598641a59800e2e851ddbb86e896`. Run dates: 2026-12-27. One NVIDIA RTX PRO 6000 Blackwell Server Edition. No consumer GPU was measured. Commands below assume the repository root and the [pinned preparation](docs/reproduction.md).
