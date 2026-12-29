@@ -1,0 +1,49 @@
+{
+  "date_utc": "2026-12-29",
+  "hardware": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "metrics": "Telemetry: 500 ms nvidia-smi snapshots during entire processes, including setup, rounded to the named UTC seconds. Not tick or GPU-event clocks. No locked-clock claim.",
+  "release": "ordered4-v0.1.0.dev1",
+  "release_qualified": false,
+  "schema": 1,
+  "scope": "Development on one GPU. Original recording and checkpoint bytes are not included.",
+  "sender_sha256": "cc1edac76e139e805f964955793ff353e2a43d2c9f886bc60c86ec4ee8607c4a",
+  "source": "21b4beffbcf16ced943f70dba000305973bba632",
+  "stages": {
+    "clocked": {
+      "end_utc": "05:03:30",
+      "exit_status": 0,
+      "graphics_MHz_range": [
+        187.0,
+        2377.0
+      ],
+      "memory_MHz_range": [
+        12481.0,
+        12481.0
+      ],
+      "memory_in_use_MiB_range": [
+        17.0,
+        17118.0
+      ],
+      "start_utc": "04:59:55",
+      "telemetry_samples": 429,
+      "temperature_C_range": [
+        35.32,
+        43.71
+      ]
+    },
+    "public-client": {
+      "end_utc": "04:59:55",
+      "exit_status": 0,
+      "start_utc": "04:59:40"
+    },
+    "wheel-parity": {
+      "end_utc": "04:59:40",
+      "exit_status": 0,
+      "start_utc": "04:58:56"
+    }
+  },
+  "wheels_sha256": {
+    "audio_sass-1.0.0.dev6-py3-none-any.whl": "304ab530dd51e0a9b6cb8462d91ce5fe209b9b66e3b28f6e013c7e46e2cf8154",
+    "audio_sass_ordered4-0.1.0.dev1-py3-none-any.whl": "db1a1c6b4e45ca6e1dea983a3a68bdfd8a4d1e96b5d274749d5f31e059629b81"
+  }
+}

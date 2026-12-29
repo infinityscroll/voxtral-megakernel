@@ -1,0 +1,24 @@
+{
+  "concurrent_rejected": true,
+  "decisions": 49,
+  "demo_sha256": "886bf44ea1824718becb76722efb0c13b2980631780245feddfe1786d3401ee3",
+  "device_peak_bytes": 16972614656,
+  "driver_sha256": "7ce585a9771a6490325bc1ce3e23fb021ab180402dceab2294e076ff4c642987",
+  "frontend": "cached",
+  "ids_sha256": "9ca98a44eaf9940aeecb8348d7dbb8fff7800abbcca8957b24c28ef23340abfc",
+  "image_sha256": "cf0a33aabd8154d2d12e7c672cc33bb9da7089da840a9459d45991efa0a8d2a7",
+  "installed": [
+    "1.0.0.dev6",
+    "0.1.0.dev1"
+  ],
+  "kind": "experimental:ordered4:v1",
+  "proof_sha256": "19cb7588a1d071fc6563de05f4f20ce113e6995a716ff1981e95f2115b02cfb4",
+  "same_on_reopen": true,
+  "same_on_reuse": true,
+  "scope": "Fresh process, installed wheels, imports through first public debug burst; not a cold machine or download time.",
+  "seconds_imports_to_first": 13.542907920999994,
+  "seconds_to_resident": 12.982323672000007,
+  "sha256": "db1a1c6b4e45ca6e1dea983a3a68bdfd8a4d1e96b5d274749d5f31e059629b81",
+  "status": "PASS",
+  "text_sha256": "88e44e641e6b1174780ff087a24505424465e295428157b9edf74f7b93a7c71c"
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "graph": {
+      "captures": 1,
+      "decoder_device": 247,
+      "decoder_graphs": 0,
+      "decoder_host": 247,
+      "device_next": [
+        988,
+        989,
+        990,
+        991
+      ],
+      "eager_fill_ticks": 0,
+      "encoder_positions": 988,
+      "fill_replays": 149,
+      "kind": "experimental:ordered4:v1",
+      "replays": 208
+    },
+    "output": {
+      "callbacks_sha256": "c23b1e30e3692f9c32be1a61b381bc89b79d33c88d9ffd1dea1b4e1f5fdc2f5b",
+      "decisions": 209,
+      "ids_sha256": "cbf4d41441e923488375aa8bb9457d15d97630f9b9e681fab23a631acbd041a4",
+      "pcm_sha256": "2b366761d08ef6fe579a8d604a414f12e2bbe63fb4727f847d545c5f9262f3d8",
+      "stop": "audio-cap",
+      "text_sha256": "8b98c09bd53b8accd9e297ffb98714f350b25926c2f6746b85758dbfef45a2c6"
+    }
+  },
+  {
+    "graph": {
+      "captures": 1,
+      "decoder_device": 247,
+      "decoder_graphs": 0,
+      "decoder_host": 247,
+      "device_next": [
+        988,
+        989,
+        990,
+        991
+      ],
+      "eager_fill_ticks": 0,
+      "encoder_positions": 988,
+      "fill_replays": 149,
+      "kind": "experimental:ordered4:v1",
+      "replays": 208
+    },
+    "output": {
+      "callbacks_sha256": "c23b1e30e3692f9c32be1a61b381bc89b79d33c88d9ffd1dea1b4e1f5fdc2f5b",
+      "decisions": 209,
+      "ids_sha256": "cbf4d41441e923488375aa8bb9457d15d97630f9b9e681fab23a631acbd041a4",
+      "pcm_sha256": "2b366761d08ef6fe579a8d604a414f12e2bbe63fb4727f847d545c5f9262f3d8",
+      "stop": "audio-cap",
+      "text_sha256": "8b98c09bd53b8accd9e297ffb98714f350b25926c2f6746b85758dbfef45a2c6"
+    }
+  }
+]

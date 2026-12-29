@@ -36,3 +36,7 @@ jobs:
       - run: python3 -B -m bench.speaker_figure --check docs/speaker-curve.svg
       - run: python3 -B -m bench.delivery_intervals results/live/board-b/chosen/speakers --delay 480
       - run: python3 -B -m unittest -v integrations.audio_cpp.test_runner
+      - name: Verify packet timing and source phase without a model
+        run: |
+          python -B -m unittest -v experiments.clocked_audio.test_clocked experiments.clocked_audio.test_capture experiments.clocked_audio.test_archive
+          python -B -m experiments.clocked_audio.verify

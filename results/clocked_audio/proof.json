@@ -1,0 +1,290 @@
+{
+  "audio": "experimental:ordered4:v1",
+  "checked_continuations": 480,
+  "checkpoint_sha256": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+  "clips": [
+    {
+      "id": "174-84280-0009",
+      "samples": 49600,
+      "sha256": "8c4d188dccb3672dc1af51e52c08c01c82349f182babd0c47dd983711247f40c"
+    },
+    {
+      "id": "1673-143396-0006",
+      "samples": 254720,
+      "sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72"
+    }
+  ],
+  "cyclic_pcm_f32le_sha256": "f380978613256a9c4ad1d115e185d6936274f4babf03ba8a36538eb6a8afd6a6",
+  "driver_sha256": "7ce585a9771a6490325bc1ce3e23fb021ab180402dceab2294e076ff4c642987",
+  "encoder": {
+    "audio_binary_sha256": "ee0eeb7c9f987695b0dad7ffa57bbd6cf3f769cb84f14143cead149393e75d93",
+    "backend": "ordered4",
+    "blocking_h2d_continuations": 480,
+    "capacity": 1024,
+    "capture_ms": 9.068034,
+    "captures": 1,
+    "chronological_scratch_bytes": 0,
+    "cuda_cast_continuations": 0,
+    "eager_fill_ticks": 0,
+    "eager_prefills": 1,
+    "encoder_positions": 2076,
+    "failed": false,
+    "fill_replays": 149,
+    "kind": "experimental:ordered4:v1",
+    "mutable_buffers": 6,
+    "mutable_bytes": 268856352,
+    "native": {
+      "flags": [
+        "-std=c++17",
+        "--cubin",
+        "-arch=sm_120",
+        "-O3",
+        "-Xptxas=-v"
+      ],
+      "functions": {
+        "pipe16": {
+          "text_sha256": "f3f761109bad088501329923988d7a15ffeecdf9416edf3f510aa8ae216203d8",
+          "words": 800
+        },
+        "score16": {
+          "text_sha256": "a897d0be0f4999791897892e4eb1b8e38ab51d9f209e7890cd2fc9e3a8b9abc8",
+          "words": 200
+        },
+        "score8": {
+          "text_sha256": "d0b585c787b3fd77f8c8a57c3a1a657acdd2087dfcb32c5ed65e019fbace0bcf",
+          "words": 208
+        },
+        "value16": {
+          "text_sha256": "f41121187229b4d66df8f4892af4e30c2b8e7208b56721cfaf34c0ea13e342f9",
+          "words": 440
+        },
+        "value8": {
+          "text_sha256": "ded8de2e3b30e9aafc9ff81e44f039afda41c0747134f491307d6b963ca6763b",
+          "words": 448
+        }
+      },
+      "image_sha256": "cf0a33aabd8154d2d12e7c672cc33bb9da7089da840a9459d45991efa0a8d2a7",
+      "kernels": [
+        [
+          "score8",
+          384,
+          128
+        ],
+        [
+          "value8",
+          128,
+          384
+        ]
+      ],
+      "selected": "v1",
+      "source_sha256": "ea2af1a061a3bd85b2ee07f5a15a1c5268e88251adecd3d26819c94a7b39580e"
+    },
+    "prefix_positions": 156,
+    "region": "one 8-mel encoder + projector graph, physical KV, absolute RoPE",
+    "release_qualified": false,
+    "replays": 480,
+    "ring_bytes": 268435456,
+    "setup_device_cursor_check": true,
+    "setup_ms": 413.109823,
+    "setup_replays": 1,
+    "staged_continuations": 480,
+    "uncaptured": [
+      "processor, host BF16 staging and H2D",
+      "HF prefix, cache erase and seed",
+      "decoder staging, unchanged decoder, readback, callbacks"
+    ],
+    "variant": "v1",
+    "warmup_forwards": 3,
+    "work_bytes": 393216
+  },
+  "gate": "HF SDPA finite BF16 bits: conv tails, hidden, adapter, every retained key and value at all 32 layers",
+  "identity": {
+    "capability": [
+      12,
+      0
+    ],
+    "code_sha256": "ddcb70c5cdca828746f363f903079a15f4ec3cf5c9fd97a64c42a695fedbc66d",
+    "cuda": "13.2",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver": "620.70.10",
+    "external_sha256": {
+      "flash_attn_2_cuda.cpython-312-x86_64-linux-gnu.so": "f18f4b00edf66ebe49dd1899ed6fe508ba17ef5c1c3a2bd57e77dd760e7c20cc",
+      "flash_attn_interface.py": "b34bea722e031533e917e527d317f55ba75095657a139c0cf0335520a7b39bb9"
+    },
+    "packages": {
+      "flash-attn": "2.8.4+kv64.sm120.g928cdea0",
+      "flashinfer-python": null,
+      "numpy": "2.2.6",
+      "transformers": "5.27.1"
+    },
+    "python": "3.12.3",
+    "role": "development",
+    "torch": "2.15.0+cu132"
+  },
+  "peak_with_reference_bytes": 16251994624,
+  "phase": "complete",
+  "profile": false,
+  "quick": false,
+  "release_qualified": false,
+  "replay_sha256": "86d5a0620be1c8cb82abf5aad385b3283f0d1e1f7f718472b1d26410410d7c23",
+  "scope": "Public debug PCM at 480 ms delay only; not WER or comparative timing",
+  "speech": {
+    "candidate": {
+      "clock": "paced",
+      "decisions": 49,
+      "drain_decisions": 17,
+      "final_text_sha256": "88e44e641e6b1174780ff087a24505424465e295428157b9edf74f7b93a7c71c",
+      "ids_sha256": "9ca98a44eaf9940aeecb8348d7dbb8fff7800abbcca8957b24c28ef23340abfc",
+      "packets": 155,
+      "pcm_f32le_sha256": "3cb0969c9a99f0124d8f9a7eacfaedbc3ed641dfbffc29a176e039caa680d086",
+      "pre_eof_commits": 6,
+      "pre_eof_decisions": [
+        11,
+        16,
+        18,
+        21,
+        27,
+        30
+      ],
+      "pre_eof_receipt_ms": [
+        1468.837332,
+        1868.975305,
+        2029.511223,
+        2269.299297,
+        2749.080115,
+        2989.401239
+      ],
+      "samples": 49600,
+      "stop_reason": "audio-cap"
+    },
+    "checked_continuations": 48,
+    "clip": "174-84280-0009",
+    "decoder": "full",
+    "eager": {
+      "clock": "paced",
+      "decisions": 49,
+      "drain_decisions": 17,
+      "final_text_sha256": "88e44e641e6b1174780ff087a24505424465e295428157b9edf74f7b93a7c71c",
+      "ids_sha256": "9ca98a44eaf9940aeecb8348d7dbb8fff7800abbcca8957b24c28ef23340abfc",
+      "packets": 155,
+      "pcm_f32le_sha256": "3cb0969c9a99f0124d8f9a7eacfaedbc3ed641dfbffc29a176e039caa680d086",
+      "pre_eof_commits": 6,
+      "pre_eof_decisions": [
+        11,
+        16,
+        18,
+        21,
+        27,
+        30
+      ],
+      "pre_eof_receipt_ms": [
+        1477.297415,
+        1878.818047,
+        2038.210717,
+        2278.67374,
+        2758.014968,
+        2997.835562
+      ],
+      "samples": 49600,
+      "stop_reason": "audio-cap"
+    },
+    "encoder": {
+      "audio_binary_sha256": "ee0eeb7c9f987695b0dad7ffa57bbd6cf3f769cb84f14143cead149393e75d93",
+      "backend": "ordered4",
+      "blocking_h2d_continuations": 48,
+      "capacity": 1024,
+      "capture_ms": 9.068034,
+      "captures": 1,
+      "chronological_scratch_bytes": 0,
+      "cuda_cast_continuations": 0,
+      "eager_fill_ticks": 0,
+      "eager_prefills": 1,
+      "encoder_positions": 348,
+      "failed": false,
+      "fill_replays": 48,
+      "kind": "experimental:ordered4:v1",
+      "mutable_buffers": 6,
+      "mutable_bytes": 268856352,
+      "native": {
+        "flags": [
+          "-std=c++17",
+          "--cubin",
+          "-arch=sm_120",
+          "-O3",
+          "-Xptxas=-v"
+        ],
+        "functions": {
+          "pipe16": {
+            "text_sha256": "f3f761109bad088501329923988d7a15ffeecdf9416edf3f510aa8ae216203d8",
+            "words": 800
+          },
+          "score16": {
+            "text_sha256": "a897d0be0f4999791897892e4eb1b8e38ab51d9f209e7890cd2fc9e3a8b9abc8",
+            "words": 200
+          },
+          "score8": {
+            "text_sha256": "d0b585c787b3fd77f8c8a57c3a1a657acdd2087dfcb32c5ed65e019fbace0bcf",
+            "words": 208
+          },
+          "value16": {
+            "text_sha256": "f41121187229b4d66df8f4892af4e30c2b8e7208b56721cfaf34c0ea13e342f9",
+            "words": 440
+          },
+          "value8": {
+            "text_sha256": "ded8de2e3b30e9aafc9ff81e44f039afda41c0747134f491307d6b963ca6763b",
+            "words": 448
+          }
+        },
+        "image_sha256": "cf0a33aabd8154d2d12e7c672cc33bb9da7089da840a9459d45991efa0a8d2a7",
+        "kernels": [
+          [
+            "score8",
+            384,
+            128
+          ],
+          [
+            "value8",
+            128,
+            384
+          ]
+        ],
+        "selected": "v1",
+        "source_sha256": "ea2af1a061a3bd85b2ee07f5a15a1c5268e88251adecd3d26819c94a7b39580e"
+      },
+      "prefix_positions": 156,
+      "region": "one 8-mel encoder + projector graph, physical KV, absolute RoPE",
+      "release_qualified": false,
+      "replays": 48,
+      "ring_bytes": 268435456,
+      "setup_device_cursor_check": true,
+      "setup_ms": 413.109823,
+      "setup_replays": 1,
+      "staged_continuations": 48,
+      "uncaptured": [
+        "processor, host BF16 staging and H2D",
+        "HF prefix, cache erase and seed",
+        "decoder staging, unchanged decoder, readback, callbacks"
+      ],
+      "variant": "v1",
+      "warmup_forwards": 3,
+      "work_bytes": 393216
+    },
+    "graph_reused": true,
+    "packet_samples": 320,
+    "same_as_eager": true,
+    "stable_disjoint_buffers": true,
+    "stable_graph_executable": true,
+    "through_row": 348
+  },
+  "stable_disjoint_buffers": true,
+  "stable_graph_executable": true,
+  "status": "PASS",
+  "through_row": 2076,
+  "variant": "v1",
+  "vox": {
+    "binary_sha256": "c9336b32acd87ef2bd9b3f1ef6ea4a8b8aaeab304f8bf49c64d969c7308e1f08",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+    "revision": "d6dbb708a17232048d2476b2d3917b0732c4cb13"
+  }
+}

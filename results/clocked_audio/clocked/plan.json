@@ -1,0 +1,75 @@
+{
+  "audio_sha256": "ee0eeb7c9f987695b0dad7ffa57bbd6cf3f769cb84f14143cead149393e75d93",
+  "checkpoint_sha256": "e745e4902df6a4c48f29f2f8dc1f6d0fb4cc73c7156bc45923451a5bcdfcd1d6",
+  "clip": "1673-143396-0006",
+  "clip_sha256": "c505126094ba9bfc874b2a34994cf7426ff926e33681046a0eeaa27567dfad72",
+  "decoder": "full",
+  "decoder_sha256": "c9336b32acd87ef2bd9b3f1ef6ea4a8b8aaeab304f8bf49c64d969c7308e1f08",
+  "delay_ms": 480,
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "expected": {
+    "callbacks_sha256": "c23b1e30e3692f9c32be1a61b381bc89b79d33c88d9ffd1dea1b4e1f5fdc2f5b",
+    "decisions": 209,
+    "ids_sha256": "cbf4d41441e923488375aa8bb9457d15d97630f9b9e681fab23a631acbd041a4",
+    "pcm_sha256": "2b366761d08ef6fe579a8d604a414f12e2bbe63fb4727f847d545c5f9262f3d8",
+    "stop": "audio-cap",
+    "text_sha256": "8b98c09bd53b8accd9e297ffb98714f350b25926c2f6746b85758dbfef45a2c6"
+  },
+  "factor": 3,
+  "first": {
+    "aligned": 200,
+    "normal": 320
+  },
+  "frontend": "cached",
+  "image_sha256": "cf0a33aabd8154d2d12e7c672cc33bb9da7089da840a9459d45991efa0a8d2a7",
+  "installed_sha256": "a7bd60bef24ad0dbeef4867bf071a00c82c33c3895727f5b9649b2216f53c968",
+  "kind": "experimental:ordered4:v1",
+  "model_revision": "8160ae27f7475eb76809dc4ac296817a05fc60e8",
+  "order": [
+    [
+      "normal",
+      "aligned"
+    ],
+    [
+      "aligned",
+      "normal"
+    ],
+    [
+      "aligned",
+      "normal"
+    ],
+    [
+      "normal",
+      "aligned"
+    ],
+    [
+      "aligned",
+      "normal"
+    ],
+    [
+      "normal",
+      "aligned"
+    ]
+  ],
+  "packages": {
+    "audio_sass": [
+      "1.0.0.dev6",
+      "c1f0e48c6ab89d05f453265a42733796053aeb7bba58028e013d500b2ab767bc"
+    ],
+    "audio_sass_ordered4": [
+      "0.1.0.dev1",
+      "a4a4d49331d0f939de3b882cf6dfe71726ac7269346755d1570ede971f2a7229"
+    ]
+  },
+  "packet": 320,
+  "paired_draws": 10000,
+  "primary": "Steady required-sample deadline to host ID: p99 <15 ms per visit and pooled per arm.",
+  "rate": 16000,
+  "samples": 254720,
+  "scope": "Development: one public debug clip repeated on one board. Not word-end latency or WER.",
+  "seed": 20261227,
+  "source_sha256": "cc1edac76e139e805f964955793ff353e2a43d2c9f886bc60c86ec4ee8607c4a",
+  "torch": "2.15.0+cu132",
+  "vox": "d6dbb708a17232048d2476b2d3917b0732c4cb13",
+  "warmup_bursts": 2
+}

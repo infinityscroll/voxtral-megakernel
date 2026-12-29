@@ -1,0 +1,532 @@
+{
+  "dropped_samples": 0,
+  "effects": {
+    "packet_due_to_commit": {
+      "p95": {
+        "paired_95_ms": [
+          -0.156111,
+          0.20136
+        ],
+        "saving_ms": 0.03627
+      },
+      "p99": {
+        "paired_95_ms": [
+          -0.70731,
+          0.404327
+        ],
+        "saving_ms": -0.239721
+      }
+    },
+    "ready_to_commit": {
+      "p95": {
+        "paired_95_ms": [
+          -0.2185,
+          0.209061
+        ],
+        "saving_ms": 0.034119
+      },
+      "p99": {
+        "paired_95_ms": [
+          -1.027389,
+          0.34532
+        ],
+        "saving_ms": -0.25008
+      }
+    },
+    "ready_to_id": {
+      "p95": {
+        "paired_95_ms": [
+          -0.20003,
+          0.200231
+        ],
+        "saving_ms": 0.00359
+      },
+      "p99": {
+        "paired_95_ms": [
+          -0.930559,
+          0.363919
+        ],
+        "saving_ms": -0.14523
+      }
+    },
+    "required_to_commit": {
+      "p95": {
+        "paired_95_ms": [
+          7.343889,
+          7.70136
+        ],
+        "saving_ms": 7.53627
+      },
+      "p99": {
+        "paired_95_ms": [
+          6.79269,
+          7.904327
+        ],
+        "saving_ms": 7.260279
+      }
+    },
+    "scheduled_to_delivery": {
+      "p95": {
+        "paired_95_ms": [
+          7.369529,
+          7.765826
+        ],
+        "saving_ms": 7.587533
+      },
+      "p99": {
+        "paired_95_ms": [
+          6.793729,
+          7.962651
+        ],
+        "saving_ms": 7.351492
+      }
+    },
+    "scheduled_to_id": {
+      "p95": {
+        "paired_95_ms": [
+          7.382243,
+          7.760551
+        ],
+        "saving_ms": 7.564989
+      },
+      "p99": {
+        "paired_95_ms": [
+          6.69744,
+          7.905757
+        ],
+        "saving_ms": 7.400669
+      }
+    }
+  },
+  "pairs": 6,
+  "pooled": {
+    "aligned": {
+      "all_visits_p99_lt_15ms": true,
+      "at_least_80ms": 0,
+      "metrics": {
+        "finalization": {
+          "max": 145.590679,
+          "n": 6,
+          "p50": 141.948597,
+          "p95": 145.590679,
+          "p99": 145.590679
+        },
+        "id_service": {
+          "max": 13.420252,
+          "n": 1146,
+          "p50": 8.352964,
+          "p95": 8.721855,
+          "p99": 9.050275
+        },
+        "packet_due_to_commit": {
+          "max": 10.898748,
+          "n": 288,
+          "p50": 9.159009,
+          "p95": 9.849112,
+          "p99": 10.516711
+        },
+        "packet_rounding": {
+          "max": 0.0,
+          "n": 1146,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0
+        },
+        "prefill_to_id": {
+          "max": 42.425736,
+          "n": 6,
+          "p50": 41.266233,
+          "p95": 42.425736,
+          "p99": 42.425736
+        },
+        "queue_transport": {
+          "max": 11.296584,
+          "n": 4782,
+          "p50": 0.08775,
+          "p95": 0.18663,
+          "p99": 0.2856
+        },
+        "ready_to_commit": {
+          "max": 10.067074,
+          "n": 288,
+          "p50": 8.505934,
+          "p95": 8.937665,
+          "p99": 9.324075
+        },
+        "ready_to_delivery": {
+          "max": 13.651782,
+          "n": 1146,
+          "p50": 8.493115,
+          "p95": 8.948175,
+          "p99": 9.285235
+        },
+        "ready_to_id": {
+          "max": 13.633722,
+          "n": 1146,
+          "p50": 8.472336,
+          "p95": 8.912095,
+          "p99": 9.274075
+        },
+        "ready_to_text": {
+          "max": 10.067074,
+          "n": 624,
+          "p50": 8.505474,
+          "p95": 8.922505,
+          "p99": 9.200875
+        },
+        "required_to_commit": {
+          "max": 10.898748,
+          "n": 288,
+          "p50": 9.159009,
+          "p95": 9.849112,
+          "p99": 10.516711
+        },
+        "scheduled_to_delivery": {
+          "max": 14.831673,
+          "n": 1146,
+          "p50": 9.186408,
+          "p95": 9.833512,
+          "p99": 10.395371
+        },
+        "scheduled_to_id": {
+          "max": 14.813613,
+          "n": 1146,
+          "p50": 9.164327,
+          "p95": 9.811208,
+          "p99": 10.325511
+        },
+        "sender_jitter": {
+          "max": 2.347393,
+          "n": 4782,
+          "p50": 0.686082,
+          "p95": 1.143315,
+          "p99": 1.218227
+        }
+      },
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "under_80ms": 1146
+    },
+    "normal": {
+      "all_visits_p99_lt_15ms": false,
+      "at_least_80ms": 0,
+      "metrics": {
+        "finalization": {
+          "max": 144.092873,
+          "n": 6,
+          "p50": 142.374086,
+          "p95": 144.092873,
+          "p99": 144.092873
+        },
+        "id_service": {
+          "max": 14.917161,
+          "n": 1146,
+          "p50": 8.382095,
+          "p95": 8.746185,
+          "p99": 8.904054
+        },
+        "packet_due_to_commit": {
+          "max": 10.339743,
+          "n": 288,
+          "p50": 9.277489,
+          "p95": 9.885382,
+          "p99": 10.27699
+        },
+        "packet_rounding": {
+          "max": 7.5,
+          "n": 1146,
+          "p50": 7.5,
+          "p95": 7.5,
+          "p99": 7.5
+        },
+        "prefill_to_id": {
+          "max": 50.163929,
+          "n": 6,
+          "p50": 49.038834,
+          "p95": 50.163929,
+          "p99": 50.163929
+        },
+        "queue_transport": {
+          "max": 11.967711,
+          "n": 4776,
+          "p50": 0.09046,
+          "p95": 0.18112,
+          "p99": 0.25725
+        },
+        "ready_to_commit": {
+          "max": 9.398294,
+          "n": 288,
+          "p50": 8.531724,
+          "p95": 8.971784,
+          "p99": 9.073995
+        },
+        "ready_to_delivery": {
+          "max": 15.059571,
+          "n": 1146,
+          "p50": 8.531575,
+          "p95": 8.948485,
+          "p99": 9.175335
+        },
+        "ready_to_id": {
+          "max": 15.045451,
+          "n": 1146,
+          "p50": 8.506254,
+          "p95": 8.915685,
+          "p99": 9.128845
+        },
+        "ready_to_text": {
+          "max": 9.651575,
+          "n": 624,
+          "p50": 8.540796,
+          "p95": 8.971784,
+          "p99": 9.120715
+        },
+        "required_to_commit": {
+          "max": 17.839743,
+          "n": 288,
+          "p50": 16.777489,
+          "p95": 17.385382,
+          "p99": 17.77699
+        },
+        "scheduled_to_delivery": {
+          "max": 23.313692,
+          "n": 1146,
+          "p50": 16.726629,
+          "p95": 17.421045,
+          "p99": 17.746863
+        },
+        "scheduled_to_id": {
+          "max": 23.299572,
+          "n": 1146,
+          "p50": 16.702504,
+          "p95": 17.376197,
+          "p99": 17.72618
+        },
+        "sender_jitter": {
+          "max": 11.821075,
+          "n": 4776,
+          "p50": 0.686095,
+          "p95": 1.146374,
+          "p99": 1.221545
+        }
+      },
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "under_80ms": 1146
+    }
+  },
+  "saving": "normal minus aligned",
+  "scope": "Development: one public debug clip repeated on one board. Not word-end latency or WER.",
+  "sha256": {
+    "plan.json": "93c0709f6243643cf0dae44c24079b356910c0c59fcc45f705e9dc0557183b00",
+    "visits.jsonl": "684cb41089e0c23c611654e21b59203afdce2c054b65c4e0eb83aacfdc16d885",
+    "warmup.json": "9d965d71473f42c810d580d1e0df74b5187eb145c1691f069b733b2d2132f82e"
+  },
+  "units": "ms",
+  "visits": [
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 0,
+      "scheduled_to_id": {
+        "max": 17.664362,
+        "n": 191,
+        "p50": 16.665752,
+        "p95": 17.380729,
+        "p99": 17.631206
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 0,
+      "scheduled_to_id": {
+        "max": 10.086735,
+        "n": 191,
+        "p50": 9.065442,
+        "p95": 9.66746,
+        "p99": 9.92977
+      },
+      "slot": 1,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 1,
+      "scheduled_to_id": {
+        "max": 9.877241,
+        "n": 191,
+        "p50": 9.063028,
+        "p95": 9.662025,
+        "p99": 9.833512
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 1,
+      "scheduled_to_id": {
+        "max": 23.299572,
+        "n": 191,
+        "p50": 16.731683,
+        "p95": 17.543383,
+        "p99": 19.350065
+      },
+      "slot": 1,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 2,
+      "scheduled_to_id": {
+        "max": 14.813613,
+        "n": 191,
+        "p50": 9.346288,
+        "p95": 10.28469,
+        "p99": 12.599484
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 2,
+      "scheduled_to_id": {
+        "max": 17.923206,
+        "n": 191,
+        "p50": 16.707074,
+        "p95": 17.407259,
+        "p99": 17.75986
+      },
+      "slot": 1,
+      "under_80ms": 191
+    },
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 3,
+      "scheduled_to_id": {
+        "max": 17.671908,
+        "n": 191,
+        "p50": 16.673576,
+        "p95": 17.24953,
+        "p99": 17.646387
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 3,
+      "scheduled_to_id": {
+        "max": 10.883808,
+        "n": 191,
+        "p50": 9.229894,
+        "p95": 9.927689,
+        "p99": 10.533836
+      },
+      "slot": 1,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 4,
+      "scheduled_to_id": {
+        "max": 10.15765,
+        "n": 191,
+        "p50": 9.224639,
+        "p95": 9.828877,
+        "p99": 10.026429
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 4,
+      "scheduled_to_id": {
+        "max": 17.890375,
+        "n": 191,
+        "p50": 16.72394,
+        "p95": 17.340677,
+        "p99": 17.824083
+      },
+      "slot": 1,
+      "under_80ms": 191
+    },
+    {
+      "arm": "normal",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": false,
+      "pair": 5,
+      "scheduled_to_id": {
+        "max": 17.804653,
+        "n": 191,
+        "p50": 16.708098,
+        "p95": 17.366278,
+        "p99": 17.730451
+      },
+      "slot": 0,
+      "under_80ms": 191
+    },
+    {
+      "arm": "aligned",
+      "at_least_80ms": 0,
+      "dropped_samples": 0,
+      "over_80ms": 0,
+      "p99_lt_15ms": true,
+      "pair": 5,
+      "scheduled_to_id": {
+        "max": 9.827082,
+        "n": 191,
+        "p50": 9.07755,
+        "p95": 9.652365,
+        "p99": 9.777884
+      },
+      "slot": 1,
+      "under_80ms": 191
+    }
+  ]
+}

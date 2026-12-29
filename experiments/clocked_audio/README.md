@@ -2,6 +2,10 @@
 
 Separate **development diagnostic**, not a change to V5, the shipped client or its defaults. One LibriSpeech dev-clean debug recording, `1673-143396-0006` (254,720 mono samples at 16 kHz, 15.92 s). No speaker holdout, word timings, WER, microphone or network claims.
 
+[Measured results and limitations](RESULTS.md) · [Pull live audio in phase](capture.md) · [Archived clocks](../../results/clocked_audio/clocked/)
+
+From this checkout, CPU-only with Python 3.12 and NumPy 2.2.6: `python -B -m experiments.clocked_audio.verify`. This checks the exact published inventory, including the installed demo and 480 + 48 strict replay. Use the separate `clocked.py --check` command below for a fresh run.
+
 ## Fixed protocol
 
 - Same resident Ordered4 v1 graph, BF16 model, cached CPU frontend, 480 ms delay and direct `full` decoder, factor/file policy 3. One ordinary `bench.live_replay.Client`; no changes to `Session`, callbacks, word markers or decoder. As in audio.sass `experiments/ordered4/paced.py`, warm up with two full untimed bursts, resetting before the second and each paced visit. Here both bursts use Ordered4. Six pairs in order **NA, AN, AN, NA, AN, NA**. No retuning, trial removal or replacement of slow visits.
@@ -12,7 +16,7 @@ Separate **development diagnostic**, not a change to V5, the shipped client or i
 
 ## Run
 
-Start with the prepared **released** audio.sass Ordered4 workspace, passing installed `install_check.py` demo, native build, local model and both public debug FLACs. This requires Linux x86-64, one RTX PRO 6000 Blackwell Server Edition, Torch `2.15.0+cu132`, the patched `d6dbb708a17232048d2476b2d3917b0732c4cb13` Voxtral export and its standard decoder and audio-ops builds. The two released wheels (`audio_sass` `1.0.0.dev6`, `audio_sass_ordered4` `0.1.0.dev1`) must be installed inside that venv. Do **not** add this repository or any audio.sass source tree to `PYTHONPATH`. Only `clocked.py` needs to be staged.
+First run the [Ordered4 install and demo](https://github.com/infinityscroll/audio.sass/tree/72df841fa3889948d9cf30df1926ae997c407693/experiments/ordered4#install-and-replay-on-the-measured-hardware-class) with `AUDIO_SASS_WHEELS` pointing to the [two released wheels](https://github.com/infinityscroll/audio.sass/releases/tag/ordered4-v0.1.0.dev1), not locally repacked ZIPs. Keep the printed `O4_ROOT` and `VOX_DATA` exports, installed `install_check.py` demo receipt, native build, local model and both public debug FLACs. This requires Linux x86-64, one RTX PRO 6000 Blackwell Server Edition, Torch `2.15.0+cu132`, the patched `d6dbb708a17232048d2476b2d3917b0732c4cb13` Voxtral export and its standard decoder and audio-ops builds. The two released wheels (`audio_sass` `1.0.0.dev6`, `audio_sass_ordered4` `0.1.0.dev1`) must be installed inside that venv. Do **not** add this repository or any audio.sass source tree to `PYTHONPATH`. Only `clocked.py` needs to be staged.
 
 ```bash
 # In the public source checkout; use the absolute script path after staging.
@@ -25,7 +29,7 @@ export PYTHONPATH="$V:$V/.build/current" PYTHONNOUSERSITE=1
 export USE_HUB_KERNELS=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 out=/absolute/fresh-clocked-directory
 "$V/.venv/bin/python" -BuP "$probe" --build "$O4_ROOT/native" \
-  --installed /absolute/path/to/demo.json --out "$out"
+  --installed "$O4_ROOT/receipts/demo.json" --out "$out"
 
 # Offline: Python 3.12 and NumPy (reference version 2.2.6); no Voxtral, model or GPU.
 python -BuP "$probe" --check --out "$out"

@@ -2,6 +2,8 @@
 
 ## Get committed words during speech
 
+**[Sender timing on a short live replay](experiments/clocked_audio/RESULTS.md): p99 from the required sample to host token fell from 17.73 to 10.33 ms.** Six paired passes on one 15.92 s clip with the installed Ordered4 v1 client and RTX PRO 6000 Server Edition. Send 200 samples first, then 320 at a time, if you [control capture](experiments/clocked_audio/capture.md). Same audio, IDs and text. This changed packet waiting time, not kernel speed or the 480 ms model delay. It does not measure word latency on the independent speakers below.
+
 **[Same-client vLLM comparison](docs/wire-results.md): no matched-quality win.** At 480 ms on the RTX PRO 6000, native WebSocket deltas arrived 23.51% sooner at p95. Committed words arrived just 6.15 ms sooner (1,747.35 vs 1,753.50 ms), below the required 10 ms. vLLM 0.36.0 made one fewer error: 132 vs 133 in 1,004 words. A delta may be blank.
 
 **[27 live speakers, matched 480 ms delay](docs/speaker-results.md):** p95 committed words arrived 13.03 ms sooner than the eager Hugging Face control (1,666.79 vs 1,679.82 ms). Same IDs, text, stops and 133/1,004 word errors. P95 scheduled tick delivery fell 49.75%, but scheduled-to-ID p99 was 19.57 ms, above 15 ms. The 320 and 400 ms settings did not clear the accuracy confidence limit; the 240 ms experiment failed with two speakers lacking any timed match.
